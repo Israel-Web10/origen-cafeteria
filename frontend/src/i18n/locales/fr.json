@@ -1012,5 +1012,13 @@
   "errorBoundary": {
     "text": "Un problème est survenu à l'affichage de cet écran. Votre panier est conservé.",
     "reload": "Recharger"
+  },
+  "pwa": {
+    "install": "Installer l’app",
+    "iosTitle": "Installer ORIGEN sur l’iPhone",
+    "iosStep1": "Ouvrez cette page dans Safari.",
+    "iosStep2": "Touchez Partager (le carré avec une flèche vers le haut).",
+    "iosStep3": "Choisissez « Sur l’écran d’accueil » puis confirmez avec « Ajouter ».",
+    "iosHint": "L’icône ORIGEN apparaîtra sur votre écran d’accueil et ouvrira le tableau de bord comme une app."
   }
 }

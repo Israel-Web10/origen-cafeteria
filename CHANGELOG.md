@@ -8,6 +8,24 @@ La API pública está versionada en la URL (`/api/v1`). `/api` es un alias de la
 vigente para no romper clientes antiguos. Un cambio incompatible se publicará como `/api/v2`
 manteniendo `/api/v1` durante la transición y se anunciará aquí.
 
+## [Sin publicar]
+
+### Añadido
+- **App instalable (PWA)** para administrar desde el celular: `manifest.webmanifest` ("ORIGEN", abre en
+  `/admin` a pantalla completa, colores de la marca, íconos 192/512 normales y *maskable* generados desde el
+  logotipo con `node frontend/scripts/generate-icons.mjs`), `theme-color` e ícono para iPhone.
+- Botón **Instalar app** en el panel cuando el navegador lo permite (Chrome, Edge, Android); en iPhone/iPad
+  muestra los pasos de Safari (Compartir → Agregar a inicio). En español, inglés y francés.
+- Service worker mínimo (`frontend/public/sw.js`), solo en producción: guarda el shell estático
+  (`index.html`, `/assets`, imágenes de `/media`) con navegación *network-first*. **Nunca** intercepta
+  `/api` ni `/uploads`: pedidos, pagos y stock siempre llegan del servidor. Sin conexión abre la última
+  versión guardada y la API falla de forma visible (no muestra datos viejos).
+
+### Cambiado
+- Cabeceras en `vercel.json`, `_headers` y Nginx: `sw.js` y el manifest con `Cache-Control: no-cache`
+  (cada despliegue llega enseguida a la app instalada) y CSP con `worker-src 'self'; manifest-src 'self'`.
+  En Nginx, actualiza también el snippet: `sudo cp deploy/nginx/security-headers.conf /etc/nginx/snippets/origen-security-headers.conf`.
+
 ## [2.3.1] — 2026-10-29
 
 ### Seguridad

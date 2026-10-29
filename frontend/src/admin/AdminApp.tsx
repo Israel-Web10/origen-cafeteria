@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { LogoMark } from '../components/Brand';
 import { LanguageSwitcher } from '../components/Switchers';
 import { ProtectedRoute } from '../components/ProtectedRoute';
+import { InstallAppButton } from '../components/InstallApp';
 import { Dashboard } from './pages/Dashboard';
 import { Orders, OrderDetail } from './pages/Orders';
 import { Payments } from './pages/Payments';
@@ -66,6 +67,7 @@ export default function AdminApp() {
         </Link>
         <div className="flex-1 overflow-y-auto">{nav}</div>
         <div className="p-4 border-t border-cream/10 text-xs text-cream/60 space-y-2">
+          <InstallAppButton className="w-full rounded-lg bg-cream/10 px-3 py-2 text-left text-sm font-medium text-cream hover:bg-cream/20" />
           <p className="truncate">{user?.name} · {t(`roles.${user?.role}`)}</p>
           <div className="flex items-center gap-2"><LanguageSwitcher light /><button className="text-rose-200 hover:underline text-cream/80" onClick={() => { logout(); navigate('/'); }}>{t('nav.logout')}</button></div>
         </div>
@@ -73,7 +75,10 @@ export default function AdminApp() {
 
       <div className="lg:hidden fixed top-0 inset-x-0 z-40 bg-espresso text-cream flex items-center justify-between px-4 h-14">
         <Link to="/" className="flex items-center gap-2"><LogoMark className="w-7 h-7" /><span className="font-display tracking-widest">ORIGEN</span></Link>
-        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t('nav.openMenu')} className="p-2 text-xl">{open ? '×' : '☰'}</button>
+        <div className="flex items-center gap-1">
+          <InstallAppButton className="rounded-full border border-cream/30 bg-cream/10 px-3 py-1.5 text-xs font-semibold" />
+          <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t('nav.openMenu')} className="p-2 text-xl">{open ? '×' : '☰'}</button>
+        </div>
       </div>
       <AnimatePresence>
         {open && (

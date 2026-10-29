@@ -1,6 +1,7 @@
 # Manual del gerente
 
 Entra en `https://tu-dominio.com/login` con tu cuenta. El menú lateral del panel tiene todas las secciones.
+Desde el celular puedes instalar el panel como una app (ver [El panel en el celular](#el-panel-en-el-celular-app)).
 El **gerente** gestiona la operación diaria; el **administrador** además gestiona usuarios, métodos de pago
 nuevos y la auditoría.
 
@@ -53,6 +54,46 @@ durante la vigencia y lo calcula el sistema.
 Los precios y cobros son siempre en bolivianos. Si quieres mostrar precios **aproximados** en USD/EUR:
 activa la moneda, registra el tipo de cambio con su **fuente** (p. ej. el tipo oficial del BCB del día) y
 activa "Mostrar precios aproximados". Actualízalo cuando cambie; cada pedido guarda la tasa que se mostró.
+
+## El panel en el celular (app)
+
+El panel se puede instalar como una app: queda un ícono **ORIGEN** en la pantalla de inicio que abre
+directamente el panel a pantalla completa, sin la barra del navegador. No hay que descargar nada de una
+tienda de apps ni pagar nada.
+
+- **Android (Chrome) o computadora (Chrome/Edge)**: entra al panel e inicia sesión. Si el navegador lo
+  permite, arriba aparece el botón **📲 Instalar app** (en computadora, abajo del menú lateral). Púlsalo y
+  confirma. También sirve el menú del navegador (⋮ → *Instalar app* / *Agregar a la pantalla principal*).
+- **iPhone o iPad**: abre el panel en **Safari**, pulsa **📲 Instalar app** para ver los pasos, o directamente
+  **Compartir** (cuadrado con flecha) → **Agregar a inicio** → **Agregar**.
+- Ya instalada, el botón deja de mostrarse. Para quitarla, mantén pulsado el ícono y elige *Desinstalar* /
+  *Eliminar app*; tu cuenta y tus datos no se borran.
+
+Cómo se comporta:
+
+- **Pedidos, pagos y stock siempre están al día**: la app nunca guarda copias de esos datos; cada pantalla
+  los pide al servidor. La lista de **Pedidos** se sigue actualizando sola cada 30 segundos mientras esté abierta.
+- **Sin internet** la app abre, pero no puede cargar pedidos ni guardar cambios hasta que vuelva la conexión.
+- Las actualizaciones de la web llegan solas: basta con cerrar y volver a abrir la app.
+- La sesión dura lo mismo que en el navegador; si caduca, vuelve a iniciar sesión dentro de la app. En iPhone
+  la app instalada no comparte la sesión con Safari: la primera vez inicia sesión dentro de ella.
+
+### Propuesta: avisos de pedidos nuevos (aún no disponible)
+
+Hoy la app no envía notificaciones cuando el celular está bloqueado o la app cerrada. Para añadirlas sin
+servicios de pago se propone usar **Web Push** con claves **VAPID** propias (gratuito, lo soportan Chrome,
+Edge, Firefox y Safari en iPhone con la app instalada, iOS 16.4 o superior):
+
+1. Backend: generar el par de claves VAPID **una vez** y guardarlas como variables de entorno
+   (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, nunca en el código); tabla `push_subscriptions`
+   (usuario, endpoint, claves, fecha) y rutas para suscribirse y darse de baja, solo para gerente/administrador.
+2. Al crear un pedido o recibir un comprobante de pago, enviar un aviso breve («Pedido #123 · Bs 45») con la
+   librería libre `web-push` a las suscripciones del personal, y borrar las que el navegador dé por vencidas.
+3. Frontend: interruptor «Avisarme de pedidos nuevos» en el panel (pide el permiso solo al pulsarlo) y, en
+   `sw.js`, los eventos `push` (mostrar la notificación) y `notificationclick` (abrir `/admin/pedidos/:id`).
+4. CSP: el envío lo hace el servidor; en el navegador basta `connect-src 'self'` (la suscripción la gestiona
+   el propio navegador).
+5. Privacidad: el aviso no incluye datos personales del cliente, solo número y monto.
 
 ## Panel y reportes
 

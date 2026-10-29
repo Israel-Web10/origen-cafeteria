@@ -1012,5 +1012,13 @@
   "errorBoundary": {
     "text": "Algo falló al mostrar esta pantalla. Tu carrito sigue guardado.",
     "reload": "Recargar"
+  },
+  "pwa": {
+    "install": "Instalar app",
+    "iosTitle": "Instalar ORIGEN en el iPhone",
+    "iosStep1": "Abre esta página en Safari.",
+    "iosStep2": "Toca Compartir (el cuadrado con una flecha hacia arriba).",
+    "iosStep3": "Elige «Agregar a inicio» y confirma con «Agregar».",
+    "iosHint": "El ícono de ORIGEN aparecerá en tu pantalla de inicio y abrirá el panel como una app."
   }
 }

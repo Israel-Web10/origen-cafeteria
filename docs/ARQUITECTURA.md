@@ -89,6 +89,11 @@ referencia histórica (no se borran). El esquema nuevo vive en `backend/migratio
 - `prefers-reduced-motion`, `navigator.connection.saveData` y un modo "ligero" desactivan video y animaciones.
 - Gráficos del dashboard en SVG propio (sin librería de gráficos pesada).
 - Panel administrativo cargado de forma diferida (code splitting).
+- **PWA** instalable (`public/manifest.webmanifest`, `start_url` `/admin`) para usar el panel desde el
+  celular antes de plantear Capacitor o una app nativa. `public/sw.js` se registra solo en producción
+  (`src/lib/pwa.ts`), cachea únicamente el shell (`index.html`, `/assets`, imágenes de `/media`) y no
+  intercepta `/api` ni `/uploads`. Navegación *network-first*; se sirve con `no-cache`. Las notificaciones
+  push quedan propuestas en el [manual del gerente](MANUAL-GERENTE.md#propuesta-avisos-de-pedidos-nuevos-aún-no-disponible).
 
 ## Decisión 8 — Reportes
 

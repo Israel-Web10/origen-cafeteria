@@ -3,7 +3,10 @@ import ReactDOM from 'react-dom/client';
 import './i18n';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { initPwa } from './lib/pwa';
 import './index.css';
+
+initPwa();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
