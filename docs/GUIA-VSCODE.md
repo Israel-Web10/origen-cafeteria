@@ -114,4 +114,4 @@ fase y ✔ o ✖ en cada comprobación. Detalles en [ESCALABILIDAD.md](ESCALABIL
 
 En un servidor real **no** se usa el usuario `postgres` ni los datos de demostración. Se crean usuarios
 con permisos mínimos (`database/roles.sql`) y el primer administrador con `npm run create-admin`. Ver
-[DESPLIEGUE.md](DESPLIEGUE.md) y [DESPLIEGUE-VERCEL.md](DESPLIEGUE-VERCEL.md).
+[DESPLIEGUE.md](DESPLIEGUE.md).

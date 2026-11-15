@@ -45,13 +45,14 @@ Cuentas de prueba (solo desarrollo, definidas en `backend/scripts/seed-dev.js`):
 gerente y cliente con correos `@origen.dev`. En producción se crea el primer administrador con
 `npm run create-admin` (sin contraseñas predeterminadas).
 
-Guía paso a paso para personas no técnicas: **[docs/INSTALACION.md](docs/INSTALACION.md)**.
+Guía paso a paso para personas no técnicas: **[docs/GUIA-VSCODE.md](docs/GUIA-VSCODE.md)**.
 
 ## Comandos útiles
 
 | Dónde | Comando | Qué hace |
 |---|---|---|
-| backend | `npm test` | 41 pruebas (unitarias + integración HTTP contra una base `_test`) |
+| backend | `npm test` | 46 pruebas (unitarias + integración HTTP contra una base `_test`) |
+| backend | `npm run test:load` | Prueba de carga: 300–1000 usuarios a la vez, con base y API propias |
 | backend | `npm run lint` | ESLint |
 | backend | `npm run migrate:status` | Estado de migraciones |
 | backend | `npm run create-admin -- --email ...` | Primer administrador de producción |
@@ -66,19 +67,17 @@ Guía paso a paso para personas no técnicas: **[docs/INSTALACION.md](docs/INSTA
 | [docs/AUDITORIA.md](docs/AUDITORIA.md) | Fase 1: diagnóstico del proyecto original |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Fase 2: decisiones técnicas y su justificación |
 | [docs/GUIA-VSCODE.md](docs/GUIA-VSCODE.md) | Ejecutar web y base de datos desde Visual Studio Code, comando por comando |
-| [docs/INSTALACION.md](docs/INSTALACION.md) | Instalación desde cero (Windows / Linux) |
 | [docs/BASE-DE-DATOS.md](docs/BASE-DE-DATOS.md) | Esquema, roles, migraciones, backups, restauración, actualización |
-| [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | Hosting, dominio, HTTPS, variables, rollback, costos |
+| [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | Dónde publicar y cuánto cuesta, paso a paso, entrega de la base y rollback |
 | [docs/SEGURIDAD.md](docs/SEGURIDAD.md) | Riesgos, medidas aplicadas y riesgos residuales |
 | [docs/PRUEBAS.md](docs/PRUEBAS.md) | Pruebas ejecutadas y resultados reales (incluida carga) |
 | [docs/API.md](docs/API.md) | Referencia de endpoints |
 | [docs/LEGAL.md](docs/LEGAL.md) | Privacidad, cookies, consumo y facturación: qué revisar con profesionales |
 | [docs/RECURSOS-Y-LICENCIAS.md](docs/RECURSOS-Y-LICENCIAS.md) | Imágenes, videos y dependencias: origen y licencias |
 | [docs/MANUAL-GERENTE.md](docs/MANUAL-GERENTE.md) | Uso diario del panel |
-| [docs/DESPLIEGUE-VERCEL.md](docs/DESPLIEGUE-VERCEL.md) | Vercel paso a paso, si hace falta Azure, y la base de datos al entregar |
-| [docs/ESCALABILIDAD.md](docs/ESCALABILIDAD.md) | Caché, multiproceso, límites en Nginx y prueba con 1000 conexiones |
+| [docs/ESCALABILIDAD.md](docs/ESCALABILIDAD.md) | Caché, multiproceso, límites por IP y prueba con 1000 usuarios |
 | [docs/IA-Y-COSTOS.md](docs/IA-Y-COSTOS.md) | Claves seguras, cómo evitar facturas por APIs y si conviene IA en el panel |
 | [CHANGELOG.md](CHANGELOG.md) | Versiones y cambios (versionado semántico, API `/api/v1`) |
 | [docs/diagramas/](docs/diagramas/) | Diagramas UML (casos de uso, actividades, secuencia, estados, clases, ER, componentes, despliegue) |
 | [docs/INFORME-FINAL.md](docs/INFORME-FINAL.md) | Informe por fases y lista de producción |
-| [docs/investigacion/](docs/investigacion/) | Precios y condiciones verificados (hosting, dominio, pagos, tipo de cambio, legal) |
+| [docs/investigacion/](docs/investigacion/) | Investigación de apoyo: pagos, tipo de cambio y marco legal en Bolivia |

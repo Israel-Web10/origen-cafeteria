@@ -3,7 +3,7 @@ import type { ExchangeRate, Locale, Translations } from '../types';
 const LOCALE_TAG: Record<Locale, string> = { es: 'es-BO', en: 'en-US', fr: 'fr-FR' };
 export const localeTag = (l: string) => LOCALE_TAG[(l as Locale)] || 'es-BO';
 
-const SYMBOLS: Record<string, string> = { BOB: 'Bs', USD: 'US$', EUR: '€' };
+const SYMBOLS: Record<string, string> = { BOB: 'Bs', USD: 'US$', EUR: '€', CAD: 'CA$' };
 
 /** Formatea centavos (enteros) en la moneda indicada sin usar aritmética float acumulada. */
 export function formatMoney(cents: number, currency = 'BOB', locale = 'es', symbol?: string): string {

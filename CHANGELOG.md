@@ -26,6 +26,20 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
   (cada despliegue llega enseguida a la app instalada) y CSP con `worker-src 'self'; manifest-src 'self'`.
   En Nginx, actualiza también el snippet: `sudo cp deploy/nginx/security-headers.conf /etc/nginx/snippets/origen-security-headers.conf`.
 
+## [2.6.0] — 2026-11-15
+
+### Añadido
+- **Dólar canadiense (CAD)** como moneda de referencia, junto a USD y EUR (migración `003`). Llega
+  deshabilitado: el gerente lo activa en Panel → Monedas y carga la tasa del día con su fuente (el BCB
+  publica la cotización del CAD a diario). Se sigue cobrando en bolivianos.
+
+### Cambiado
+- `docs/DESPLIEGUE.md` reescrito con precios verificados el 15-11-2026: opción recomendada Cloudflare Pages +
+  Render (≈ USD 13,30 al mes), alternativas, dominio, lo que no conviene, pasos de Render y lista de entrega.
+- Documentación depurada: se eliminaron `DESPLIEGUE-VERCEL.md` (Vercel ya no se recomienda; sus pasos útiles
+  pasaron a `DESPLIEGUE.md`), `INSTALACION.md` (la reemplaza `GUIA-VSCODE.md`) y las investigaciones de
+  hosting y dominio de octubre (precios desactualizados).
+
 ## [2.5.0] — 2026-11-15
 
 ### Añadido
@@ -103,7 +117,7 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
 - Videos de fondo en los encabezados de carta, historia, promociones y la cafetería (Mixkit, licencia
   libre). Solo en pantallas medianas o grandes y sin "ahorro de datos" ni movimiento reducido.
 - `frontend/vercel.json` (reescritura de `/api` al backend, rutas de la SPA y cabeceras de seguridad) y
-  guía [docs/DESPLIEGUE-VERCEL.md](docs/DESPLIEGUE-VERCEL.md): Vercel, Azure y la base de datos al entregar.
+  guía `docs/DESPLIEGUE-VERCEL.md` (integrada en `docs/DESPLIEGUE.md` en la versión 2.6.0): Vercel, Azure y la base de datos al entregar.
 
 ## [2.1.0] — 2026-10-23
 

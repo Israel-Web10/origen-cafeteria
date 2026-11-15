@@ -51,7 +51,7 @@ Descuento en % o monto fijo para un producto o una categoría, con fecha de inic
 durante la vigencia y lo calcula el sistema.
 
 ### Monedas
-Los precios y cobros son siempre en bolivianos. Si quieres mostrar precios **aproximados** en USD/EUR:
+Los precios y cobros son siempre en bolivianos. Si quieres mostrar precios **aproximados** en dólares estadounidenses (USD), euros (EUR) o dólares canadienses (CAD):
 activa la moneda, registra el tipo de cambio con su **fuente** (p. ej. el tipo oficial del BCB del día) y
 activa "Mostrar precios aproximados". Actualízalo cuando cambie; cada pedido guarda la tasa que se mostró.
 

@@ -54,6 +54,6 @@ los impuestos bolivianos del vendedor (el precio publicado incluye IVA si `price
 aunque quien compre sea un turista francés o canadiense.
 
 - **TVA francesa o GST/HST canadiense:** solo entrarían si el negocio vendiera o enviara a esos países, lo que hoy no ocurre.
-- **Precio en USD o EUR:** el sistema lo muestra solo como referencia, con el tipo de cambio que carga el gerente; se cobra en bolivianos.
+- **Precio en USD, EUR o CAD:** el sistema lo muestra solo como referencia, con el tipo de cambio que carga el gerente; se cobra en bolivianos.
 - **A confirmar con un contador:** la obligación de factura del NIT (ver arriba).
 - **Si algún día hubiera ventas o envíos a otros países:** habría que revisar con un abogado (RGPD, LPRPDE/ley 25) y con un contador.

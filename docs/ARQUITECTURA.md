@@ -26,7 +26,7 @@ sería escalar horizontalmente la API (es stateless) detrás de un balanceador.
 | Requisito del propietario | Dispone de PostgreSQL y quiere administrarlo. |
 | Datos existentes | Solo datos de desarrollo (`seed.sql`); **no hay datos de producción que migrar**. Riesgo de pérdida: nulo. |
 | Ventajas técnicas | `CHECK` constraints reales, `NUMERIC` exacto, `jsonb`, `timestamptz` + `AT TIME ZONE` para reportes con la zona del negocio, secuencias para números de pedido sin carreras, `RETURNING`, índices parciales. |
-| Oferta en la nube | Amplia (ver `docs/investigacion/hosting-y-base-de-datos.md`). |
+| Oferta en la nube | Amplia (ver [DESPLIEGUE.md](DESPLIEGUE.md)). |
 | Costo de la migración | Reescribir la capa de modelos (SQL parametrizado `?` → `$1`). Se hace junto con las correcciones de seguridad que de todas formas tocan esos archivos. |
 
 Se conserva `database/schema.sql` y `seed.sql` de MySQL en `database/legacy-mysql/` como

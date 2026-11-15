@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Datos de referencia necesarios TAMBIÉN en producción. Idempotente: solo
 // inserta lo que falta y nunca sobrescribe lo que el gerente ya editó.
-//  - Monedas (BOB base habilitada; USD/EUR deshabilitadas, sin tipo de cambio:
+//  - Monedas (BOB base habilitada; USD/EUR/CAD deshabilitadas, sin tipo de cambio:
 //    el gerente debe cargarlo indicando fecha y fuente)
 //  - Métodos de pago: efectivo activo; QR inactivo hasta subir el QR oficial;
 //    tarjeta inactiva (no hay proveedor real configurado)
@@ -19,7 +19,8 @@ async function main() {
       INSERT INTO currencies (code, name, symbol, decimals, enabled, is_base) VALUES
         ('BOB', 'Boliviano', 'Bs', 2, TRUE, TRUE),
         ('USD', 'Dólar estadounidense', 'US$', 2, FALSE, FALSE),
-        ('EUR', 'Euro', '€', 2, FALSE, FALSE)
+        ('EUR', 'Euro', '€', 2, FALSE, FALSE),
+        ('CAD', 'Dólar canadiense', 'CA$', 2, FALSE, FALSE)
       ON CONFLICT (code) DO NOTHING`);
 
     const { rows } = await client.query('SELECT COUNT(*)::int AS n FROM payment_methods');

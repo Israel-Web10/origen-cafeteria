@@ -351,6 +351,26 @@ test('monedas: tasa manual con fuente y pedido que la registra', async () => {
   assert.equal((await request(app).put('/api/currencies/USD/base').set(auth(ctx.adminToken))).status, 400);
 });
 
+test('monedas: el dólar canadiense llega deshabilitado y funciona como USD al habilitarlo', async () => {
+  let res = await request(app).get('/api/currencies').set(auth(ctx.managerToken));
+  const cad = res.body.currencies.find((c) => c.code === 'CAD');
+  assert.ok(cad, 'CAD existe tras las migraciones');
+  assert.equal(cad.enabled, false);
+  assert.equal(cad.symbol, 'CA$');
+  res = await request(app).put('/api/currencies/CAD').set(auth(ctx.managerToken)).send({ enabled: true });
+  assert.equal(res.status, 200);
+  res = await request(app).post('/api/currencies/rates').set(auth(ctx.managerToken))
+    .send({ quote_code: 'CAD', rate: '0.19762846', rate_type: 'oficial', source: 'Prueba automatizada' });
+  assert.equal(res.status, 201);
+  res = await request(app).get('/api/settings');
+  assert.ok(res.body.exchangeRates.some((r) => r.quote_code === 'CAD' && r.rate === '0.19762846'), 'la tienda recibe la tasa CAD');
+  res = await request(app).post('/api/orders').send(orderBody({ displayCurrency: 'CAD' }));
+  assert.equal(res.status, 201);
+  assert.equal(res.body.order.currency_code, 'BOB', 'se cobra siempre en bolivianos');
+  assert.equal(res.body.order.display_currency, 'CAD');
+  assert.equal(res.body.order.display_rate, '0.19762846');
+});
+
 test('páginas: borrador, publicación y fallback de idioma', async () => {
   let res = await request(app).put('/api/pages/history/es/draft').set(auth(ctx.managerToken)).send({ title: 'Historia nueva', body: 'Texto' });
   assert.equal(res.status, 200);
