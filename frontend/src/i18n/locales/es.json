@@ -527,7 +527,8 @@
     "date_invalid": "Fecha inválida.",
     "date_range": "La fecha final es anterior a la inicial.",
     "invalid_json": "Datos inválidos.",
-    "payload_too_large": "La solicitud es demasiado grande."
+    "payload_too_large": "La solicitud es demasiado grande.",
+    "service_unavailable": "Estamos teniendo un problema momentáneo. Intenta de nuevo en unos segundos."
   },
   "admin": {
     "title": "Panel de gestión",

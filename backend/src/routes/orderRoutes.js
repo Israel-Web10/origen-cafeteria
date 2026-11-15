@@ -10,7 +10,7 @@ const { badRequest, conflict } = require('../utils/errors');
 const router = express.Router();
 
 // Crear pedido (invitado o cliente). Cabecera opcional Idempotency-Key para reintentos seguros.
-router.post('/', limits.orders, optionalAuth, validate({ body: s.orderCreate }), h(async (req, res) => {
+router.post('/', limits.ordersPerIp, limits.orders, optionalAuth, validate({ body: s.orderCreate }), h(async (req, res) => {
   const key = req.get('Idempotency-Key');
   if (key && !/^[A-Za-z0-9_-]{16,80}$/.test(key)) throw badRequest('idempotency_key_invalid', 'Idempotency-Key inválida.');
   const order = await orders.createOrder(req.body, { user: req.user, idempotencyKey: key, ip: req.ip });
@@ -18,12 +18,12 @@ router.post('/', limits.orders, optionalAuth, validate({ body: s.orderCreate }),
 }));
 
 // Cotización: el servidor calcula precios, descuentos, envío y total sin crear el pedido
-router.post('/quote', limits.tracking, validate({ body: s.orderQuote }), h(async (req, res) => {
+router.post('/quote', limits.quote, validate({ body: s.orderQuote }), h(async (req, res) => {
   res.json({ quote: await orders.quoteOrder(req.body) });
 }));
 
 // Seguimiento público: requiere ?token=... (vista completa) o ?phone4=1234 (vista reducida)
-router.get('/track/:orderNumber', limits.tracking, validate({ params: s.orderNumberParam, query: s.trackQuery }), h(async (req, res) => {
+router.get('/track/:orderNumber', limits.tracking, limits.trackingFailures, validate({ params: s.orderNumberParam, query: s.trackQuery }), h(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ order: await orders.track(req.params.orderNumber, { token: req.query.token, phoneLast4: req.query.phone4 }) });
 }));

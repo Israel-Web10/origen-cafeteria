@@ -90,3 +90,27 @@ test('recomendaciones: reglas explicables y sin conclusiones con pocos datos', (
   // Sin ventas: nada
   assert.deepEqual(insights({ ...base, kpis: kpis({ orders: 0 }) }), []);
 });
+
+test('base de datos caída → 503 temporal con Retry-After, no "error interno"', () => {
+  const { errorHandler } = require('../src/middleware/errorHandler');
+  const fakeRes = () => {
+    const res = { headers: {}, statusCode: 200, body: null };
+    res.set = (k, v) => { res.headers[k] = v; return res; };
+    res.status = (s) => { res.statusCode = s; return res; };
+    res.json = (b) => { res.body = b; return res; };
+    return res;
+  };
+  const req = { method: 'GET', path: '/api/v1/products' };
+  for (const err of [Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:5432'), { code: 'ECONNREFUSED' }),
+    Object.assign(new Error('terminating connection due to administrator command'), { code: '57P01' }),
+    new Error('timeout exceeded when trying to connect')]) {
+    const res = fakeRes();
+    errorHandler(err, req, res, () => {});
+    assert.equal(res.statusCode, 503, err.message);
+    assert.equal(res.body.code, 'service_unavailable');
+    assert.equal(res.headers['Retry-After'], '5');
+  }
+  const res = fakeRes();
+  errorHandler(new Error('fallo de programación'), req, res, () => {});
+  assert.equal(res.statusCode, 500, 'un error de código sigue siendo 500');
+});

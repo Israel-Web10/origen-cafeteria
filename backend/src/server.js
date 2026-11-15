@@ -4,7 +4,10 @@ const app = require('./app');
 const { pool, checkConnection } = require('./config/db');
 const logger = require('./utils/logger');
 
-const server = app.listen(env.PORT, async () => {
+// backlog: conexiones que esperan a ser aceptadas. El valor por defecto (511) se llenaba cuando llegaban
+// 1000 conexiones en el mismo instante y algunas eran rechazadas (prueba de carga, fase "saturacion").
+// En Linux el tope real lo pone net.core.somaxconn (4096 en kernels recientes).
+const server = app.listen({ port: env.PORT, backlog: 4096 }, async () => {
   logger.info('server.started', { port: env.PORT, env: env.NODE_ENV, card_provider: env.CARD_PROVIDER });
   await checkConnection();
 });

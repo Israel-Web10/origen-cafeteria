@@ -50,7 +50,7 @@ pagesRouter.delete('/:slug/:locale/draft', requireStaff, validate({ params: s.pa
 }));
 
 // Registro de la elección de cookies (sin datos personales: id aleatorio del navegador)
-consentRouter.post('/', limits.tracking, validate({ body: s.consent }), h(async (req, res) => {
+consentRouter.post('/', limits.consent, validate({ body: s.consent }), h(async (req, res) => {
   await content.recordConsent(req.body, req.get('user-agent'));
   res.status(201).json({ success: true });
 }));

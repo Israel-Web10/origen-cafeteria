@@ -8,7 +8,7 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 
 | Área | Comando / método | Resultado |
 |---|---|---|
-| Backend: unitarias + integración HTTP | `cd backend && npm test` | **41/41 OK** (2026-10-23) |
+| Backend: unitarias + integración HTTP | `cd backend && npm test` | **45/45 OK** (2026-11-15) |
 | Backend: lint | `npm run lint` | **0 problemas** |
 | Frontend: traducciones | `npm run check:i18n` | **OK** — 743 claves usadas, 815 por idioma, es/en/fr idénticos |
 | Frontend: TypeScript | `npm run typecheck` | **0 errores** |
@@ -18,6 +18,9 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 | Panel en navegador | login gerente, dashboard, cobro en efectivo, reportes | **OK** |
 | Responsive (375 px) | 13 rutas públicas y del panel | **Sin desbordamiento horizontal** |
 | Carga y concurrencia | autocannon (ver abajo) | **Consistente, sin stock negativo** |
+| **1000 usuarios a la vez** navegando, pidiendo y con el panel en uso | `npm run test:load` (2026-11-15) | **0 errores, 0 bloqueos**; integridad de la base OK (ver abajo) |
+| Clientes en el Wi-Fi del local (misma IP) | `npm run test:load`, fase "wifi" | **0 bloqueos** con 40 clientes (antes del arreglo: 22 de 28 pedidos bloqueados con 25) |
+| Red: clientes lentos y caída de la BD | Script de red (ver abajo) | Clientes normales sin afectar; 503 temporal y recuperación sola en < 1 s |
 | 1000 conexiones simultáneas | autocannon `-c 1000` (2026-10-23) | **0 errores**; 6.636 req/s con 4 procesos (ver [ESCALABILIDAD.md](ESCALABILIDAD.md)) |
 | Secretos en el repositorio | `node scripts/check-secrets.mjs --all` | **Sin secretos** |
 | Respaldo y restauración | `backup.ps1` → `restore.ps1` | **Datos idénticos** |
@@ -62,7 +65,57 @@ el esquema se borra y se recrea con las migraciones reales en cada ejecución.
 | recomendaciones | Reglas del panel: detecta stock bajo, caída de ventas, hora pico, día flojo, concentración y productos sin ventas; **no concluye nada con menos de 10 pedidos** |
 | almacenamiento S3 | Con cliente simulado: rutas `public/`/`private/`, URL pública, lectura, borrado, rechazo de path traversal y de URLs ajenas |
 
-## Prueba de carga (autocannon 7)
+## Prueba de carga y de red (2026-11-15, v2.5)
+
+Comando: `cd backend && npm run test:load -- --users 1000 --duration 60 --wifi 40`.
+
+- **Equipo:** una sola PC (Windows 11 Home, 12 núcleos lógicos) genera la carga y ejecuta la API y PostgreSQL 17.
+- **API:** 1 proceso, 10 conexiones a la base.
+- **Base:** 46.452 pedidos, es decir, 14 meses de un local con unos 110 pedidos al día.
+- **Límites por IP:** los reales. Cada usuario simulado llega con su propia IP, salvo en la fase "wifi".
+
+| Fase | Qué simula | Resultado |
+|---|---|---|
+| Venta simultánea | 300 personas compran 2 unidades del mismo producto (400 en stock) en el mismo segundo | **200 aceptadas, 100 rechazadas por falta de stock, stock final 0**: nada vendido de más |
+| Pedidos seguidos | 50 cajas creando pedidos sin pausa durante 15 s | 120–200 pedidos/s según la corrida, 0 errores |
+| Visita | **1000 personas a la vez** recorren portada, carta, producto, carrito, pedido y seguimiento, con pausas de lectura. A la vez, un cajero cobra y un gerente mira el panel | 21.679 peticiones, **0 errores y 0 bloqueos**. Lo que ve el cliente: p95 ≤ 62 ms. Panel: p95 ≤ 333 ms |
+| Wi-Fi del local | 40 clientes con la **misma IP** piden desde las mesas y esperan su pedido | **0 bloqueos**, los 40 pedidos aceptados |
+| Integridad | Revisión de la base después de la carga | Sin stock negativo ni números repetidos. Los 2.590 pedidos están completos, sus totales cuadran y descontaron inventario. 0 errores internos |
+| Saturación, 1 proceso | 250 a 2000 conexiones pidiendo sin pausa | 1.700–3.200 req/s según la corrida. 0 errores hasta 500 conexiones. Con 1000 abriéndose en el mismo instante, Windows Home rechaza entre el 0,2 y el 1 % (su cola de conexiones tiene tope) |
+| Saturación, 4 procesos | Lo mismo | 4.200–4.800 req/s, **0 errores incluso con 2000 conexiones** |
+
+Pruebas de red, con un script aparte sobre la misma base:
+
+| Prueba | Resultado |
+|---|---|
+| 1000 clientes lentos que nunca terminan su petición (ataque *slowloris*) | El servidor los cerró todos a los ~35 s. Mientras tanto, los clientes normales respondieron en 5–12 ms (p50/p99), sin errores |
+| PostgreSQL apagado 12 s en plena carga | La API siguió viva y respondió al instante (≤ 6 ms) con 503 y "intenta en unos segundos". Al volver la base se recuperó sola en menos de 1 s, sin reiniciar |
+| Peso en la red (gzip) | Cada respuesta de la API pesa entre 0,5 y 1,8 KB. El código de la web pública pesa unos 235 KB comprimidos la primera vez (el panel se descarga aparte, solo para el personal) |
+
+**Problemas que la prueba encontró y que se corrigieron en esta versión:**
+
+1. **Clientes del mismo Wi-Fi bloqueados.** Con 25 clientes en una sola IP se bloquearon 262 de 562 peticiones y
+   22 de 28 pedidos. Ahora los pedidos se limitan por cliente y los intentos fallidos cuentan aparte (ver
+   [ESCALABILIDAD.md](ESCALABILIDAD.md)).
+2. **Faltaba un índice.** Buscar los movimientos de un pedido al cancelarlo leía la tabla completa: 139.000
+   filas y 13 ms, y subía con el historial. Se añadió la migración `002`.
+3. **Respuesta ante la caída de la base.** Era "500 error interno"; ahora es 503 con `Retry-After`.
+4. **Cola de conexiones pendientes.** Se amplió de 511 a 4096. En Linux evita rechazos ante ráfagas; en
+   Windows Home el sistema impone su propio tope.
+
+**Pendiente de vigilar, sin cambios en esta versión:** las listas de pedidos y pagos del panel cuentan el total
+de filas en cada actualización (13–28 ms con 50.000 pedidos). Crece con el historial; conviene revisarlo si se
+superan unos 500.000 pedidos.
+
+**Límites de la interpretación:**
+
+- Todo corrió en la misma PC, sin red real ni HTTPS.
+- Las cifras de capacidad variaron hasta un 40 % entre corridas, según lo que hacía la PC en ese momento.
+- Un servidor con media CPU (como los planes de inicio) rendirá menos que esta PC.
+
+Hay que repetir la prueba en el servidor elegido, en una copia de prueba y nunca con clientes reales.
+
+## Prueba de carga anterior (autocannon 7)
 
 Servidor: una instancia de la API en modo `test` (sin límites por IP, porque desde una sola IP el limitador
 detendría la prueba) sobre la base de desarrollo con 447 pedidos. Misma máquina para cliente, API y BD.

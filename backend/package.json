@@ -1,6 +1,6 @@
 {
   "name": "origen-backend",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "API REST de ORIGEN (Express + PostgreSQL)",
   "main": "src/server.js",
   "type": "commonjs",
@@ -15,7 +15,8 @@
     "create-admin": "node scripts/create-admin.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
     "lint": "eslint src scripts tests",
-    "demo:refresh": "node scripts/demo-refresh.js"
+    "demo:refresh": "node scripts/demo-refresh.js",
+    "test:load": "node scripts/load-test.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1153.0",

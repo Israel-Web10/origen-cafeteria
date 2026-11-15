@@ -527,7 +527,8 @@
     "date_invalid": "Invalid date.",
     "date_range": "The end date is before the start date.",
     "invalid_json": "Invalid data.",
-    "payload_too_large": "The request is too large."
+    "payload_too_large": "The request is too large.",
+    "service_unavailable": "We're having a temporary problem. Please try again in a few seconds."
   },
   "admin": {
     "title": "Management panel",

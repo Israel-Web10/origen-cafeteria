@@ -1,11 +1,23 @@
 const logger = require('../utils/logger');
 
+// PostgreSQL apagado, reiniciándose o inalcanzable: es temporal. La prueba de red (caída de la base en plena
+// carga) mostró que la API sigue viva y se recupera sola en menos de 1 s, pero respondía "500 error interno".
+// Un 503 con Retry-After le dice al navegador y a los proxies que reintenten en unos segundos.
+const DB_DOWN_CODES = new Set(['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EPIPE', '57P01', '57P02', '57P03', '08000', '08001', '08003', '08006']);
+const isDbUnavailable = (err) =>
+  DB_DOWN_CODES.has(err.code) || /timeout exceeded when trying to connect|Connection terminated/i.test(err.message || '');
+
 /**
  * Convierte cualquier error en una respuesta JSON consistente:
  *   { error: "mensaje (es)", code: "codigo_estable", details? }
  * Los errores internos nunca exponen detalles (SQL, rutas, stack) al cliente.
  */
 function errorHandler(err, req, res, next) {
+  if (isDbUnavailable(err)) {
+    logger.error('db.unavailable', { method: req.method, path: req.path, message: err.message });
+    res.set('Retry-After', '5');
+    return res.status(503).json({ error: 'El servicio no está disponible en este momento. Intenta de nuevo en unos segundos.', code: 'service_unavailable' });
+  }
   // Errores de PostgreSQL más frecuentes
   if (err.code === '23503') {
     return res.status(409).json({

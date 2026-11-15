@@ -31,7 +31,9 @@ const schema = z.object({
   // Escalabilidad: micro-caché de lecturas públicas (0 = desactivada) y límite general por IP.
   // En pruebas la caché se desactiva por defecto para que cada lectura vea el estado recién escrito.
   PUBLIC_CACHE_TTL_MS: z.coerce.number().int().min(0).max(300000).default(process.env.NODE_ENV === 'test' ? 0 : 10000),
-  RATE_LIMIT_GENERAL_PER_MIN: z.coerce.number().int().positive().default(300),
+  // Por IP: todos los clientes del Wi-Fi del local comparten una (ver middleware/rateLimits.js)
+  RATE_LIMIT_GENERAL_PER_MIN: z.coerce.number().int().positive().default(1200),
+  RATE_LIMIT_ORDERS_PER_IP: z.coerce.number().int().positive().default(60),
   // Procesos de Node (src/cluster.js). Cada uno abre hasta DB_POOL_MAX conexiones a PostgreSQL.
   WEB_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(1),
 

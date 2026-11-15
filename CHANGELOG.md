@@ -26,6 +26,32 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
   (cada despliegue llega enseguida a la app instalada) y CSP con `worker-src 'self'; manifest-src 'self'`.
   En Nginx, actualiza también el snippet: `sudo cp deploy/nginx/security-headers.conf /etc/nginx/snippets/origen-security-headers.conf`.
 
+## [2.5.0] — 2026-11-15
+
+### Añadido
+- `npm run test:load` (backend): prueba de carga y concurrencia repetible, sin dependencias nuevas. Crea su
+  propia base (`origen_load`, ~46.000 pedidos de historial) y su propia API. Fases: venta simultánea del
+  mismo producto, 1000 usuarios navegando y pidiendo con el panel en uso, clientes en el Wi-Fi del local,
+  saturación e integridad de la base. Resultados en `docs/PRUEBAS.md`.
+
+### Corregido
+- **Clientes del mismo Wi-Fi bloqueados.** Todos los celulares del local comparten una IP pública y los
+  límites eran solo por IP: con 25 clientes pidiendo desde las mesas se bloqueaban casi la mitad de las
+  peticiones y 22 de 28 pedidos. Ahora los pedidos se limitan por cliente (IP + teléfono), el seguimiento y
+  el inicio de sesión cuentan aparte los intentos fallidos, y el presupuesto por IP alcanza para un local
+  lleno (`RATE_LIMIT_GENERAL_PER_MIN` 1200, `RATE_LIMIT_ORDERS_PER_IP` 60). Nginx: 150 conexiones por IP.
+- **Cancelar un pedido se volvía más lento con el historial.** Faltaba un índice para buscar los movimientos
+  de inventario de un pedido (migración `002`).
+- **Base de datos caída:** la API respondía "500 error interno"; ahora responde 503 con `Retry-After` y la web
+  muestra "Estamos teniendo un problema momentáneo". La API se recupera sola al volver la base.
+- Cola de conexiones pendientes ampliada (`backlog` 4096): con 1000 conexiones llegando en el mismo instante
+  algunas eran rechazadas.
+
+### Si actualizas una instalación existente
+- `npm run migrate` aplica el índice nuevo.
+- Revisa `backend/.env`: si tiene `RATE_LIMIT_GENERAL_PER_MIN=300` (valor de la plantilla anterior), cámbialo
+  a 1200 y añade `RATE_LIMIT_ORDERS_PER_IP=60`.
+
 ## [2.4.0] — 2026-11-15
 
 ### Cambiado

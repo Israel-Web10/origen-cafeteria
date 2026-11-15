@@ -8,11 +8,11 @@ const users = require('../services/userService');
 
 const router = express.Router();
 
-router.post('/register', limits.auth, validate({ body: s.register }), h(async (req, res) => {
+router.post('/register', limits.register, validate({ body: s.register }), h(async (req, res) => {
   res.status(201).json(await users.register(req.body));
 }));
 
-router.post('/login', limits.auth, validate({ body: s.login }), h(async (req, res) => {
+router.post('/login', limits.auth, limits.authFailures, validate({ body: s.login }), h(async (req, res) => {
   res.json(await users.login(req.body, req.ip));
 }));
 
@@ -24,7 +24,7 @@ router.put('/me', requireAuth, validate({ body: s.profile }), h(async (req, res)
   res.json({ user: await users.updateProfile(req.user.id, req.body) });
 }));
 
-router.put('/me/password', requireAuth, limits.auth, validate({ body: s.changePassword }), h(async (req, res) => {
+router.put('/me/password', requireAuth, limits.auth, limits.authFailures, validate({ body: s.changePassword }), h(async (req, res) => {
   res.json(await users.changePassword(req.user.id, req.body, req));
 }));
 
@@ -40,7 +40,7 @@ router.get('/me/export', requireAuth, h(async (req, res) => {
 }));
 
 // Derecho de supresión: elimina (anonimiza) la cuenta propia
-router.delete('/me', requireAuth, limits.auth, validate({ body: s.deleteAccount }), h(async (req, res) => {
+router.delete('/me', requireAuth, limits.auth, limits.authFailures, validate({ body: s.deleteAccount }), h(async (req, res) => {
   await users.deleteAccount(req.user.id, req.body, req);
   res.json({ success: true });
 }));

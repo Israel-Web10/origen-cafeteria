@@ -14,13 +14,13 @@ Visitante ─▶ Nginx ─────────────▶ Node (N proces
 
 | Capa | Qué hace | Dónde |
 |---|---|---|
-| Nginx `limit_req` / `limit_conn` | Tope **global** por IP: API general 20 req/s (ráfaga 40); login/registro 10/min; crear pedidos y comprobantes 30/min; 40 conexiones simultáneas por IP. Exceso → 429 | `deploy/nginx/origen.conf` |
+| Nginx `limit_req` / `limit_conn` | Tope **global** por IP: API general 20 req/s (ráfaga 40); login/registro 10/min; crear pedidos y comprobantes 30/min; 150 conexiones simultáneas por IP. Exceso → 429 | `deploy/nginx/origen.conf` |
 | Nginx estáticos | El frontend (`/assets`, `/media`) se sirve sin pasar por Node, con caché larga | Ídem |
 | Keep-alive Nginx → Node | Reutiliza conexiones TCP hacia la API | `upstream origen_api` |
 | Micro-caché | Las lecturas públicas idénticas (carta, configuración, páginas, promociones) se sirven desde memoria 10 s. **Sin estampida**: si 1000 peticiones iguales llegan juntas, solo una consulta la BD | `backend/src/middleware/microCache.js` |
 | Invalidación | Cualquier cambio del personal vacía la caché al instante; una lectura iniciada antes del cambio no guarda datos viejos | `backend/src/app.js` |
 | Multiproceso | `WEB_CONCURRENCY=N` lanza N procesos de Node (uno por núcleo); si uno cae, se reemplaza | `backend/src/cluster.js` |
-| Límites por acción | Login, pedidos, seguimiento, subidas y reportes con límites propios por IP | `backend/src/middleware/rateLimits.js` |
+| Límites por acción | Login, pedidos, seguimiento, subidas y reportes con límites propios: por IP, por cliente (pedidos) y por intentos fallidos (ver abajo) | `backend/src/middleware/rateLimits.js` |
 | Pool de BD | `DB_POOL_MAX` conexiones por proceso; tiempo máximo por consulta (`DB_STATEMENT_TIMEOUT_MS`) | `backend/src/config/db.js` |
 
 ## Configuración recomendada
@@ -35,16 +35,40 @@ Regla: `WEB_CONCURRENCY × DB_POOL_MAX` debe quedar **bien por debajo** de `max_
 para backups y administración. En una base gestionada con pocas conexiones (planes pequeños suelen
 permitir 20–25), baja `DB_POOL_MAX` a 5.
 
-## Por qué el límite general por IP es generoso
+## Límites por IP: una IP no es una persona
 
-En Bolivia muchas redes móviles comparten una misma IP pública entre muchos clientes (CGNAT). Un límite
-general estricto bloquearía a clientes reales. Por eso:
+Todos los celulares conectados al **Wi-Fi del local** salen a internet por la misma IP pública, y en Bolivia
+muchas redes móviles también la comparten (CGNAT). La prueba de carga lo midió (fase "wifi", 2026-11-15):
+con 25 clientes pidiendo desde las mesas, los límites anteriores, solo por IP, bloqueaban **262 de 562
+peticiones y 22 de 28 pedidos**. Desde la versión 2.5:
 
-- el límite general (`RATE_LIMIT_GENERAL_PER_MIN`, 300/min por proceso) es amplio;
-- los límites estrictos se reservan para las acciones sensibles (login, pedidos, subidas, reportes).
+| Acción | Límite | Por qué |
+|---|---|---|
+| API en general | 1200/min por IP (`RATE_LIMIT_GENERAL_PER_MIN`) | Alcanza para ~70 personas navegando en el mismo Wi-Fi; igual que el tope de Nginx (20/s) |
+| Crear pedido | 10 cada 10 min **por cliente** (IP + teléfono) y 60 por IP (`RATE_LIMIT_ORDERS_PER_IP`) | Un local lleno puede pedir a la vez; un mismo cliente no puede inundar de pedidos |
+| Seguimiento del pedido | 2000 cada 10 min por IP; **intentos fallidos**: 30 | La página consulta cada 20 s (~30 veces en 10 min por cliente): alcanza para ~60 clientes esperando a la vez. Adivinar los 4 dígitos sigue limitado |
+| Iniciar sesión, cambiar contraseña | 100 cada 15 min por IP; **intentos fallidos**: 20 | Más la cuenta bloqueada tras 5 fallos |
+| Registro | 30 cada 15 min por IP | Frena la creación masiva de cuentas |
+| Cotizar el carrito | 300 cada 10 min por IP | Cada cambio de cantidad recalcula el total en el servidor |
+| Subidas y reportes | Sin cambios (30/10 min y 10/min) | Solo el personal y el comprobante QR |
 
-Si aparecen 429 legítimos en la hora pico, se sube `RATE_LIMIT_GENERAL_PER_MIN` o la tasa de `origen_api`
-en Nginx. Los límites estrictos no deben relajarse.
+Si aun así aparecen 429 legítimos en la hora pico, se sube `RATE_LIMIT_GENERAL_PER_MIN` o
+`RATE_LIMIT_ORDERS_PER_IP`. Los topes de **intentos fallidos** no deben relajarse.
+
+En Nginx (`deploy/nginx/origen.conf`) el máximo de conexiones simultáneas por IP pasó de 40 a 150 por
+la misma razón: con HTTP/2 cada celular usa una conexión.
+
+## Medición con `npm run test:load` (2026-11-15, v2.5)
+
+| Escenario | Resultado |
+|---|---|
+| 1000 personas a la vez navegando y pidiendo, con el cajero y el gerente en el panel (1 proceso) | 0 errores, 0 bloqueos; lo que ve el cliente, p95 ≤ 62 ms |
+| 40 clientes en el Wi-Fi del local (una sola IP) | 0 bloqueos |
+| 300 compras simultáneas del mismo producto | Exactamente las que cubre el stock, nunca negativo |
+| Saturación con 1 proceso / con 4 procesos | 1.700–3.200 / 4.200–4.800 peticiones por segundo |
+| PostgreSQL caído 12 s | 503 inmediato y recuperación sola en < 1 s |
+
+El detalle, los problemas encontrados y sus límites están en [PRUEBAS.md](PRUEBAS.md).
 
 ## Medición real (2026-10-23)
 
@@ -86,13 +110,21 @@ La creación de pedidos se midió aparte en el peor caso, con todos comprando el
 
 ## Cómo repetir la prueba
 
-En un entorno de pruebas, nunca en producción con clientes:
-```bash
+```powershell
 cd backend
-PORT=4100 RATE_LIMIT_GENERAL_PER_MIN=100000000 LOG_LEVEL=warn WEB_CONCURRENCY=4 node src/cluster.js
-# en otra terminal
-npx autocannon -c 1000 -d 30 http://localhost:4100/api/v1/products?limit=24
+npm run test:load                        # 300 usuarios, todas las fases (unos 5 minutos)
+npm run test:load -- --users 1000        # 1000 usuarios a la vez
+npm run test:load -- --workers 4         # la API con 4 procesos
+npm run test:load -- --help              # todas las opciones
 ```
+
+El script crea su propia base (`origen_load`, con ~46.000 pedidos de historial), arranca su propia API en el
+puerto 4100 y la apaga al terminar. No toca tu base de trabajo y no acepta servidores externos. Cada usuario
+simulado llega con su propia IP, así que los límites reales están activos; solo la fase "saturacion" los sube,
+porque desde una sola PC no hay otra forma de encontrar el techo.
+
+Para medir el servidor real, ejecútalo en una copia de prueba con el mismo plan, nunca en producción con
+clientes.
 
 ## Si algún día no alcanza
 

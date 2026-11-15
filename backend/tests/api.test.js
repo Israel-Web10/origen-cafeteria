@@ -445,3 +445,44 @@ test('panel: un periodo en curso no incluye días futuros ni los marca como atí
   assert.ok(res.body.anomalies.every((a) => a.date <= today));
   assert.equal(res.body.series.at(-1).date, today);
 });
+
+// Límites por IP con un local lleno: todos los celulares del Wi-Fi salen por la misma IP pública.
+// Los límites se activan solo dentro de estas pruebas (TEST_RATE_LIMITS); todas usan la IP de supertest.
+async function withRateLimits(fn) {
+  process.env.TEST_RATE_LIMITS = '1';
+  try { await fn(); } finally { delete process.env.TEST_RATE_LIMITS; }
+}
+
+test('límites: 25 clientes del mismo Wi-Fi pueden pedir, pero un mismo cliente no pasa de 10 pedidos', async () => {
+  const res = await request(app).post('/api/products').set(auth(ctx.managerToken)).send({ category_id: ctx.catId, name: 'Agua mineral', price_cents: 500 });
+  assert.equal(res.status, 201);
+  ctx.waterId = res.body.product.id;
+  const water = [{ product_id: ctx.waterId, quantity: 1 }];
+  await withRateLimits(async () => {
+    for (let i = 0; i < 25; i++) {
+      const r = await request(app).post('/api/orders').send(orderBody({ customerPhone: `7100${String(i).padStart(4, '0')}`, items: water }));
+      assert.equal(r.status, 201, `cliente ${i + 1}: ${JSON.stringify(r.body)}`);
+    }
+    const codes = [];
+    for (let i = 0; i < 11; i++) codes.push((await request(app).post('/api/orders').send(orderBody({ customerPhone: '79999999', items: water }))).status);
+    assert.deepEqual(codes.slice(0, 10), Array(10).fill(201));
+    assert.equal(codes[10], 429, 'el pedido 11 del mismo cliente en 10 min se bloquea');
+  });
+});
+
+test('límites: el seguimiento que consulta cada 20 s no se bloquea; adivinar los 4 dígitos sí', async () => {
+  const created = await request(app).post('/api/orders').send(orderBody({ customerPhone: '78888888', items: [{ product_id: ctx.waterId, quantity: 1 }] }));
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const order = created.body.order;
+  await withRateLimits(async () => {
+    // 70 consultas válidas: más que el límite anterior (60 por IP en 10 min)
+    for (let i = 0; i < 70; i++) {
+      const r = await request(app).get(`/api/orders/track/${order.order_number}`).query({ token: order.public_token });
+      assert.equal(r.status, 200, `consulta ${i + 1}`);
+    }
+    const wrong = [];
+    for (let i = 0; i < 31; i++) wrong.push((await request(app).get(`/api/orders/track/${order.order_number}`).query({ phone4: '0000' })).status);
+    assert.ok(wrong.slice(0, 30).every((s) => s === 404), 'los 30 primeros intentos fallidos responden 404');
+    assert.equal(wrong[30], 429, 'el intento fallido 31 se bloquea');
+  });
+});

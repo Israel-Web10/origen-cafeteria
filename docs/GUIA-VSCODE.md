@@ -100,6 +100,16 @@ ejecución. Créala una vez:
 & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U postgres -c "CREATE DATABASE origen_test"
 ```
 
+¿Aguanta muchos usuarios a la vez? Cierra `npm run dev` y ejecuta (tarda unos 5 minutos):
+
+```powershell
+cd backend
+npm run test:load                    # 300 usuarios; con --users 1000 prueba 1000
+```
+
+Crea su propia base (`origen_load`) y su propia API, así que no toca tus datos. Al final muestra una tabla por
+fase y ✔ o ✖ en cada comprobación. Detalles en [ESCALABILIDAD.md](ESCALABILIDAD.md).
+
 ## 6. Producción (no en tu PC)
 
 En un servidor real **no** se usa el usuario `postgres` ni los datos de demostración. Se crean usuarios

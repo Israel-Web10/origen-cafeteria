@@ -527,7 +527,8 @@
     "date_invalid": "Date invalide.",
     "date_range": "La date de fin est antérieure à la date de début.",
     "invalid_json": "Données invalides.",
-    "payload_too_large": "La requête est trop volumineuse."
+    "payload_too_large": "La requête est trop volumineuse.",
+    "service_unavailable": "Nous rencontrons un problème momentané. Réessayez dans quelques secondes."
   },
   "admin": {
     "title": "Espace de gestion",
