@@ -15,27 +15,28 @@ const STEPS = [
   { key: 'cup', img: '/media/menu/latte-art.webp' },
 ] as const;
 
+// Con movimiento reducido no se monta el relato con scroll (ni su seguimiento del scroll)
 export function CoffeeJourney() {
-  const { t } = useTranslation();
   const calm = useCalmMotion();
-  const ref = useRef<HTMLElement>(null);
-  const [active, setActive] = useState(0);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const line = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
-  useMotionValueEvent(scrollYProgress, 'change', (v) => setActive(Math.min(STEPS.length - 1, Math.max(0, Math.floor(v * STEPS.length)))));
+  return calm ? <JourneyStatic /> : <JourneyScroll />;
+}
 
-  const heading = (
+function JourneyHeading() {
+  const { t } = useTranslation();
+  return (
     <>
       <p className="eyebrow !text-gold-light mb-3">{t('home.journey.eyebrow')}</p>
       <h2 id="journey-title" className="text-3xl md:text-5xl text-cream mb-8">{t('home.journey.title')}</h2>
     </>
   );
+}
 
-  if (calm) {
-    return (
+function JourneyStatic() {
+  const { t } = useTranslation();
+  return (
       <section className="bg-espresso text-cream py-16" aria-labelledby="journey-title">
         <div className="section">
-          {heading}
+          <JourneyHeading />
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {STEPS.map((s, i) => (
               <li key={s.key} className="rounded-card overflow-hidden bg-cream/5">
@@ -47,8 +48,15 @@ export function CoffeeJourney() {
         </div>
       </section>
     );
-  }
+}
 
+function JourneyScroll() {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const line = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
+  useMotionValueEvent(scrollYProgress, 'change', (v) => setActive(Math.min(STEPS.length - 1, Math.max(0, Math.floor(v * STEPS.length)))));
   return (
     <section ref={ref} className="relative bg-espresso" style={{ height: `${STEPS.length * 75}vh` }} aria-labelledby="journey-title">
       <div className="sticky top-0 h-screen overflow-hidden text-cream">
@@ -64,7 +72,7 @@ export function CoffeeJourney() {
         <div className="absolute inset-0 bg-gradient-to-r from-espresso/95 via-espresso/70 to-espresso/10" aria-hidden />
         <div className="relative section h-full flex items-center">
           <div className="max-w-xl">
-            {heading}
+            <JourneyHeading />
             <div className="flex gap-6">
               {/* Línea de progreso del relato */}
               <div className="relative w-0.5 bg-cream/15 rounded-full" aria-hidden>

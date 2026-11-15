@@ -231,7 +231,7 @@ export function Checkout() {
             {quote?.delivery_zone && <p className="text-xs text-charcoal/60 mt-2">{t('checkout.eta', { min: quote.delivery_zone.estimated_time_minutes })}</p>}
           </div>
           <label className="flex items-start gap-3 text-sm card p-4 cursor-pointer">
-            <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} className="mt-1 accent-gold w-4 h-4" aria-invalid={!!fieldErrors.accept} />
+            <input name="aceptar-condiciones" type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} className="mt-1 accent-gold w-4 h-4" aria-invalid={!!fieldErrors.accept} />
             <span>
               {t('checkout.accept1')} <Link to="/legal/order-conditions" target="_blank" className="underline text-gold-dark">{t('legal.orderConditions')}</Link>, <Link to="/legal/terms" target="_blank" className="underline text-gold-dark">{t('legal.terms')}</Link> {t('checkout.accept2')} <Link to="/legal/privacy" target="_blank" className="underline text-gold-dark">{t('legal.privacy')}</Link>.
             </span>

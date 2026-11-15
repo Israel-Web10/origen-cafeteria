@@ -148,9 +148,12 @@ function Bean({ b, progress }: { b: typeof BEANS[number]; progress: MotionValue<
 /** Granos de café flotando a distintas profundidades (parallax al hacer scroll). */
 export function FloatingBeans() {
   const calm = useCalmMotion();
+  // Con movimiento reducido no se monta la capa (ni su seguimiento del scroll)
+  return calm ? null : <FloatingBeansLayer />;
+}
+function FloatingBeansLayer() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  if (calm) return null;
   return (
     <div ref={ref} aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-hidden -z-10 hidden xl:block">
       {BEANS.map((b, i) => <Bean key={i} b={b} progress={scrollYProgress} />)}

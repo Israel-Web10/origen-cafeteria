@@ -78,11 +78,11 @@ export function Menu() {
           <div className="flex flex-wrap gap-2 items-center">
             <label className="flex-1 min-w-[200px]">
               <span className="sr-only">{t('menu.search')}</span>
-              <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setParam('q', e.target.value || null); }} placeholder={t('menu.searchPlaceholder')} className="input !py-2" />
+              <input name="q" type="search" value={search} onChange={(e) => { setSearch(e.target.value); setParam('q', e.target.value || null); }} placeholder={t('menu.searchPlaceholder')} className="input !py-2" />
             </label>
             <label>
               <span className="sr-only">{t('menu.sort')}</span>
-              <select value={sort} onChange={(e) => setParam('orden', e.target.value === 'recommended' ? null : e.target.value)} className="input !py-2 !w-auto">
+              <select name="orden" value={sort} onChange={(e) => setParam('orden', e.target.value === 'recommended' ? null : e.target.value)} className="input !py-2 !w-auto">
                 {(['recommended', 'popular', 'price_asc', 'price_desc', 'newest', 'name'] as Sort[]).map((s) => <option key={s} value={s}>{t(`menu.sorts.${s}`)}</option>)}
               </select>
             </label>

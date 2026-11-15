@@ -59,6 +59,18 @@ export function Dashboard() {
           {data.data_quality.days_with_sales_total === 0 && (
             <div className="card p-4 mb-6 border-l-4 border-l-gold text-sm">{t('admin.dash.noData')}</div>
           )}
+          {/* Hay historial, pero no en el periodo elegido (p. ej. un mes que recién empieza) */}
+          {data.data_quality.days_with_sales_total > 0 && k.orders === 0 && (
+            <div className="card p-4 mb-6 border-l-4 border-l-gold text-sm flex flex-wrap items-center gap-3 justify-between">
+              <div>
+                <p>{t('admin.dash.emptyPeriod')}</p>
+                {import.meta.env.DEV && <p className="text-xs text-charcoal/60 mt-1">{t('admin.dash.emptyPeriodDev')}</p>}
+              </div>
+              {params.period !== 'custom' && (
+                <button className="btn-outline btn-sm" onClick={() => setParams({ ...params, date: data.range.previous.from })}>{t('admin.dash.showPrevious')}</button>
+              )}
+            </div>
+          )}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <KpiCard label={t('admin.dash.revenue')} value={money(k.revenue_cents)} change={data.comparison.previous.revenue_change} hint={t('admin.dash.revenueHint')} />
             <KpiCard label={t('admin.dash.orders')} value={formatNumber(k.orders, lang)} change={data.comparison.previous.orders_change} />

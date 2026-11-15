@@ -42,16 +42,16 @@ export function Register() {
       <p className="text-charcoal/60 text-center mb-8">{t('auth.registerSubtitle')}</p>
       <form onSubmit={submit} className="card p-6 space-y-4">
         {error && <p role="alert" className="text-sm text-rose bg-rose/10 rounded-lg px-3 py-2">{error}</p>}
-        <label className="block"><span className="label">{t('checkout.name')}</span><input className="input" value={form.name} onChange={set('name')} autoComplete="name" required minLength={2} /></label>
-        <label className="block"><span className="label">{t('auth.email')}</span><input type="email" className="input" value={form.email} onChange={set('email')} autoComplete="email" required /></label>
-        <label className="block"><span className="label">{t('checkout.phone')} ({t('common.optional')})</span><input className="input" value={form.phone} onChange={set('phone')} autoComplete="tel" inputMode="tel" /></label>
+        <label className="block"><span className="label">{t('checkout.name')}</span><input name="name" className="input" value={form.name} onChange={set('name')} autoComplete="name" required minLength={2} /></label>
+        <label className="block"><span className="label">{t('auth.email')}</span><input name="email" type="email" className="input" value={form.email} onChange={set('email')} autoComplete="email" required /></label>
+        <label className="block"><span className="label">{t('checkout.phone')} ({t('common.optional')})</span><input name="phone" className="input" value={form.phone} onChange={set('phone')} autoComplete="tel" inputMode="tel" /></label>
         <label className="block">
           <span className="label">{t('auth.password')}</span>
-          <input type="password" className="input" value={form.password} onChange={set('password')} autoComplete="new-password" required minLength={8} aria-describedby="pw-rules" />
+          <input name="new-password" type="password" className="input" value={form.password} onChange={set('password')} autoComplete="new-password" required minLength={8} aria-describedby="pw-rules" />
           <span id="pw-rules" className={`text-xs mt-1 block ${strongEnough ? 'text-olive' : 'text-charcoal/50'}`}>{t('auth.passwordRules')}</span>
         </label>
-        <label className="block"><span className="label">{t('auth.confirmPassword')}</span><input type="password" className="input" value={form.confirm} onChange={set('confirm')} autoComplete="new-password" required /></label>
-        <label className="flex gap-2 text-sm"><input type="checkbox" className="accent-gold mt-1" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+        <label className="block"><span className="label">{t('auth.confirmPassword')}</span><input name="confirm-password" type="password" className="input" value={form.confirm} onChange={set('confirm')} autoComplete="new-password" required /></label>
+        <label className="flex gap-2 text-sm"><input name="aceptar-condiciones" type="checkbox" className="accent-gold mt-1" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
           <span>{t('auth.acceptPrivacy')} <Link to="/legal/privacy" target="_blank" className="underline text-gold-dark">{t('legal.privacy')}</Link></span></label>
         <button className="btn-primary w-full" disabled={loading}>{loading ? t('common.loading') : t('auth.registerCta')}</button>
       </form>

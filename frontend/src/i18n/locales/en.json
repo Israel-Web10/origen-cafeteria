@@ -27,7 +27,7 @@
     "menu": "Our menu",
     "promotions": "Promotions",
     "story": "Our story",
-    "cafe": "The café",
+    "cafe": "Our place",
     "visit": "Visit us",
     "track": "Track order",
     "faq": "FAQ",
@@ -41,18 +41,18 @@
     "closeMenu": "Close menu"
   },
   "home": {
-    "heroLabel": "Café entrance",
-    "heroTitle": "Step inside. Your coffee is ready.",
-    "eyebrow": "Coffee, chocolate and cacao",
+    "heroLabel": "Entrance to ORIGEN Chocolates & Coffee",
+    "heroTitle": "Real chocolate. Origin coffee.",
+    "eyebrow": "Chocolates & coffee",
     "ctaMenu": "Our menu",
-    "ctaInside": "Step into the café",
+    "ctaInside": "Step into ORIGEN",
     "ctaStory": "Our story",
     "ctaVisit": "Get directions",
     "scroll": "Explore",
     "illustrative": "Illustrative image: it does not show the actual premises.",
     "illustrativeShort": "Illustrative image",
     "exploreEyebrow": "Come in",
-    "exploreTitle": "Pick your corner of the menu",
+    "exploreTitle": "Chocolates, coffee and more",
     "productCount_one": "{{count}} product",
     "productCount_other": "{{count}} products",
     "featuredEyebrow": "House picks",
@@ -63,17 +63,17 @@
     "promoCta": "See promotions",
     "until": "until {{date}}",
     "popularEyebrow": "Most ordered",
-    "popularTitle": "Customer favourites",
-    "storyEyebrow": "From origin to cup",
-    "storyTitle": "A story that begins with the bean",
-    "storyText": "We carefully select coffee and cacao, prepare them to order and serve them unhurried.",
+    "popularTitle": "House favourites",
+    "storyEyebrow": "From cacao and bean to your cup",
+    "storyTitle": "It all starts at the origin",
+    "storyText": "We choose our cacao and coffee with care, prepare them to order and serve them unhurried. That is how every ORIGEN cup is made.",
     "galleryTitle": "Our space",
     "visitTitle": "We are waiting for you",
     "street": {
-      "label": "Street in front of the café",
+      "label": "Street in front of ORIGEN Chocolates & Coffee",
       "alt": "Illustration of the {{name}} storefront with Illimani in the background",
-      "title": "Welcome to {{name}}. Come in, your coffee is ready.",
-      "enter": "Step inside",
+      "title": "Welcome to {{name}}. Come in: chocolate and coffee are ready.",
+      "enter": "Step into ORIGEN",
       "locate": "Location",
       "open": "OPEN",
       "closed": "CLOSED",
@@ -123,7 +123,7 @@
   "menu": {
     "eyebrow": "The menu",
     "title": "Our menu",
-    "subtitle": "Coffee, chocolate, cacao and pastries made to order.",
+    "subtitle": "Chocolates, coffee and pastries made to order.",
     "categories": "Categories",
     "all": "All",
     "search": "Search",
@@ -282,7 +282,7 @@
     "proofSent": "Received! We will verify your payment.",
     "manualNote": "Payment is confirmed when staff verify it; attaching a receipt does not confirm it automatically.",
     "qrAlt": "Business payment QR code",
-    "qrMissing": "The QR code is not set up yet. Please contact the café.",
+    "qrMissing": "The QR code is not set up yet. Please ask in store.",
     "inReview": "Payment under review",
     "inReviewText": "We received your details and will let you know once it is confirmed.",
     "verified": "Payment confirmed",
@@ -438,7 +438,7 @@
     "ctaTitle": "Craving something?",
     "ctaText": "Order online and pick up without waiting.",
     "eyebrow": {
-      "history": "From origin to cup",
+      "history": "From cacao and bean to your cup",
       "facilities": "The space",
       "faq": "Help"
     }
@@ -486,7 +486,7 @@
     "below_minimum": "Your order does not reach the delivery minimum.",
     "order_not_found": "Order not found. Please check the details.",
     "transition_invalid": "That status change is not allowed.",
-    "cannot_cancel": "The order is already in progress; please contact the café.",
+    "cannot_cancel": "The order is already being prepared; please ask in store.",
     "order_cancelled": "The order is cancelled.",
     "proof_required": "Enter the reference or attach the receipt.",
     "file_missing": "No file was received.",
@@ -639,7 +639,10 @@
         "anomaly_low": "Sales on {{date}} were unusually low. Was there an outage, a holiday or an issue?",
         "aiTitle": "What about AI?",
         "aiText": "These rules cover what an AI assistant would tell you at your current volume, at no cost and without sending data to third parties. See docs/IA-Y-COSTOS.md if you later want a natural-language summary."
-      }
+      },
+      "emptyPeriod": "No sales in this period yet. Charts fill in with orders from the selected period.",
+      "emptyPeriodDev": "With demo data: npm run demo:refresh brings it up to date.",
+      "showPrevious": "View previous period"
     },
     "orders": {
       "subtitle": "Refreshes automatically every 30 seconds.",
@@ -884,7 +887,7 @@
       "subtitle": "Edit texts per language. Save a draft, check the preview and publish.",
       "pages": {
         "history": "Our story",
-        "facilities": "The café",
+        "facilities": "Our place",
         "faq": "FAQ",
         "privacy": "Privacy",
         "cookies": "Cookies",
@@ -1019,6 +1022,12 @@
     "iosStep1": "Open this page in Safari.",
     "iosStep2": "Tap Share (the square with an arrow pointing up).",
     "iosStep3": "Choose “Add to Home Screen” and confirm with “Add”.",
-    "iosHint": "The ORIGEN icon will appear on your home screen and open the dashboard like an app."
+    "iosHint": "The ORIGEN icon will appear on your home screen. If you have a staff account, it opens the dashboard directly.",
+    "httpsTitle": "Installing requires HTTPS",
+    "httpsText": "Browsers only allow installing the app when the site is opened with a secure address (https://). You see this because you opened it with http://, for example from your phone using the computer's IP.",
+    "httpsHint": "On the published site (https://) this button installs the app. On the computer it also works via http://localhost."
+  },
+  "brand": {
+    "tagline": "Chocolates & Coffee"
   }
 }

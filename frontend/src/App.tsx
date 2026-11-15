@@ -8,6 +8,7 @@ import { ConfigProvider, useCalmMotion } from './context/ConfigContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { PageLoading } from './components/Loading';
 import { PublicLayout } from './layouts/PublicLayout';
+import { StaffAppRedirect } from './components/StaffAppRedirect';
 
 import { Home } from './pages/Home';
 import { Menu } from './pages/Menu';
@@ -41,6 +42,7 @@ export default function App() {
           <AuthProvider>
             <CartProvider>
               <ToastProvider>
+                <StaffAppRedirect />
                 <Routes>
                   <Route element={<PublicLayout />}>
                     <Route path="/" element={<Home />} />

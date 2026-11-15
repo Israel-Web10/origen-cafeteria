@@ -74,15 +74,15 @@ export function CookieBanner() {
           {custom && (
             <div className="space-y-2 mb-4 text-sm">
               <label className="flex items-start gap-2 opacity-70">
-                <input type="checkbox" checked disabled className="mt-1" />
+                <input name="cookies-necesarias" type="checkbox" checked disabled className="mt-1" />
                 <span><strong>{t('cookies.necessary')}</strong> — {t('cookies.necessaryDesc')}</span>
               </label>
               <label className="flex items-start gap-2">
-                <input type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} className="mt-1 accent-gold" />
+                <input name="cookies-analitica" type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} className="mt-1 accent-gold" />
                 <span><strong>{t('cookies.analytics')}</strong> — {t('cookies.analyticsDesc')}</span>
               </label>
               <label className="flex items-start gap-2">
-                <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} className="mt-1 accent-gold" />
+                <input name="cookies-marketing" type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} className="mt-1 accent-gold" />
                 <span><strong>{t('cookies.marketing')}</strong> — {t('cookies.marketingDesc')}</span>
               </label>
             </div>

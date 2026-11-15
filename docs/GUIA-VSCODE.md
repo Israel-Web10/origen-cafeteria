@@ -77,6 +77,16 @@ Revisa todo **sin cambiar nada** y te dice qué falta.
 | `npm` no se reconoce | Reinstala Node.js y **reinicia VS Code** |
 | La web abre pero sin productos | La API no arrancó: mira las líneas `[api]` en la terminal |
 
+## 4.1 Otras dudas frecuentes
+
+| Lo que ves | Qué significa |
+|---|---|
+| La web casi no tiene animaciones y la consola dice *"Reduced Motion enabled"* | Windows tiene las animaciones apagadas y la web lo respeta. Para verlas: **Configuración → Accesibilidad → Efectos visuales → Efectos de animación: Activado**, y recarga la página |
+| El panel no muestra ventas en el mes actual | Los datos de demostración terminan el día en que los creaste. `npm run demo:refresh` los pone al día (solo desarrollo) |
+| "Instalar app" no funciona en el celular | La instalación exige `https://`. Abriendo la PC por su IP (`http://192.168…`) el navegador no lo permite: pruébalo en la web publicada |
+| VS Code: *No se puede cargar el esquema desde schemastore.org* | El editor no pudo descargar la ayuda de autocompletado (sin internet en ese momento). No afecta al proyecto |
+| *"Banner not shown: beforeinstallpromptevent.preventDefault()"* en la consola | Es informativo: la web oculta el aviso propio del navegador para usar su botón "Instalar app" |
+
 ## 5. Comprobar la calidad del proyecto
 
 ```powershell

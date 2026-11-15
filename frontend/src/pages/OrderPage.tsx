@@ -71,7 +71,7 @@ export function OrderPage() {
         <form className="card p-6 space-y-4" onSubmit={(e) => { e.preventDefault(); load({ phone4 }); }}>
           <label className="block">
             <span className="label">{t('track.phone4')}</span>
-            <input className="input font-mono tracking-[0.5em] text-center" inputMode="numeric" maxLength={4} pattern="\d{4}" value={phone4} onChange={(e) => setPhone4(e.target.value.replace(/\D/g, ''))} required />
+            <input name="telefono-4-digitos" className="input font-mono tracking-[0.5em] text-center" inputMode="numeric" maxLength={4} pattern="\d{4}" value={phone4} onChange={(e) => setPhone4(e.target.value.replace(/\D/g, ''))} required />
           </label>
           <button className="btn-primary w-full" disabled={phone4.length !== 4}>{t('track.submit')}</button>
         </form>
@@ -243,10 +243,10 @@ function PaymentPanel({ order, token, onDone }: { order: Order; token?: string |
             : <div className="aspect-square rounded-xl bg-almond flex items-center justify-center text-xs text-center p-3">{t('payment.qrMissing')}</div>}
           <form onSubmit={sendProof} className="space-y-3">
             {instructions && <p className="text-sm">{instructions}</p>}
-            <label className="block"><span className="label">{t('payment.reference')}</span><input className="input" maxLength={120} value={reference} onChange={(e) => setReference(e.target.value)} /></label>
+            <label className="block"><span className="label">{t('payment.reference')}</span><input name="referencia" className="input" maxLength={120} value={reference} onChange={(e) => setReference(e.target.value)} /></label>
             <div>
               <span className="label">{t('payment.proof')}</span>
-              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <input name="comprobante" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
               <button type="button" className="btn-outline btn-sm" onClick={() => fileRef.current?.click()}>{file ? file.name : t('payment.chooseFile')}</button>
               <p className="text-xs text-charcoal/50 mt-1">{t('payment.proofHint')}</p>
             </div>

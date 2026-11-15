@@ -1,5 +1,6 @@
 // Logotipo y elementos decorativos ORIGINALES (SVG dibujado para el proyecto,
 // sin recursos de terceros). Si el gerente sube un logo oficial, se usa ese.
+import { useTranslation } from 'react-i18next';
 import { useConfig } from '../context/ConfigContext';
 import { assetUrl } from '../services/api';
 
@@ -21,6 +22,7 @@ export function LogoMark({ className = 'w-9 h-9' }: { className?: string }) {
 }
 
 export function Logo({ light = false, className = '' }: { light?: boolean; className?: string }) {
+  const { t } = useTranslation();
   const { settings } = useConfig();
   const name = settings.business_name || 'ORIGEN';
   if (settings.logo_url) {
@@ -29,7 +31,10 @@ export function Logo({ light = false, className = '' }: { light?: boolean; class
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark />
-      <span className={`font-display text-2xl tracking-[0.18em] ${light ? 'text-cream' : 'text-espresso'}`}>{name}</span>
+      <span className="flex flex-col leading-none">
+        <span className={`font-display text-2xl tracking-[0.18em] ${light ? 'text-cream' : 'text-espresso'}`}>{name}</span>
+        <span className={`text-[9px] font-semibold uppercase tracking-[0.32em] mt-1 ${light ? 'text-gold-light' : 'text-gold-dark'}`}>{t('brand.tagline')}</span>
+      </span>
     </span>
   );
 }

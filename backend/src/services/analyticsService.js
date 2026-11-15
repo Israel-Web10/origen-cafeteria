@@ -314,7 +314,7 @@ async function summary(params) {
   // Si el periodo está en curso, se compara contra el tramo equivalente "hasta la fecha"
   const prevRange = range.toDate ? range.toDate.previous : range.previous;
   const yoyRange = range.toDate ? range.toDate.previousYear : range.previousYear;
-  const [current, previous, previousYear, series, time, categories, products, methods, fc, inventory, totalDays] = await Promise.all([
+  const [current, previous, previousYear, fullSeries, time, categories, products, methods, fc, inventory, totalDays] = await Promise.all([
     kpis(range, tz, f),
     kpis(prevRange, tz, f),
     kpis(yoyRange, tz, f),
@@ -327,6 +327,10 @@ async function summary(params) {
     inventoryHealth(),
     one(`SELECT COUNT(DISTINCT (created_at AT TIME ZONE $1)::date)::int AS n FROM orders WHERE status <> 'cancelado'`, [tz]),
   ]);
+  // Un periodo en curso no incluye los días que aún no llegaron: si no, la gráfica caería a cero
+  // y esos días contarían como "ventas atípicamente bajas".
+  const today = periods.todayIn(tz);
+  const series = fullSeries.filter((d) => d.date <= today);
   const change = (a, b) => (b ? (a - b) / b : null);
   const result = {
     range,

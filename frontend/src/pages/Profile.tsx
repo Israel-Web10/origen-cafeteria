@@ -49,14 +49,14 @@ export function Profile() {
       <form onSubmit={saveProfile} className="card p-6 space-y-4">
         <h2 className="text-xl">{t('profile.data')}</h2>
         <p className="text-sm text-charcoal/60">{user.email}</p>
-        <label className="block"><span className="label">{t('checkout.name')}</span><input className="input" value={name} onChange={(e) => setName(e.target.value)} minLength={2} required /></label>
-        <label className="block"><span className="label">{t('checkout.phone')}</span><input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+        <label className="block"><span className="label">{t('checkout.name')}</span><input name="name" className="input" value={name} onChange={(e) => setName(e.target.value)} minLength={2} required /></label>
+        <label className="block"><span className="label">{t('checkout.phone')}</span><input name="phone" className="input" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
         <button className="btn-primary">{t('common.save')}</button>
       </form>
       <form onSubmit={changePw} className="card p-6 space-y-4">
         <h2 className="text-xl">{t('profile.password')}</h2>
-        <label className="block"><span className="label">{t('profile.currentPassword')}</span><input type="password" className="input" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" required /></label>
-        <label className="block"><span className="label">{t('profile.newPassword')}</span><input type="password" className="input" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" minLength={8} required /></label>
+        <label className="block"><span className="label">{t('profile.currentPassword')}</span><input name="current-password" type="password" className="input" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" required /></label>
+        <label className="block"><span className="label">{t('profile.newPassword')}</span><input name="new-password" type="password" className="input" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" minLength={8} required /></label>
         <p className="text-xs text-charcoal/50">{t('auth.passwordRules')} {t('profile.passwordSessions')}</p>
         <button className="btn-primary">{t('profile.changePassword')}</button>
       </form>
@@ -70,7 +70,7 @@ export function Profile() {
         </div>
       </section>
       <ConfirmModal open={deleteOpen} danger title={t('profile.deleteTitle')} description={t('profile.deleteText')} confirmLabel={t('profile.delete')} onConfirm={deleteAccount} onCancel={() => setDeleteOpen(false)}>
-        <label className="block"><span className="label">{t('auth.password')}</span><input type="password" className="input" value={deletePw} onChange={(e) => setDeletePw(e.target.value)} /></label>
+        <label className="block"><span className="label">{t('auth.password')}</span><input name="password" type="password" className="input" value={deletePw} onChange={(e) => setDeletePw(e.target.value)} /></label>
       </ConfirmModal>
     </div>
   );

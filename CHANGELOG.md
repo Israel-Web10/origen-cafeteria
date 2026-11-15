@@ -26,6 +26,24 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
   (cada despliegue llega enseguida a la app instalada) y CSP con `worker-src 'self'; manifest-src 'self'`.
   En Nginx, actualiza también el snippet: `sudo cp deploy/nginx/security-headers.conf /etc/nginx/snippets/origen-security-headers.conf`.
 
+## [2.4.0] — 2026-11-15
+
+### Cambiado
+- Marca **ORIGEN Chocolates y Cafés**: eslogan bajo el logo en todas las páginas, título y descripción
+  para buscadores y redes, textos de portada e interior ("Chocolate de verdad. Café de origen.") en es/en/fr.
+- La app instalada abre la tienda; si quien la abre es del personal, pasa directo al panel.
+
+### Corregido
+- Panel: en un periodo en curso la gráfica incluía los días que aún no llegaron (caía a cero) y
+  esos días aparecían como "ventas atípicamente bajas".
+- Panel vacío en un mes nuevo: ahora muestra un aviso con "Ver el periodo anterior". En desarrollo,
+  `npm run demo:refresh` pone al día los pedidos de demostración.
+- "Instalar app" abierto por http:// (p. ej. el celular con la IP de la PC) explica que se necesita HTTPS.
+- Avisos de la consola: framer-motion ("ref not hydrated", "non-static position") y campos de
+  formulario sin `name` (27 campos; además mejora el autocompletado).
+- VS Code: `baseUrl` en desuso en TypeScript 6, tipos de Node para `vite.config.ts` y el `$schema`
+  de `vercel.json` que el editor marcaba como "no de confianza".
+
 ## [2.3.1] — 2026-10-29
 
 ### Seguridad

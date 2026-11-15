@@ -434,3 +434,14 @@ test('versionado: /api/v1 y el alias /api responden igual, con cabecera de versi
   assert.equal(missing.status, 404);
   assert.equal((await request(app).get('/api/v1/health')).body.db, 'ok');
 });
+
+test('panel: un periodo en curso no incluye días futuros ni los marca como atípicos', async () => {
+  const periods = require('../src/services/periods');
+  const today = periods.todayIn('America/La_Paz');
+  const res = await request(app).get('/api/v1/analytics/summary').set(auth(ctx.managerToken)).query({ period: 'monthly', date: today });
+  assert.equal(res.status, 200);
+  assert.ok(res.body.series.length > 0);
+  assert.ok(res.body.series.every((d) => d.date <= today), 'la serie no debe pasar de hoy');
+  assert.ok(res.body.anomalies.every((a) => a.date <= today));
+  assert.equal(res.body.series.at(-1).date, today);
+});

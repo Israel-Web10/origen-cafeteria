@@ -27,7 +27,7 @@
     "menu": "Nuestra carta",
     "promotions": "Promociones",
     "story": "Nuestra historia",
-    "cafe": "La cafetería",
+    "cafe": "Nuestro local",
     "visit": "Visítanos",
     "track": "Seguir pedido",
     "faq": "Preguntas frecuentes",
@@ -41,18 +41,18 @@
     "closeMenu": "Cerrar menú"
   },
   "home": {
-    "heroLabel": "Entrada a la cafetería",
-    "heroTitle": "Entra. El café ya está listo.",
-    "eyebrow": "Café, chocolate y cacao",
+    "heroLabel": "Entrada a ORIGEN Chocolates y Cafés",
+    "heroTitle": "Chocolate de verdad. Café de origen.",
+    "eyebrow": "Chocolates y cafés",
     "ctaMenu": "Nuestra carta",
-    "ctaInside": "Entrar a la cafetería",
+    "ctaInside": "Entrar a ORIGEN",
     "ctaStory": "Nuestra historia",
     "ctaVisit": "Cómo llegar",
     "scroll": "Explorar",
     "illustrative": "Imagen ilustrativa: no corresponde a las instalaciones reales del local.",
     "illustrativeShort": "Imagen ilustrativa",
     "exploreEyebrow": "Pasa adelante",
-    "exploreTitle": "Elige tu rincón de la carta",
+    "exploreTitle": "Chocolates, cafés y algo más",
     "productCount_one": "{{count}} producto",
     "productCount_other": "{{count}} productos",
     "featuredEyebrow": "Recomendados de la casa",
@@ -63,17 +63,17 @@
     "promoCta": "Ver promociones",
     "until": "hasta el {{date}}",
     "popularEyebrow": "Lo que más se pide",
-    "popularTitle": "Favoritos de nuestros clientes",
-    "storyEyebrow": "De origen a taza",
-    "storyTitle": "Una historia que empieza en el grano",
-    "storyText": "Seleccionamos café y cacao con cuidado, los preparamos al momento y los servimos sin prisas.",
+    "popularTitle": "Los favoritos de la casa",
+    "storyEyebrow": "Del cacao y el grano a tu taza",
+    "storyTitle": "Todo empieza en el origen",
+    "storyText": "Elegimos el cacao y el café con cuidado, los preparamos al momento y los servimos sin prisas. Así nace cada taza de ORIGEN.",
     "galleryTitle": "Nuestro espacio",
     "visitTitle": "Te esperamos",
     "street": {
-      "label": "Calle frente a la cafetería",
+      "label": "Calle frente a ORIGEN Chocolates y Cafés",
       "alt": "Ilustración de la fachada de {{name}} con el Illimani al fondo",
-      "title": "Bienvenido a {{name}}. Pasa, el café ya está listo.",
-      "enter": "Entrar a la cafetería",
+      "title": "Bienvenido a {{name}}. Pasa: el chocolate y el café ya están listos.",
+      "enter": "Entrar a ORIGEN",
       "locate": "Ubicación",
       "open": "ABIERTO",
       "closed": "CERRADO",
@@ -123,7 +123,7 @@
   "menu": {
     "eyebrow": "La carta",
     "title": "Nuestra carta",
-    "subtitle": "Café, chocolate, cacao y repostería preparados al momento.",
+    "subtitle": "Chocolates, cafés y repostería preparados al momento.",
     "categories": "Categorías",
     "all": "Todos",
     "search": "Buscar",
@@ -282,7 +282,7 @@
     "proofSent": "¡Recibido! Verificaremos tu pago.",
     "manualNote": "El pago se confirma cuando el personal lo verifica; adjuntar el comprobante no lo confirma automáticamente.",
     "qrAlt": "Código QR de pago del negocio",
-    "qrMissing": "El QR aún no está configurado. Contacta a la cafetería.",
+    "qrMissing": "El QR aún no está configurado. Consulta en el local.",
     "inReview": "Pago en verificación",
     "inReviewText": "Recibimos tus datos. Te avisaremos cuando se confirme.",
     "verified": "Pago confirmado",
@@ -438,7 +438,7 @@
     "ctaTitle": "¿Se te antojó algo?",
     "ctaText": "Pide en línea y recoge sin esperar.",
     "eyebrow": {
-      "history": "De origen a taza",
+      "history": "Del cacao y el grano a tu taza",
       "facilities": "El espacio",
       "faq": "Ayuda"
     }
@@ -486,7 +486,7 @@
     "below_minimum": "Tu pedido no alcanza el mínimo para entrega a domicilio.",
     "order_not_found": "Pedido no encontrado. Verifica los datos.",
     "transition_invalid": "Ese cambio de estado no está permitido.",
-    "cannot_cancel": "El pedido ya está en proceso; contacta a la cafetería.",
+    "cannot_cancel": "El pedido ya está en preparación; consulta en el local.",
     "order_cancelled": "El pedido está cancelado.",
     "proof_required": "Indica la referencia o adjunta el comprobante.",
     "file_missing": "No se recibió ningún archivo.",
@@ -639,7 +639,10 @@
         "anomaly_low": "El {{date}} la venta fue atípicamente baja. ¿Hubo un corte, un feriado o un problema?",
         "aiTitle": "¿Y la IA?",
         "aiText": "Estas reglas cubren lo que un asistente de IA diría con tus volúmenes actuales, sin costo ni envío de datos a terceros. Ver docs/IA-Y-COSTOS.md si más adelante quieres un resumen en lenguaje natural."
-      }
+      },
+      "emptyPeriod": "No hay ventas en este periodo todavía. Los gráficos se llenan con los pedidos del periodo elegido.",
+      "emptyPeriodDev": "Con datos de demostración: npm run demo:refresh los pone al día.",
+      "showPrevious": "Ver el periodo anterior"
     },
     "orders": {
       "subtitle": "Se actualiza automáticamente cada 30 segundos.",
@@ -884,7 +887,7 @@
       "subtitle": "Edita textos por idioma. Guarda un borrador, revisa la vista previa y publica.",
       "pages": {
         "history": "Nuestra historia",
-        "facilities": "La cafetería",
+        "facilities": "Nuestro local",
         "faq": "Preguntas frecuentes",
         "privacy": "Privacidad",
         "cookies": "Cookies",
@@ -1019,6 +1022,12 @@
     "iosStep1": "Abre esta página en Safari.",
     "iosStep2": "Toca Compartir (el cuadrado con una flecha hacia arriba).",
     "iosStep3": "Elige «Agregar a inicio» y confirma con «Agregar».",
-    "iosHint": "El ícono de ORIGEN aparecerá en tu pantalla de inicio y abrirá el panel como una app."
+    "iosHint": "El ícono de ORIGEN aparecerá en tu pantalla de inicio. Si tienes cuenta del equipo, abrirá directamente el panel.",
+    "httpsTitle": "Para instalar se necesita HTTPS",
+    "httpsText": "El navegador solo permite instalar la app cuando la web se abre con una dirección segura (https://). Así se ve ahora porque la estás abriendo con http://, por ejemplo desde el celular con la IP de la computadora.",
+    "httpsHint": "En la web publicada (con https://) el botón instala la app. En la computadora también funciona entrando por http://localhost."
+  },
+  "brand": {
+    "tagline": "Chocolates y Cafés"
   }
 }

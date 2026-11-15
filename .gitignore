@@ -35,3 +35,6 @@ deploy/.env
 
 # Configuración local del editor/IA
 .claude/
+
+# Caché de TypeScript
+*.tsbuildinfo

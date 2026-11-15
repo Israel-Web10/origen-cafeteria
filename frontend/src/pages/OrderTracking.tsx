@@ -35,9 +35,9 @@ export function OrderTracking() {
       <p className="text-charcoal/60 text-center mb-8">{t('track.subtitle')}</p>
       <form onSubmit={submit} className="card p-6 space-y-4">
         <label className="block"><span className="label">{t('track.number')}</span>
-          <input className="input font-mono uppercase" placeholder="ORD-2026-000123" value={number} onChange={(e) => setNumber(e.target.value)} pattern="[Oo][Rr][Dd]-\d{4}-\d{4,8}" required /></label>
+          <input name="numero-pedido" className="input font-mono uppercase" placeholder="ORD-2026-000123" value={number} onChange={(e) => setNumber(e.target.value)} pattern="[Oo][Rr][Dd]-\d{4}-\d{4,8}" required /></label>
         <label className="block"><span className="label">{t('track.phone4')}</span>
-          <input className="input font-mono tracking-[0.4em]" inputMode="numeric" maxLength={4} value={phone4} onChange={(e) => setPhone4(e.target.value.replace(/\D/g, ''))} required /></label>
+          <input name="telefono-4-digitos" className="input font-mono tracking-[0.4em]" inputMode="numeric" maxLength={4} value={phone4} onChange={(e) => setPhone4(e.target.value.replace(/\D/g, ''))} required /></label>
         <button className="btn-primary w-full" disabled={loading || phone4.length !== 4}>{loading ? t('common.loading') : t('track.submit')}</button>
         <p className="text-xs text-charcoal/50">{t('track.privacyNote')}</p>
       </form>

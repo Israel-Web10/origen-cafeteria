@@ -85,7 +85,7 @@ export function Footer() {
             <li><button onClick={openCookiePreferences} className="hover:text-cream underline-offset-2 hover:underline">{t('cookies.preferences')}</button></li>
             <li>
               <label className="inline-flex items-center gap-2 cursor-pointer hover:text-cream">
-                <input type="checkbox" checked={liteMode} onChange={(e) => setLiteMode(e.target.checked)} className="accent-gold" />
+                <input name="modo-ligero" type="checkbox" checked={liteMode} onChange={(e) => setLiteMode(e.target.checked)} className="accent-gold" />
                 {t('footer.liteMode')}
               </label>
             </li>
