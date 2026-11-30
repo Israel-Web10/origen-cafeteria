@@ -52,7 +52,7 @@ Guía paso a paso para personas no técnicas: **[docs/GUIA-VSCODE.md](docs/GUIA-
 
 | Dónde | Comando | Qué hace |
 |---|---|---|
-| backend | `npm test` | 52 pruebas (unitarias + integración HTTP contra una base `_test`) |
+| backend | `npm test` | 54 pruebas (unitarias + integración HTTP contra una base `_test`) |
 | backend | `npm run preview` | Arranque de la vista previa pública (solo con `DEMO_MODE=true`; ver [DESPLIEGUE.md](docs/DESPLIEGUE.md) §9) |
 | backend | `npm run test:load` | Prueba de carga: 300–1000 usuarios a la vez, con base y API propias |
 | backend | `npm run lint` | ESLint |

@@ -27,12 +27,20 @@ function cspFromHeaders(dist) {
   }
 }
 
-function mountFrontend(app, distDir) {
+// Vista previa pública (DEMO_MODE): datos de ejemplo que Google no debe mostrar como si fueran la cafetería real
+const NO_INDEX_ROBOTS = 'User-agent: *\nDisallow: /\n';
+
+function mountFrontend(app, distDir, { demo = false } = {}) {
   const dist = path.resolve(distDir);
   const index = path.join(dist, 'index.html');
   if (!fs.existsSync(index)) {
     console.error(`[web] SERVE_FRONTEND=${distDir} no tiene index.html. Compila el frontend (npm run build --prefix frontend).`);
     process.exit(1);
+  }
+  if (demo) {
+    app.use((req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); next(); });
+    app.get('/robots.txt', (req, res) => res.type('text/plain').set('Cache-Control', 'no-cache').send(NO_INDEX_ROBOTS));
+    app.get('/sitemap.xml', (req, res) => res.status(404).type('text/plain').send('Not found'));
   }
   const csp = cspFromHeaders(dist);
   const pageHeaders = (res) => {

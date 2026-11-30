@@ -123,7 +123,8 @@ de subida y lectura antes de abrir al público.*
 
 ### 4.4 Web (Cloudflare Pages)
 
-Raíz `frontend`, build `npm run build`, salida `dist`, variables `VITE_API_URL` y `VITE_MEDIA_URL`. La CSP de
+Raíz `frontend`, build `npm run build`, salida `dist`, variables `VITE_API_URL`, `VITE_MEDIA_URL` y `VITE_SITE_URL`
+(la dirección pública de la web, p. ej. `https://www.tu-dominio.com`: con ella se genera el mapa del sitio para Google). La CSP de
 `frontend/public/_headers` se completa sola con esos dominios al compilar (no hay que editarla).
 
 ### 4.5 Dominio
@@ -153,7 +154,7 @@ sudo -u origen cp ../deploy/.env.production.example .env      # completar
 sudo -u origen env DB_USER=origen_owner DB_PASSWORD=... npm run setup
 sudo -u origen npm run create-admin -- --email gerente@tu-dominio.com --name "Gerente"
 
-cd /opt/origen/frontend && sudo -u origen npm ci && sudo -u origen npm run build
+cd /opt/origen/frontend && sudo -u origen npm ci && sudo -u origen env VITE_SITE_URL=https://www.tu-dominio.com npm run build
 sudo mkdir -p /var/www/origen && sudo rsync -a dist/ /var/www/origen/
 
 sudo cp /opt/origen/deploy/systemd/origen-api.service /etc/systemd/system/
@@ -256,6 +257,25 @@ $env:NODE_ENV="production"; $env:DEMO_MODE="true"; $env:SERVE_FRONTEND="../front
 $env:CLIENT_URL="https://vista-previa.example"; $env:DB_NAME="origen_preview"; $env:PORT="4100"
 npm run preview      # luego abre http://localhost:4100
 ```
+
+## 10. Aparecer en Google
+
+Nadie puede garantizar el primer lugar. Lo que sí depende de ustedes:
+
+1. **Dominio propio** y la web compilada con `VITE_SITE_URL`: así se generan `robots.txt` (deja fuera el panel, el
+   carrito, los pedidos y las cuentas) y `sitemap.xml` con las páginas públicas.
+2. **Perfil de Empresa de Google** (gratis, [business.google.com](https://business.google.com)): es lo que pone a
+   la cafetería en Google Maps y en búsquedas como "cafetería cerca". Google verifica que el local existe. Usar
+   siempre el mismo nombre completo ("ORIGEN Chocolates y Cafés"), dirección y teléfono que en la web.
+3. **Google Search Console** ([search.google.com/search-console](https://search.google.com/search-console)):
+   verificar el dominio y enviar `https://www.tu-dominio.com/sitemap.xml`. Ahí se ve qué búsquedas traen visitas.
+4. **Reseñas y fotos reales** del local en el Perfil de Empresa.
+
+Buscando el nombre completo y la ciudad, la web suele aparecer en días o semanas. Para búsquedas genéricas
+("cafetería en La Paz") cuentan la distancia, las reseñas y la popularidad.
+
+La **vista previa** (`DEMO_MODE=true`) responde a Google que **no** la indexe (`robots.txt` con `Disallow: /` y
+la cabecera `X-Robots-Tag: noindex`): sus datos son de ejemplo y no deben confundirse con la cafetería real.
 
 ## Fuentes (consultadas el 2026-11-15)
 

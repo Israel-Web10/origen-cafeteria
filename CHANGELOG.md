@@ -8,6 +8,14 @@ La API pública está versionada en la URL (`/api/v1`). `/api` es un alias de la
 vigente para no romper clientes antiguos. Un cambio incompatible se publicará como `/api/v2`
 manteniendo `/api/v1` durante la transición y se anunciará aquí.
 
+## [Sin publicar]
+
+### Añadido
+- `robots.txt` y `sitemap.xml` generados al compilar con `VITE_SITE_URL`: Google ve las páginas públicas y no el
+  panel, el carrito, los pedidos ni las cuentas. Pasos para aparecer en Google en `docs/DESPLIEGUE.md` §10.
+- La vista previa pública (`DEMO_MODE`) pide a Google que no la indexe (`robots.txt` con `Disallow: /` y
+  `X-Robots-Tag: noindex, nofollow`): sus datos son de ejemplo.
+
 ## [2.7.0] — 2026-11-30
 
 ### Añadido

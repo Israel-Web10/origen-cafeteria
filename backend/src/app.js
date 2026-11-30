@@ -124,7 +124,7 @@ app.use(`/api/${API_VERSION}`, api);
 app.use('/api', api);
 
 // Vista previa en un solo servicio: la API sirve también la web compilada (ver src/frontendHost.js)
-if (env.SERVE_FRONTEND) require('./frontendHost').mountFrontend(app, env.SERVE_FRONTEND);
+if (env.SERVE_FRONTEND) require('./frontendHost').mountFrontend(app, env.SERVE_FRONTEND, { demo: env.DEMO_MODE });
 
 app.use(notFound);
 app.use(errorHandler);
