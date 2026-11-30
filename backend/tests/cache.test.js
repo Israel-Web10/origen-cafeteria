@@ -30,15 +30,23 @@ test('micro-caché: sirve lecturas anónimas repetidas desde memoria', async () 
   assert.equal(calls(), 2);
 });
 
-test('micro-caché: nunca cachea peticiones autenticadas ni errores', async () => {
+test('micro-caché: el personal nunca usa la caché; un cliente con sesión sí; los errores no se guardan', async () => {
+  const jwt = require('jsonwebtoken');
+  const env = require('../src/config/env');
+  const staff = `Bearer ${jwt.sign({ sub: 1, role: 'manager', tv: 0 }, env.JWT_SECRET, { algorithm: 'HS256' })}`;
+  const client = `Bearer ${jwt.sign({ sub: 2, role: 'client', tv: 0 }, env.JWT_SECRET, { algorithm: 'HS256' })}`;
   cache.clear();
   const { app, calls } = buildApp(5000);
-  await request(app).get('/items').set('Authorization', 'Bearer abc');
-  await request(app).get('/items').set('Authorization', 'Bearer abc');
-  assert.equal(calls(), 2);
+  await request(app).get('/items').set('Authorization', staff);
+  await request(app).get('/items').set('Authorization', staff);
+  assert.equal(calls(), 2, 'el personal siempre consulta (ve inactivos, borradores…)');
+  await request(app).get('/items').set('Authorization', client);
+  await request(app).get('/items').set('Authorization', client);
+  await request(app).get('/items');
+  assert.equal(calls(), 3, 'cliente con sesión y visitante comparten la misma respuesta en caché');
   await request(app).get('/fail');
   await request(app).get('/fail');
-  assert.equal(calls(), 4);
+  assert.equal(calls(), 5);
 });
 
 test('micro-caché: clear() invalida y TTL 0 la desactiva', async () => {

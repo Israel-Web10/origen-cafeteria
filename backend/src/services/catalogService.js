@@ -83,9 +83,15 @@ const ACTIVE_PROMO = `(
    LIMIT 1
 )`;
 
+// Unidades vendidas en 90 días. El filtro empieza por la fecha (índice orders_created_idx) y la suma se hace
+// una sola vez para todos los productos; el resultado se cruza por product_id.
 const POPULARITY = `COALESCE((
-  SELECT SUM(oi.quantity)::int FROM order_items oi JOIN orders o ON o.id = oi.order_id
-   WHERE oi.product_id = p.id AND o.status <> 'cancelado' AND o.created_at >= now() - interval '90 days'
+  SELECT pop.units FROM (
+    SELECT oi.product_id, SUM(oi.quantity)::int AS units
+      FROM orders o JOIN order_items oi ON oi.order_id = o.id
+     WHERE o.created_at >= now() - interval '90 days' AND o.status <> 'cancelado'
+     GROUP BY oi.product_id
+  ) pop WHERE pop.product_id = p.id
 ), 0)`;
 
 function unitDiscount(priceCents, promo) {

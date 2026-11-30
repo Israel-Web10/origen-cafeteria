@@ -22,6 +22,9 @@ Visitante ─▶ Nginx ─────────────▶ Node (N proces
 | Multiproceso | `WEB_CONCURRENCY=N` lanza N procesos de Node (uno por núcleo); si uno cae, se reemplaza | `backend/src/cluster.js` |
 | Límites por acción | Login, pedidos, seguimiento, subidas y reportes con límites propios: por IP, por cliente (pedidos) y por intentos fallidos (ver abajo) | `backend/src/middleware/rateLimits.js` |
 | Pool de BD | `DB_POOL_MAX` conexiones por proceso; tiempo máximo por consulta (`DB_STATEMENT_TIMEOUT_MS`) | `backend/src/config/db.js` |
+| **Cola de trabajos** | Los reportes PDF/Excel se generan en un **proceso aparte** (cola en PostgreSQL con `FOR UPDATE SKIP LOCKED` y aviso inmediato con `LISTEN/NOTIFY`). Un Excel anual bloqueaba la API 1,1–1,6 s y un PDF grande usaba 7–11 s de CPU: ahora la API responde en milisegundos mientras tanto. Dos pedidos iguales en curso comparten el mismo trabajo; si el proceso cae, el trabajo vuelve a la cola | `backend/src/jobs/`, `services/jobService.js` |
+| Peticiones duplicadas | El navegador comparte las lecturas idénticas en curso y recuerda 20 s las públicas: la portada pasó de 12 a 6 llamadas y volver a ella no hace ninguna | `frontend/src/services/api.ts` |
+| Memoria del panel | Los cálculos lentos del dashboard (proyección, inventario, días) se recuerdan 5 min y el resumen 30 s | `services/analyticsService.js` |
 
 ## Configuración recomendada
 
@@ -31,8 +34,8 @@ Visitante ─▶ Nginx ─────────────▶ Node (N proces
 | VPS 2 vCPU | 2 | 10 | 20 | 100 |
 | VPS 4 vCPU | 4 | 10 | 40 | 100 |
 
-Regla: `WEB_CONCURRENCY × DB_POOL_MAX` debe quedar **bien por debajo** de `max_connections`, dejando margen
-para backups y administración. En una base gestionada con pocas conexiones (planes pequeños suelen
+Regla: `WEB_CONCURRENCY × DB_POOL_MAX` **+ `JOBS_DB_POOL_MAX` (3) + 1** (aviso de la cola) debe quedar **bien por
+debajo** de `max_connections`, dejando margen para backups y administración. En una base gestionada con pocas conexiones (planes pequeños suelen
 permitir 20–25), baja `DB_POOL_MAX` a 5.
 
 ## Límites por IP: una IP no es una persona

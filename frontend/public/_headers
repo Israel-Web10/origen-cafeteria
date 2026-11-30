@@ -1,13 +1,14 @@
 # Cabeceras de seguridad para Cloudflare Pages / Netlify (frontend estático).
-# Si la API está en otro dominio, añádelo en connect-src e img-src (p. ej. https://api.tu-dominio.com)
-# y, si usas almacenamiento R2/S3, el dominio público del bucket en img-src.
+# Los dominios de la CSP se completan AL COMPILAR (vite.config.ts):
+#   __API_ORIGIN__   = origen de VITE_API_URL (vacío si la API está en el mismo dominio)
+#   __MEDIA_ORIGIN__ = origen de VITE_MEDIA_URL (dominio público de las fotos en R2)
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://api.tu-dominio.com; media-src 'self'; connect-src 'self' https://api.tu-dominio.com; frame-src https://www.openstreetmap.org; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: __API_ORIGIN__ __MEDIA_ORIGIN__; media-src 'self'; connect-src 'self' __API_ORIGIN__; frame-src https://www.openstreetmap.org; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

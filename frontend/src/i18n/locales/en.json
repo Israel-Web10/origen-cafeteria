@@ -345,7 +345,24 @@
     "passwordRules": "At least 8 characters, with letters and numbers.",
     "passwordMismatch": "Passwords do not match.",
     "acceptPrivacy": "I have read the",
-    "registered": "Account created!"
+    "registered": "Account created!",
+    "hero": {
+      "title": "Your usual coffee, one click away.",
+      "text": "Sign in to see your orders, repeat your favourite or, if you are on the team, open the shop panel.",
+      "subtitle": "With your email and password."
+    },
+    "show": "Show",
+    "hide": "Hide",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "capsLock": "Caps Lock is on.",
+    "rememberEmail": "Remember my email on this device",
+    "securityNote": "Your password travels encrypted and is stored protected: no one on the team can see it.",
+    "demo": {
+      "title": "Panel demo",
+      "text": "Explore the manager panel with sample data. It is read-only: you cannot change anything.",
+      "cta": "Enter the demo"
+    }
   },
   "profile": {
     "data": "Personal details",
@@ -552,7 +569,9 @@
       "currencies": "Currencies",
       "settings": "Settings",
       "users": "Users and roles",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "presentation": "Presentation",
+      "architecture": "Architecture"
     },
     "fields": {
       "name": "Name",
@@ -643,7 +662,28 @@
       },
       "emptyPeriod": "No sales in this period yet. Charts fill in with orders from the selected period.",
       "emptyPeriodDev": "With demo data: npm run demo:refresh brings it up to date.",
-      "showPrevious": "View previous period"
+      "showPrevious": "View previous period",
+      "hero": {
+        "revenue": "Sales this period",
+        "vsPrev": "{{pct}} vs. the previous period",
+        "ring": "of sales between {{from}} and {{to}}"
+      },
+      "adjustments": "Discounts, cancellations and refunds",
+      "reportQueued": "Report on its way. Find it under Reports.",
+      "heatmap": {
+        "title": "When do people order most?",
+        "subtitle": "Orders by day and hour in the period. Darker means more orders. Grey bars add up each row and column.",
+        "hint": "Hover over a cell to see the detail.",
+        "cell": "{{day}} at {{hour}}:00 — {{orders}} orders",
+        "day": "Day"
+      },
+      "live": {
+        "title": "Right now",
+        "pending": "Pending orders",
+        "verify": "Payments to verify",
+        "none": "No orders waiting.",
+        "viewOrders": "View orders"
+      }
     },
     "orders": {
       "subtitle": "Refreshes automatically every 30 seconds.",
@@ -806,7 +846,7 @@
     "reports": {
       "subtitle": "Generated on the server from real data. They include logo, period, filters, totals and user.",
       "language": "Report language",
-      "note": "Large reports are limited to 50,000 rows; if the limit is reached, the file says so.",
+      "note": "Large reports are limited to 50,000 rows; the file says so if the limit is reached. They are generated in a separate process, so the site stays fast for customers.",
       "types": {
         "sales": "Daily sales",
         "orders": "Orders",
@@ -838,7 +878,22 @@
         "margins": "Sales, costs and estimated margin per product.",
         "comparison": "Current vs. previous period and vs. last year.",
         "audit": "Critical operations: who, what and when."
-      }
+      },
+      "queueTitle": "My reports",
+      "queueHint": "They are generated in the background: keep using the panel. Available for 24 hours.",
+      "queueEmpty": "Reports you generate will appear here.",
+      "download": "Download",
+      "retry": "Try again",
+      "rows": "rows: {{count}}",
+      "ready": "Ready: {{name}}. Downloading now.",
+      "reused": "That report is already being generated; it will download when done.",
+      "status": {
+        "queued": "Queued",
+        "running": "Generating",
+        "done": "Ready",
+        "failed": "Error"
+      },
+      "stuck": "The report is taking longer than usual. Generate it again or contact the administrator."
     },
     "customers": {
       "subtitle": "Registered customers. Use this data only to handle orders.",
@@ -1011,7 +1066,8 @@
       "subtitle": "Critical operations recorded: who, what, when and from where.",
       "action": "Action",
       "entity": "Entity"
-    }
+    },
+    "demoBanner": "You are in the demo: you can explore the whole panel, but changes are disabled."
   },
   "errorBoundary": {
     "text": "Something went wrong while showing this screen. Your cart is still saved.",
@@ -1030,5 +1086,10 @@
   },
   "brand": {
     "tagline": "Chocolates & Coffee"
+  },
+  "preview": {
+    "title": "Website preview",
+    "text": "Products, orders and figures are sample data. Do not make payments or enter real details: nothing reaches the café.",
+    "close": "Close preview notice"
   }
 }

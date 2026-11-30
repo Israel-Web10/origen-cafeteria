@@ -2,6 +2,7 @@ import { ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Translations } from '../types';
 import { formatPercent } from '../lib/format';
+import { Sparkline } from './dashboardViz';
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
@@ -12,12 +13,15 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
-export function KpiCard({ label, value, change, hint, tone = 'default' }: { label: string; value: string; change?: number | null; hint?: string; tone?: 'default' | 'warn' }) {
+export function KpiCard({ label, value, change, hint, tone = 'default', spark }: {
+  label: string; value: string; change?: number | null; hint?: string; tone?: 'default' | 'warn'; spark?: number[];
+}) {
   const { i18n, t } = useTranslation();
   return (
-    <div className={`card p-4 ${tone === 'warn' ? 'border-l-4 border-l-rose' : ''}`}>
-      <p className="text-xs uppercase tracking-wider text-charcoal/60 font-semibold">{label}</p>
-      <p className="font-display text-2xl text-espresso mt-1">{value}</p>
+    <div className={`card p-4 relative overflow-hidden ${tone === 'warn' ? 'border-l-4 border-l-rose' : ''}`}>
+      <p className="text-xs text-charcoal/60 font-semibold">{label}</p>
+      <p className="font-display text-2xl text-espresso mt-1 tabular-nums">{value}</p>
+      {spark && <Sparkline values={spark} className="absolute right-3 top-4 h-8 w-24 opacity-80" />}
       {change !== undefined && (
         <p className={`text-xs mt-1 ${change === null ? 'text-charcoal/40' : change >= 0 ? 'text-olive' : 'text-rose'}`}>
           {change === null ? t('admin.dash.noComparison') : `${formatPercent(change, i18n.language)} ${t('admin.dash.vsPrevious')}`}

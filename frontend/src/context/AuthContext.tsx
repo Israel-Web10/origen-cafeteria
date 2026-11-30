@@ -2,7 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useState, ReactNode 
 import i18n from '../i18n';
 import type { Locale, User } from '../types';
 import * as authService from '../services/authService';
-import { TOKEN_KEY } from '../services/api';
+import { ApiError, clearApiMemory, TOKEN_KEY } from '../services/api';
+
+/** Avisa al resto de la app (configuración, memoria de la API) que cambió quién está conectado. */
+const authChanged = () => { clearApiMemory(); window.dispatchEvent(new Event('origen:auth-changed')); };
 
 interface AuthContextValue {
   user: User | null;
@@ -10,6 +13,7 @@ interface AuthContextValue {
   isStaff: boolean;
   isAdmin: boolean;
   login: (email: string, password: string) => Promise<User>;
+  loginDemo: () => Promise<User>;
   register: (payload: { name: string; email: string; password: string; phone?: string }) => Promise<User>;
   logout: () => void;
   setToken: (token: string) => void;
@@ -30,9 +34,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (u.preferred_locale && u.preferred_locale !== i18n.language && !localStorage.getItem('origen_locale')) {
         i18n.changeLanguage(u.preferred_locale);
       }
-    } catch {
-      localStorage.removeItem(TOKEN_KEY);
-      setUser(null);
+    } catch (err) {
+      // Solo una sesión rechazada (401) la cierra. Sin red o con el servidor reiniciándose, se conserva el token
+      // y se vuelve a intentar: antes el personal quedaba desconectado por un Wi-Fi inestable.
+      if (err instanceof ApiError && err.status === 401) {
+        localStorage.removeItem(TOKEN_KEY);
+        setUser(null);
+      }
     }
   }, []);
 
@@ -47,6 +55,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { user: u, token } = await authService.login(email, password);
     localStorage.setItem(TOKEN_KEY, token);
     setUser(u);
+    authChanged();
+    return u;
+  }
+
+  async function loginDemo() {
+    const { user: u, token } = await authService.demoLogin();
+    localStorage.setItem(TOKEN_KEY, token);
+    setUser(u);
+    authChanged();
     return u;
   }
 
@@ -54,12 +71,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { user: u, token } = await authService.register({ ...payload, preferred_locale: i18n.language as Locale });
     localStorage.setItem(TOKEN_KEY, token);
     setUser(u);
+    authChanged();
     return u;
   }
 
   function logout() {
     localStorage.removeItem(TOKEN_KEY);
     setUser(null);
+    authChanged();
   }
 
   function setToken(token: string) {
@@ -68,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isStaff = !!user && (user.role === 'manager' || user.role === 'admin');
   return (
-    <AuthContext.Provider value={{ user, loading, isStaff, isAdmin: user?.role === 'admin', login, register, logout, setToken, refresh }}>
+    <AuthContext.Provider value={{ user, loading, isStaff, isAdmin: user?.role === 'admin', login, loginDemo, register, logout, setToken, refresh }}>
       {children}
     </AuthContext.Provider>
   );

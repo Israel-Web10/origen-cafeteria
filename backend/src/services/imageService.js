@@ -61,7 +61,12 @@ async function remove(id, req) {
     await query('UPDATE products SET image_url = NULL WHERE id = $1 AND image_url = $2', [image.entity_id, image.url]);
   }
   // Solo se borra el archivo si ninguna configuración sigue apuntando a él
-  const inUse = await one('SELECT 1 FROM settings WHERE value = $1 UNION ALL SELECT 1 FROM products WHERE image_url = $1 LIMIT 1', [image.url]);
+  const inUse = await one(
+    `SELECT 1 FROM settings WHERE value = $1
+     UNION ALL SELECT 1 FROM products WHERE image_url = $1
+     UNION ALL SELECT 1 FROM categories WHERE image_url = $1
+     UNION ALL SELECT 1 FROM payment_methods WHERE config->>'qr_image' = $1
+     LIMIT 1`, [image.url]);
   if (!inUse && image.storage_key) await storage.remove('public', image.storage_key);
   await audit.record({ req, action: 'image.delete', entity: 'image', entityId: id, before: image });
 }

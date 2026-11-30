@@ -14,6 +14,25 @@ export interface PeriodParams {
 
 export const analytics = (params: PeriodParams) => api.get<AnalyticsSummary>('/analytics/summary', { params }).then((r) => r.data);
 
+// Cola de reportes: el servidor genera el archivo en segundo plano y el panel lo descarga cuando está listo
+export type ReportFormat = 'pdf' | 'xlsx';
+export interface ReportJob {
+  id: number;
+  status: 'queued' | 'running' | 'done' | 'failed';
+  params: { type: string; format: ReportFormat; query: Record<string, unknown> };
+  created_at: string;
+  started_at?: string | null;
+  finished_at?: string | null;
+  result_name?: string | null;
+  result_size?: number | null;
+  rows_count?: number | null;
+  error?: string | null;
+  ready: boolean;
+}
+export const enqueueReport = (type: string, format: ReportFormat, params: Record<string, unknown>) =>
+  api.post<{ job: ReportJob; reused: boolean }>('/reports/jobs', { type, format, params }).then((r) => r.data);
+export const listReportJobs = () => api.get<{ jobs: ReportJob[] }>('/reports/jobs').then((r) => r.data.jobs);
+
 // Inventario
 export const listItems = (all = false) => api.get<{ items: InventoryItem[] }>('/inventory/items', { params: all ? { all: true } : {} }).then((r) => r.data.items);
 export const saveItem = (id: number | null, p: Record<string, unknown>) =>

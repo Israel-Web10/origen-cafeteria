@@ -31,6 +31,9 @@ function errorHandler(err, req, res, next) {
   if (err.code === '23514') {
     return res.status(409).json({ error: 'La operación viola una regla de integridad (p. ej. stock negativo).', code: 'constraint' });
   }
+  if (err.code === '40P01' || err.code === '40001') {
+    return res.status(409).json({ error: 'Otra persona estaba cambiando lo mismo. Intenta de nuevo.', code: 'concurrent_update' });
+  }
   if (err.code === '57014') {
     return res.status(503).json({ error: 'La consulta tardó demasiado. Reduce el rango e intenta de nuevo.', code: 'timeout' });
   }

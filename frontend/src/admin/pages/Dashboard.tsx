@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { AnalyticsSummary, Insight } from '../../types';
 import * as admin from '../../services/adminService';
 import type { PeriodParams } from '../../services/adminService';
-import { downloadFile, errorMessage } from '../../services/api';
+import { errorMessage } from '../../services/api';
 import { useConfig } from '../../context/ConfigContext';
 import { useToast } from '../../context/ToastContext';
 import { formatDate, formatMoney, formatNumber, formatPercent } from '../../lib/format';
 import { PeriodPicker, todayLocal } from '../PeriodPicker';
 import { KpiCard, PageHeader } from '../ui';
 import { BarChart, LineChart } from '../charts';
+import { Donut, Heatmap, LiveNow, Ring, Sparkline } from '../dashboardViz';
 import { PageLoading } from '../../components/Loading';
 
 export function Dashboard() {
   const { t, i18n } = useTranslation();
   const { settings } = useConfig();
   const { notify } = useToast();
+  const navigate = useNavigate();
   const [params, setParams] = useState<PeriodParams>({ period: 'monthly', date: todayLocal(settings.timezone) });
   const [data, setData] = useState<AnalyticsSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -25,16 +27,25 @@ export function Dashboard() {
 
   useEffect(() => {
     if (params.period === 'custom' && (!params.from || !params.to)) return;
+    let current = true; // al cambiar la fecha varias veces, solo cuenta la última respuesta
     setLoading(true);
-    admin.analytics(params).then((d) => { setData(d); setError(null); }).catch((e) => setError(errorMessage(e))).finally(() => setLoading(false));
+    admin.analytics(params)
+      .then((d) => { if (current) { setData(d); setError(null); } })
+      .catch((e) => { if (current) setError(errorMessage(e)); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
   }, [params]);
 
   const money = (c: number) => formatMoney(c, data?.currency || 'BOB', lang);
   const compact = (c: number) => formatNumber(c / 100, lang, 0);
+  const compactMoney = (c: number) => formatMoney(Math.round(c / 100) * 100, data?.currency || 'BOB', lang).replace(/[.,]00$/, '');
 
+  // Los reportes se generan en la cola del servidor; la página de Reportes muestra el avance y descarga
   async function exportReport(type: string, format: 'pdf' | 'xlsx') {
-    try { await downloadFile(`/reports/${type}/${format}`, { ...params, locale: lang }, `origen-${type}.${format}`); }
-    catch (e) { notify(errorMessage(e), 'error'); }
+    try {
+      await admin.enqueueReport(type, format, { ...params, locale: lang });
+      notify(t('admin.dash.reportQueued'), 'info', { label: t('admin.nav.reports'), onClick: () => navigate('/admin/reportes') });
+    } catch (e) { notify(errorMessage(e), 'error'); }
   }
 
   if (!data && !error) return <PageLoading />;
@@ -71,14 +82,40 @@ export function Dashboard() {
               )}
             </div>
           )}
+          {/* Lo central: cuánto se vendió en el periodo y a qué ritmo, junto a lo que pasa ahora en el local */}
+          <div className="grid xl:grid-cols-[1fr_340px] gap-6 mb-6">
+            <section className="relative overflow-hidden rounded-card bg-espresso text-cream p-6 lg:p-7" aria-labelledby="hero-revenue">
+              <div className="absolute inset-0 grain opacity-50 pointer-events-none" aria-hidden />
+              <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-gold/25 blur-3xl pointer-events-none" aria-hidden />
+              <div className="relative flex flex-wrap items-start justify-between gap-6">
+                <div className="min-w-0">
+                  <p id="hero-revenue" className="text-sm text-cream/70">{t('admin.dash.hero.revenue')}</p>
+                  <p className="font-display text-4xl sm:text-5xl tabular-nums mt-1">{money(k.revenue_cents)}</p>
+                  <p className={`text-sm mt-2 ${data.comparison.previous.revenue_change === null ? 'text-cream/50' : data.comparison.previous.revenue_change >= 0 ? 'text-gold-light' : 'text-rose-200'}`}>
+                    {data.comparison.previous.revenue_change === null ? t('admin.dash.noComparison')
+                      : t('admin.dash.hero.vsPrev', { pct: formatPercent(data.comparison.previous.revenue_change, lang) })}
+                  </p>
+                  <p className="text-xs text-cream/55 mt-1">
+                    {t('admin.dash.prevYear')}: {data.comparison.previous_year.kpis
+                      ? `${money(data.comparison.previous_year.kpis.revenue_cents)} · ${formatPercent(data.comparison.previous_year.revenue_change ?? null, lang)}`
+                      : t('admin.dash.noPrevYear')}
+                  </p>
+                </div>
+                <Ring
+                  ratio={data.comparison.previous.kpis.revenue_cents > 0 ? k.revenue_cents / data.comparison.previous.kpis.revenue_cents : null}
+                  label={t('admin.dash.hero.ring', { from: (data.comparison.previous_range ?? data.range.previous).from, to: (data.comparison.previous_range ?? data.range.previous).to })}
+                />
+              </div>
+              <Sparkline values={data.series.map((s) => s.revenue_cents)} className="relative mt-5 h-16 w-full" stroke="rgb(var(--c-gold-light))" fill="rgb(var(--c-gold) / 0.22)" />
+              <div className="relative flex justify-between text-[11px] text-cream/50 mt-1"><span>{data.range.from}</span><span>{data.range.lastDay}</span></div>
+            </section>
+            <LiveNow />
+          </div>
+
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <KpiCard label={t('admin.dash.revenue')} value={money(k.revenue_cents)} change={data.comparison.previous.revenue_change} hint={t('admin.dash.revenueHint')} />
-            <KpiCard label={t('admin.dash.orders')} value={formatNumber(k.orders, lang)} change={data.comparison.previous.orders_change} />
-            <KpiCard label={t('admin.dash.avgTicket')} value={money(k.avg_ticket_cents)} />
+            <KpiCard label={t('admin.dash.orders')} value={formatNumber(k.orders, lang)} change={data.comparison.previous.orders_change} spark={data.series.map((s) => s.orders)} />
+            <KpiCard label={t('admin.dash.avgTicket')} value={money(k.avg_ticket_cents)} spark={data.series.map((s) => (s.orders ? s.revenue_cents / s.orders : 0))} />
             <KpiCard label={t('admin.dash.units')} value={formatNumber(k.units, lang)} />
-            <KpiCard label={t('admin.dash.discounts')} value={money(k.discounts_cents)} />
-            <KpiCard label={t('admin.dash.cancelled')} value={`${k.cancelled.orders} · ${money(k.cancelled.value_cents)}`} tone={k.cancelled.orders > 0 ? 'warn' : 'default'} />
-            <KpiCard label={t('admin.dash.refunds')} value={`${k.refunds.count} · ${money(k.refunds.value_cents)}`} />
             <KpiCard
               label={t('admin.dash.margin')}
               value={k.margin.cents === null ? '—' : money(k.margin.cents)}
@@ -86,7 +123,17 @@ export function Dashboard() {
             />
           </div>
 
-          <Insights items={data.insights} days={days} />
+          <div className="grid lg:grid-cols-[2fr_1fr] gap-6 mb-6">
+            <Insights items={data.insights} days={days} />
+            <section className={`card p-5 ${k.cancelled.orders > 0 ? 'border-l-4 border-l-rose' : ''}`} aria-labelledby="adjustments-title">
+              <h2 id="adjustments-title" className="text-xl">{t('admin.dash.adjustments')}</h2>
+              <dl className="mt-3 divide-y divide-espresso/10 text-sm">
+                <div className="flex justify-between py-2"><dt>{t('admin.dash.discounts')}</dt><dd className="tabular-nums">{money(k.discounts_cents)}</dd></div>
+                <div className="flex justify-between py-2"><dt>{t('admin.dash.cancelled')}</dt><dd className="tabular-nums">{k.cancelled.orders} · {money(k.cancelled.value_cents)}</dd></div>
+                <div className="flex justify-between py-2"><dt>{t('admin.dash.refunds')}</dt><dd className="tabular-nums">{k.refunds.count} · {money(k.refunds.value_cents)}</dd></div>
+              </dl>
+            </section>
+          </div>
 
           <div className="grid xl:grid-cols-3 gap-6 mb-6">
             <section className="card p-5 xl:col-span-2">
@@ -140,23 +187,19 @@ export function Dashboard() {
             </section>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-6 mb-6">
+          <div className="grid xl:grid-cols-[3fr_2fr] gap-6 mb-6">
             <section className="card p-5">
-              <h2 className="text-xl mb-3">{t('admin.dash.byHour')}</h2>
-              <BarChart title={t('admin.dash.byHour')} data={data.time.hours.filter((h) => h.hour >= 6 && h.hour <= 23).map((h) => ({ label: `${h.hour}h`, value: h.orders }))} format={(v) => formatNumber(v, lang)}
-                highlight={(() => { const hs = data.time.hours.filter((h) => h.hour >= 6); const m = Math.max(...hs.map((h) => h.orders)); return m ? hs.findIndex((h) => h.orders === m) : undefined; })()} />
+              <h2 className="text-xl">{t('admin.dash.heatmap.title')}</h2>
+              <p className="text-xs text-charcoal/60 mb-3">{t('admin.dash.heatmap.subtitle')}</p>
+              <Heatmap cells={data.time.heatmap ?? []} dayNames={days} title={t('admin.dash.heatmap.title')} />
             </section>
             <section className="card p-5">
-              <h2 className="text-xl mb-3">{t('admin.dash.byWeekday')}</h2>
-              <BarChart title={t('admin.dash.byWeekday')} data={data.time.weekdays.map((d) => ({ label: days[d.dow], value: d.revenue_cents }))} format={compact} />
+              <h2 className="text-xl mb-4">{t('admin.dash.byCategory')}</h2>
+              <Donut items={data.categories.map((c) => ({ label: c.name, value: c.revenue_cents }))} format={compactMoney} title={t('admin.dash.byCategory')} />
             </section>
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-6 mb-6">
-            <section className="card p-5">
-              <h2 className="text-xl mb-3">{t('admin.dash.byCategory')}</h2>
-              <BarChart horizontal title={t('admin.dash.byCategory')} data={data.categories.map((c) => ({ label: c.name, value: c.revenue_cents }))} format={money} />
-            </section>
+          <div className="grid lg:grid-cols-2 gap-6 mb-6">
             <section className="card p-5">
               <h2 className="text-xl mb-3">{t('admin.dash.byMethod')}</h2>
               <BarChart horizontal title={t('admin.dash.byMethod')} data={data.payment_methods.map((m) => ({ label: `${m.name} (${m.orders})`, value: m.total_cents }))} format={money} />
@@ -225,7 +268,7 @@ function Insights({ items, days }: { items: Insight[]; days: string[] }) {
     return t(`admin.dash.insights.${i.code}`, p);
   };
   return (
-    <section className="card p-5 mb-6" aria-labelledby="insights-title">
+    <section className="card p-5" aria-labelledby="insights-title">
       <h2 id="insights-title" className="text-xl">{t('admin.dash.insights.title')}</h2>
       <p className="text-xs text-charcoal/60 mb-4">{t('admin.dash.insights.subtitle')}</p>
       {items.length ? (

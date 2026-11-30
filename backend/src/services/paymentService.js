@@ -10,6 +10,7 @@ const env = require('../config/env');
 const { badRequest, notFound, conflict } = require('../utils/errors');
 const storage = require('./storageService');
 const audit = require('./auditService');
+const { localDayRange } = require('./dayRange');
 
 async function latestPayment(client, orderId) {
   return one('SELECT * FROM payments WHERE order_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1 FOR UPDATE', [orderId], client);
@@ -19,14 +20,17 @@ async function latestPayment(client, orderId) {
 async function submitQrProof(orderId, { file, reference }, { userId, ip }) {
   if (!file && !reference) throw badRequest('proof_required', 'Adjunta el comprobante o indica la referencia de la operación.');
   const saved = file ? await storage.saveImage(file, 'private') : null;
+  let replacedKey = null;
   try {
-    return await withTransaction(async (client) => {
+    const result = await withTransaction(async (client) => {
       const order = await one('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [orderId], client);
       if (!order) throw notFound('order_not_found', 'Pedido no encontrado.');
       if (order.status === 'cancelado') throw conflict('order_cancelled', 'El pedido está cancelado.');
       let payment = await latestPayment(client, orderId);
       if (!payment || payment.method_type !== 'qr') throw badRequest('not_qr', 'Este pedido no se paga con QR.');
       if (payment.status === 'verificado') throw conflict('already_paid', 'Este pago ya fue verificado.');
+      // Un pago reembolsado no se reabre con otro comprobante (se contaría dos veces)
+      if (!['pendiente', 'en_verificacion', 'rechazado'].includes(payment.status)) throw conflict('payment_closed', `El pago ya está "${payment.status}".`);
       if (payment.status === 'rechazado') {
         // Reintento tras rechazo: nuevo registro, el anterior queda como historial.
         payment = await one(
@@ -36,7 +40,7 @@ async function submitQrProof(orderId, { file, reference }, { userId, ip }) {
           client
         );
       }
-      if (payment.proof_storage_key && saved) await storage.remove('private', payment.proof_storage_key);
+      if (payment.proof_storage_key && saved) replacedKey = payment.proof_storage_key; // se borra tras confirmar
       const updated = await one(
         `UPDATE payments SET status = 'en_verificacion', reference = COALESCE($2, reference),
                 proof_storage_key = COALESCE($3, proof_storage_key)
@@ -48,10 +52,21 @@ async function submitQrProof(orderId, { file, reference }, { userId, ip }) {
       await audit.record({ userId, req: { ip }, action: 'payment.proof_submitted', entity: 'payment', entityId: payment.id, after: { reference } }, client);
       return updated;
     });
+    if (replacedKey) await storage.remove('private', replacedKey).catch(() => {});
+    return result;
   } catch (e) {
     if (saved) await storage.remove('private', saved.key);
     throw e;
   }
+}
+
+/** Bloquea SIEMPRE primero el pedido y después el pago (el mismo orden que cancelar o subir un comprobante). */
+async function lockPaymentAndOrder(client, paymentId) {
+  const ref = await one('SELECT order_id FROM payments WHERE id = $1', [paymentId], client);
+  if (!ref) throw notFound('payment_not_found', 'Pago no encontrado.');
+  const order = await one('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [ref.order_id], client);
+  const payment = await one('SELECT * FROM payments WHERE id = $1 FOR UPDATE', [paymentId], client);
+  return { order, payment };
 }
 
 /**
@@ -61,13 +76,11 @@ async function submitQrProof(orderId, { file, reference }, { userId, ip }) {
  */
 async function review(paymentId, { decision, reason, cash_received_cents }, req) {
   return withTransaction(async (client) => {
-    const payment = await one('SELECT * FROM payments WHERE id = $1 FOR UPDATE', [paymentId], client);
-    if (!payment) throw notFound('payment_not_found', 'Pago no encontrado.');
+    const { order, payment } = await lockPaymentAndOrder(client, paymentId);
     if (!['pendiente', 'en_verificacion'].includes(payment.status)) {
       throw conflict('payment_closed', `El pago ya está "${payment.status}".`);
     }
     if (payment.method_type === 'card') throw badRequest('card_manual', 'Los pagos con tarjeta los confirma la pasarela, no el personal.');
-    const order = await one('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [payment.order_id], client);
     if (order.status === 'cancelado' && decision === 'verificado') throw conflict('order_cancelled', 'El pedido está cancelado.');
 
     let change = null;
@@ -105,8 +118,7 @@ async function review(paymentId, { decision, reason, cash_received_cents }, req)
 /** Registra un reembolso realizado fuera del sistema (transferencia/efectivo). */
 async function refund(paymentId, { reason }, req) {
   return withTransaction(async (client) => {
-    const payment = await one('SELECT * FROM payments WHERE id = $1 FOR UPDATE', [paymentId], client);
-    if (!payment) throw notFound('payment_not_found', 'Pago no encontrado.');
+    const { payment } = await lockPaymentAndOrder(client, paymentId);
     if (payment.status !== 'verificado') throw conflict('not_refundable', 'Solo se puede reembolsar un pago verificado.');
     await client.query(`UPDATE payments SET status = 'reembolsado', rejection_reason = $2 WHERE id = $1`, [paymentId, reason]);
     await client.query(`UPDATE orders SET payment_status = 'reembolsado' WHERE id = $1`, [payment.order_id]);
@@ -122,6 +134,7 @@ async function refund(paymentId, { reason }, req) {
 async function testCardOutcome(orderId, outcome, { userId, ip }) {
   if (env.CARD_PROVIDER !== 'test') throw badRequest('card_unavailable', 'El modo de pruebas de tarjeta no está activo.');
   return withTransaction(async (client) => {
+    await one('SELECT id FROM orders WHERE id = $1 FOR UPDATE', [orderId], client); // pedido primero
     const payment = await latestPayment(client, orderId);
     if (!payment || payment.method_type !== 'card') throw badRequest('not_card', 'Este pedido no se paga con tarjeta.');
     if (payment.status !== 'pendiente') throw conflict('payment_closed', 'El pago ya fue procesado.');
@@ -145,7 +158,8 @@ async function testCardOutcome(orderId, outcome, { userId, ip }) {
   });
 }
 
-async function list({ status, method, from, to, limit = 50, offset = 0 }) {
+async function list({ status, method, from: fromDay, to: toDay, limit = 50, offset = 0 }) {
+  const { from, to } = await localDayRange(fromDay, toDay);
   const rows = await query(
     `SELECT p.id, p.order_id, p.method_type, p.amount_cents, p.currency_code, p.status, p.reference,
             (p.proof_storage_key IS NOT NULL) AS has_proof, p.cash_received_cents, p.change_cents, p.gateway_mode,

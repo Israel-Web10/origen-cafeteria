@@ -345,7 +345,24 @@
     "passwordRules": "Au moins 8 caractères, avec lettres et chiffres.",
     "passwordMismatch": "Les mots de passe ne correspondent pas.",
     "acceptPrivacy": "J'ai lu la",
-    "registered": "Compte créé !"
+    "registered": "Compte créé !",
+    "hero": {
+      "title": "Votre café habituel, en un clic.",
+      "text": "Connectez-vous pour voir vos commandes, recommander votre favori ou, si vous faites partie de l’équipe, ouvrir le panneau.",
+      "subtitle": "Avec votre e-mail et votre mot de passe."
+    },
+    "show": "Voir",
+    "hide": "Masquer",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "capsLock": "La touche Verr. Maj est activée.",
+    "rememberEmail": "Mémoriser mon e-mail sur cet appareil",
+    "securityNote": "Votre mot de passe circule chiffré et est stocké protégé : personne dans l’équipe ne peut le voir.",
+    "demo": {
+      "title": "Démo du panneau",
+      "text": "Découvrez le panneau du gérant avec des données d’exemple. Lecture seule : rien ne peut être modifié.",
+      "cta": "Entrer dans la démo"
+    }
   },
   "profile": {
     "data": "Données personnelles",
@@ -552,7 +569,9 @@
       "currencies": "Devises",
       "settings": "Paramètres",
       "users": "Utilisateurs et rôles",
-      "audit": "Journal d'audit"
+      "audit": "Journal d'audit",
+      "presentation": "Présentation",
+      "architecture": "Architecture"
     },
     "fields": {
       "name": "Nom",
@@ -643,7 +662,28 @@
       },
       "emptyPeriod": "Aucune vente sur cette période pour l’instant. Les graphiques se remplissent avec les commandes de la période choisie.",
       "emptyPeriodDev": "Avec des données de démonstration : npm run demo:refresh les met à jour.",
-      "showPrevious": "Voir la période précédente"
+      "showPrevious": "Voir la période précédente",
+      "hero": {
+        "revenue": "Ventes de la période",
+        "vsPrev": "{{pct}} par rapport à la période précédente",
+        "ring": "des ventes entre le {{from}} et le {{to}}"
+      },
+      "adjustments": "Remises, annulations et remboursements",
+      "reportQueued": "Rapport en préparation. Retrouvez-le dans Rapports.",
+      "heatmap": {
+        "title": "Quand commande-t-on le plus ?",
+        "subtitle": "Commandes par jour et par heure sur la période. Plus c’est foncé, plus il y a de commandes. Les barres grises totalisent chaque ligne et colonne.",
+        "hint": "Survolez une cellule pour voir le détail.",
+        "cell": "{{day}} à {{hour}} h — {{orders}} commandes",
+        "day": "Jour"
+      },
+      "live": {
+        "title": "En ce moment",
+        "pending": "Commandes en attente",
+        "verify": "Paiements à vérifier",
+        "none": "Aucune commande en attente.",
+        "viewOrders": "Voir les commandes"
+      }
     },
     "orders": {
       "subtitle": "Mise à jour automatique toutes les 30 secondes.",
@@ -806,7 +846,7 @@
     "reports": {
       "subtitle": "Générés sur le serveur à partir de données réelles. Avec logo, période, filtres, totaux et utilisateur.",
       "language": "Langue du rapport",
-      "note": "Les grands rapports sont limités à 50 000 lignes ; si la limite est atteinte, le fichier l'indique.",
+      "note": "Les grands rapports sont limités à 50 000 lignes ; le fichier l’indique si la limite est atteinte. Ils sont générés dans un processus séparé : le site reste rapide pour les clients.",
       "types": {
         "sales": "Ventes par jour",
         "orders": "Commandes",
@@ -838,7 +878,22 @@
         "margins": "Ventes, coûts et marge estimée par produit.",
         "comparison": "Période actuelle vs précédente et vs l'an dernier.",
         "audit": "Opérations critiques : qui, quoi et quand."
-      }
+      },
+      "queueTitle": "Mes rapports",
+      "queueHint": "Ils sont générés en arrière-plan : continuez à utiliser le panneau. Disponibles 24 heures.",
+      "queueEmpty": "Les rapports que vous générez apparaîtront ici.",
+      "download": "Télécharger",
+      "retry": "Réessayer",
+      "rows": "lignes : {{count}}",
+      "ready": "Prêt : {{name}}. Téléchargement en cours.",
+      "reused": "Ce rapport est déjà en cours de génération ; il sera téléchargé à la fin.",
+      "status": {
+        "queued": "En file",
+        "running": "En cours",
+        "done": "Prêt",
+        "failed": "Erreur"
+      },
+      "stuck": "Le rapport prend plus de temps que prévu. Relancez-le ou contactez l’administrateur."
     },
     "customers": {
       "subtitle": "Clients inscrits. Utilisez ces données uniquement pour traiter les commandes.",
@@ -1011,7 +1066,8 @@
       "subtitle": "Opérations critiques enregistrées : qui, quoi, quand et d'où.",
       "action": "Action",
       "entity": "Entité"
-    }
+    },
+    "demoBanner": "Vous êtes dans la démo : vous pouvez tout explorer, mais les modifications sont désactivées."
   },
   "errorBoundary": {
     "text": "Un problème est survenu à l'affichage de cet écran. Votre panier est conservé.",
@@ -1030,5 +1086,10 @@
   },
   "brand": {
     "tagline": "Chocolats & Cafés"
+  },
+  "preview": {
+    "title": "Aperçu du site",
+    "text": "Les produits, commandes et chiffres sont des exemples. N'effectuez aucun paiement et ne saisissez aucune donnée réelle : rien n'arrive au café.",
+    "close": "Fermer l'avis d'aperçu"
   }
 }

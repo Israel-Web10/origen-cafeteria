@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Order, OrderPaymentStatus, OrderStatus, Payment } from '../../types';
@@ -25,12 +25,22 @@ export function Orders() {
   const [offset, setOffset] = useState(0);
   const [data, setData] = useState<{ orders: Order[]; total: number } | null>(null);
 
+  const seq = useRef(0);
   const load = useCallback(() => {
-    orderService.listOrders({ ...filters, limit: LIMIT, offset }).then(setData).catch(() => setData({ orders: [], total: 0 }));
+    const mine = ++seq.current;
+    orderService.listOrders({ ...filters, limit: LIMIT, offset })
+      .then((d) => { if (mine === seq.current) setData(d); })
+      .catch(() => { if (mine === seq.current) setData({ orders: [], total: 0 }); });
   }, [filters, offset]);
-  useEffect(() => { load(); }, [load]);
-  // Actualización automática para la operación en mostrador
-  useEffect(() => { const id = setInterval(load, 30000); return () => clearInterval(id); }, [load]);
+  // Al buscar, espera a que se deje de escribir (antes: una consulta por tecla)
+  useEffect(() => { const id = setTimeout(load, filters.search ? 300 : 0); return () => clearTimeout(id); }, [load, filters.search]);
+  // Actualización automática para la operación en mostrador: solo con la pestaña visible y, al volver, al instante
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === 'visible') load(); };
+    const id = setInterval(tick, 30000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
+  }, [load]);
 
   const set = (patch: typeof filters) => { setOffset(0); setFilters((f) => ({ ...f, ...patch })); };
 
@@ -38,8 +48,8 @@ export function Orders() {
     <div>
       <PageHeader title={t('admin.nav.orders')} subtitle={t('admin.orders.subtitle')} />
       <div className="card p-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <input className="input" placeholder={t('admin.orders.search')} onChange={(e) => set({ search: e.target.value || undefined })} />
-        <select className="input" onChange={(e) => set({ status: (e.target.value || undefined) as OrderStatus })}>
+        <input className="input" name="buscar-pedido" aria-label={t('admin.orders.search')} placeholder={t('admin.orders.search')} onChange={(e) => set({ search: e.target.value || undefined })} />
+        <select className="input" name="estado" aria-label={t('admin.orders.allStatus')} onChange={(e) => set({ status: (e.target.value || undefined) as OrderStatus })}>
           <option value="">{t('admin.orders.allStatus')}</option>{STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
         </select>
         <select className="input" onChange={(e) => set({ payment_status: (e.target.value || undefined) as OrderPaymentStatus })}>

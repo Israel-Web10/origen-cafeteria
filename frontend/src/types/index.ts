@@ -12,6 +12,8 @@ export interface User {
   created_at?: string;
   last_login_at?: string | null;
   orders_count?: number;
+  /** Sesión de demostración de solo lectura (vista previa pública) */
+  demo?: boolean;
 }
 
 export type Translations = Partial<Record<'en' | 'fr', { name?: string; description?: string; ingredients?: string }>>;
@@ -248,6 +250,8 @@ export interface PublicConfig {
   deliveryZones: DeliveryZone[];
   currencies: Currency[];
   exchangeRates: ExchangeRate[];
+  /** Vista previa pública (DEMO_MODE): no se deben ingresar datos reales */
+  demo?: boolean;
 }
 
 export interface ImageAsset {
@@ -348,7 +352,12 @@ export interface AnalyticsSummary {
   series: { date: string; revenue_cents: number; orders: number }[];
   moving_average_7d: { date: string; value: number | null }[];
   anomalies: { date: string; revenue_cents: number; expected_cents: number; z: number }[];
-  time: { hours: { hour: number; orders: number; revenue_cents: number }[]; weekdays: { dow: number; orders: number; revenue_cents: number }[] };
+  time: {
+    hours: { hour: number; orders: number; revenue_cents: number }[];
+    weekdays: { dow: number; orders: number; revenue_cents: number }[];
+    /** Pedidos por día de la semana (1 = lunes) y hora, para el mapa de calor */
+    heatmap?: { dow: number; hour: number; orders: number; revenue_cents: number }[];
+  };
   categories: { id: number; name: string; revenue_cents: number; units: number }[];
   products: {
     top: RankedProduct[];

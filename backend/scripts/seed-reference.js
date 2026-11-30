@@ -49,8 +49,11 @@ async function main() {
     }
     // Galería inicial: fotogramas ILUSTRATIVOS de los videos entregados por el propietario.
     // El gerente puede eliminarlos y subir fotos reales del local desde Imágenes.
+    // Solo la PRIMERA vez: si después el gerente borra estas imágenes, un despliegue no debe volver a ponerlas
+    const seeded = await client.query("SELECT 1 FROM settings WHERE key = 'seed_images_done'");
+    const firstRun = seeded.rowCount === 0;
     const gallery = await client.query("SELECT COUNT(*)::int AS n FROM images WHERE entity_type = 'facility'");
-    if (gallery.rows[0].n === 0) {
+    if (firstRun && gallery.rows[0].n === 0) {
       const frames = [
         ['interior-amplio', 'Salón principal de noche'], ['interior-mesa', 'Mesa junto a la ventana'],
         ['interior-barra', 'Barra y estanterías'], ['rincon-chimenea', 'Rincón con chimenea'], ['detalle-taza', 'Detalle de una taza'],
@@ -65,7 +68,7 @@ async function main() {
     }
     // "Nuestra historia": del cafetal a la taza. Fotos ILUSTRATIVAS de Unsplash (no son del negocio).
     const story = await client.query("SELECT COUNT(*)::int AS n FROM images WHERE entity_type = 'gallery'");
-    if (story.rows[0].n === 0) {
+    if (firstRun && story.rows[0].n === 0) {
       const photos = [
         ['cafetal', 'Cafetal en las laderas'], ['cosecha', 'Cosecha a mano de cerezas de café'],
         ['cacao', 'Mazorcas de cacao en el árbol'], ['tostado', 'Granos recién tostados'], ['granos', 'Café en grano en saco de yute'],
@@ -78,6 +81,7 @@ async function main() {
         );
       }
     }
+    await client.query("INSERT INTO settings (key, value) VALUES ('seed_images_done', 'true') ON CONFLICT (key) DO NOTHING");
     await client.query('COMMIT');
     console.log(`Datos de referencia listos (${inserted} página(s) nueva(s)).`);
   } catch (err) {

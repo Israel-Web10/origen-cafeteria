@@ -28,7 +28,10 @@ if ($LASTEXITCODE -ne 0) { throw "pg_dump falló (código $LASTEXITCODE)" }
 & "$PgBin\pg_restore.exe" --list "$file" | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "El respaldo no es legible" }
 
-(Get-FileHash $file -Algorithm SHA256).Hash | Out-File "$file.sha256" -Encoding ascii
+# Mismo formato que sha256sum ("hash  nombre", sin ruta): la suma se puede comprobar también en Linux
+$hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
+# Ruta completa: los métodos de .NET no usan la carpeta actual de PowerShell
+[IO.File]::WriteAllText("$((Resolve-Path $file).Path).sha256", "$hash  $(Split-Path $file -Leaf)`n", [Text.Encoding]::ASCII)  # fin de línea LF, como sha256sum
 
 # Rotación de respaldos antiguos
 Get-ChildItem $BackupDir -Filter "origen-*.dump*" | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-$KeepDays) } | Remove-Item -Confirm:$false

@@ -9,6 +9,10 @@ export const login = (email: string, password: string) =>
 export const register = (payload: { name: string; email: string; password: string; phone?: string; preferred_locale?: Locale }) =>
   api.post<AuthResponse>('/auth/register', payload).then((r) => r.data);
 
+// Vista previa pública: entrar como gerente de demostración (solo lectura)
+export const demoStatus = () => api.get<{ enabled: boolean }>('/auth/demo').then((r) => r.data.enabled).catch(() => false);
+export const demoLogin = () => api.post<AuthResponse>('/auth/demo').then((r) => r.data);
+
 export const me = () => api.get<{ user: User }>('/auth/me').then((r) => r.data.user);
 
 export const updateProfile = (payload: { name?: string; phone?: string; preferred_locale?: Locale }) =>

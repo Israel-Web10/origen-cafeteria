@@ -1,7 +1,7 @@
 {
   "name": "origen-cafeteria",
   "private": true,
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "ORIGEN — web de pedidos y panel de gestión para cafetería. Comandos de conveniencia para la raíz del proyecto.",
   "scripts": {
     "setup": "node scripts/setup.mjs",
@@ -13,6 +13,6 @@
     "demo:refresh": "npm --prefix backend run demo:refresh"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }

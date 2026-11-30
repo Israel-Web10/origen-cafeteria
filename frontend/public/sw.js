@@ -4,9 +4,11 @@
 // - Navegación network-first: con conexión siempre se recibe la última versión;
 //   sin conexión se muestra el último index.html guardado.
 // Se sirve con Cache-Control: no-cache para que cada despliegue lo actualice.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `origen-shell-${VERSION}`;
-const SHELL = '/index.html';
+// "/" y no "/index.html": algunos hostings redirigen /index.html → / y el navegador rechaza una respuesta
+// redirigida al usarla para una navegación (la página sin conexión fallaba hasta la segunda visita).
+const SHELL = '/';
 const MAX_ENTRIES = 120;
 
 self.addEventListener('install', (event) => {
@@ -60,8 +62,15 @@ async function cacheFirst(request) {
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok && response.type === 'basic') await save(cache, request, response.clone());
+  if (response.ok && response.type === 'basic' && isAsset(response)) await save(cache, request, response.clone());
   return response;
+}
+
+// Tras un despliegue, un archivo viejo de /assets ya no existe y el hosting responde la página principal (HTML)
+// con 200. Guardarlo como si fuera JavaScript rompía el panel en esa pestaña: solo se guardan tipos esperados.
+function isAsset(response) {
+  const type = response.headers.get('content-type') || '';
+  return /javascript|css|font|image\/|application\/json|wasm/.test(type) && !type.includes('text/html');
 }
 
 async function staleWhileRevalidate(request) {
@@ -69,7 +78,7 @@ async function staleWhileRevalidate(request) {
   const cached = await cache.match(request);
   const network = fetch(request)
     .then(async (response) => {
-      if (response.ok && response.type === 'basic') await save(cache, request, response.clone());
+      if (response.ok && response.type === 'basic' && isAsset(response)) await save(cache, request, response.clone());
       return response;
     })
     .catch(() => cached || Response.error());

@@ -12,7 +12,8 @@ User=origen
 Group=origen
 WorkingDirectory=/opt/origen/backend
 EnvironmentFile=/opt/origen/backend/.env
-ExecStartPre=/usr/bin/node scripts/migrate.js
+# Las migraciones NO se ejecutan al arrancar: el usuario de la app (origen_app) no puede crear tablas.
+# Antes de reiniciar tras una actualización:  sudo -u origen env DB_USER=origen_owner DB_PASSWORD=... npm run migrate
 ExecStart=/usr/bin/node src/cluster.js
 Restart=on-failure
 RestartSec=5

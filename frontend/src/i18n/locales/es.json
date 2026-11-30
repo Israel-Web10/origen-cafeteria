@@ -345,7 +345,24 @@
     "passwordRules": "Mínimo 8 caracteres, con letras y números.",
     "passwordMismatch": "Las contraseñas no coinciden.",
     "acceptPrivacy": "He leído la",
-    "registered": "¡Cuenta creada!"
+    "registered": "¡Cuenta creada!",
+    "hero": {
+      "title": "Tu café de siempre, a un clic.",
+      "text": "Entra para ver tus pedidos, repetir tu favorito o, si eres del equipo, abrir el panel del local.",
+      "subtitle": "Con tu correo y tu contraseña."
+    },
+    "show": "Ver",
+    "hide": "Ocultar",
+    "showPassword": "Mostrar la contraseña",
+    "hidePassword": "Ocultar la contraseña",
+    "capsLock": "Bloq Mayús está activado.",
+    "rememberEmail": "Recordar mi correo en este dispositivo",
+    "securityNote": "Tu contraseña viaja cifrada y se guarda protegida: nadie del equipo puede verla.",
+    "demo": {
+      "title": "Demostración del panel",
+      "text": "Mira el panel del gerente con datos de ejemplo. Es solo lectura: no puedes cambiar nada.",
+      "cta": "Entrar a la demostración"
+    }
   },
   "profile": {
     "data": "Datos personales",
@@ -552,7 +569,9 @@
       "currencies": "Monedas",
       "settings": "Configuración",
       "users": "Usuarios y roles",
-      "audit": "Auditoría"
+      "audit": "Auditoría",
+      "presentation": "Presentación",
+      "architecture": "Arquitectura"
     },
     "fields": {
       "name": "Nombre",
@@ -643,7 +662,28 @@
       },
       "emptyPeriod": "No hay ventas en este periodo todavía. Los gráficos se llenan con los pedidos del periodo elegido.",
       "emptyPeriodDev": "Con datos de demostración: npm run demo:refresh los pone al día.",
-      "showPrevious": "Ver el periodo anterior"
+      "showPrevious": "Ver el periodo anterior",
+      "hero": {
+        "revenue": "Ventas del periodo",
+        "vsPrev": "{{pct}} frente al periodo anterior",
+        "ring": "de lo vendido entre {{from}} y {{to}}"
+      },
+      "adjustments": "Descuentos, anulaciones y devoluciones",
+      "reportQueued": "Reporte en preparación. Lo encuentras en Reportes.",
+      "heatmap": {
+        "title": "¿Cuándo se pide más?",
+        "subtitle": "Pedidos por día y hora en el periodo. Cuanto más oscuro, más pedidos. Las barras grises suman cada fila y columna.",
+        "hint": "Pasa el cursor por una celda para ver el detalle.",
+        "cell": "{{day}} a las {{hour}}:00 — {{orders}} pedidos",
+        "day": "Día"
+      },
+      "live": {
+        "title": "Ahora mismo",
+        "pending": "Pedidos pendientes",
+        "verify": "Pagos por verificar",
+        "none": "No hay pedidos esperando.",
+        "viewOrders": "Ver pedidos"
+      }
     },
     "orders": {
       "subtitle": "Se actualiza automáticamente cada 30 segundos.",
@@ -806,7 +846,7 @@
     "reports": {
       "subtitle": "Generados en el servidor con datos reales. Incluyen logotipo, periodo, filtros, totales y usuario.",
       "language": "Idioma del reporte",
-      "note": "Los reportes grandes se limitan a 50.000 filas; si se alcanza el límite, el archivo lo indica.",
+      "note": "Los reportes grandes se limitan a 50.000 filas; si se alcanza el límite, el archivo lo indica. Se generan en un proceso aparte, así que la web no se pone lenta para los clientes.",
       "types": {
         "sales": "Ventas por día",
         "orders": "Pedidos",
@@ -838,7 +878,22 @@
         "margins": "Ventas, costos y margen estimado por producto.",
         "comparison": "Periodo actual vs. anterior y vs. año anterior.",
         "audit": "Operaciones críticas: quién, qué y cuándo."
-      }
+      },
+      "queueTitle": "Mis reportes",
+      "queueHint": "Se generan en segundo plano: puedes seguir usando el panel. Quedan disponibles 24 horas.",
+      "queueEmpty": "Aquí aparecerán los reportes que generes.",
+      "download": "Descargar",
+      "retry": "Reintentar",
+      "rows": "filas: {{count}}",
+      "ready": "Listo: {{name}}. Se está descargando.",
+      "reused": "Ese reporte ya se está generando; se descargará solo al terminar.",
+      "status": {
+        "queued": "En cola",
+        "running": "Generando",
+        "done": "Listo",
+        "failed": "Error"
+      },
+      "stuck": "El reporte está tardando más de lo normal. Vuelve a generarlo o avisa al administrador."
     },
     "customers": {
       "subtitle": "Clientes registrados. Usa estos datos solo para atender pedidos.",
@@ -1011,7 +1066,8 @@
       "subtitle": "Operaciones críticas registradas: quién, qué, cuándo y desde dónde.",
       "action": "Acción",
       "entity": "Entidad"
-    }
+    },
+    "demoBanner": "Estás en la demostración: puedes mirar todo el panel, pero los cambios están desactivados."
   },
   "errorBoundary": {
     "text": "Algo falló al mostrar esta pantalla. Tu carrito sigue guardado.",
@@ -1030,5 +1086,10 @@
   },
   "brand": {
     "tagline": "Chocolates y Cafés"
+  },
+  "preview": {
+    "title": "Vista previa de la web",
+    "text": "Los productos, pedidos y cifras son de ejemplo. No hagas pagos ni escribas datos reales: nada llega a la cafetería.",
+    "close": "Cerrar aviso de vista previa"
   }
 }

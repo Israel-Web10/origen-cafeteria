@@ -7,6 +7,7 @@ const settingsService = require('./settingsService');
 const currencyService = require('./currencyService');
 const inventoryService = require('./inventoryService');
 const audit = require('./auditService');
+const { localDayRange } = require('./dayRange');
 const { ACTIVE_PROMO } = require('./catalogService');
 
 const STATUSES = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'en_camino', 'entregado', 'cancelado'];
@@ -50,9 +51,20 @@ async function createOrder(input, { user, idempotencyKey, ip }) {
   const method = await one('SELECT * FROM payment_methods WHERE id = $1 AND active', [input.paymentMethodId]);
   if (!method) throw err('payment_method_invalid', 'El método de pago no está disponible.');
   if (method.type === 'card' && env.CARD_PROVIDER === 'none') throw err('card_unavailable', 'El pago con tarjeta no está habilitado.');
+  // Los interruptores "efectivo al recoger" y "efectivo contra entrega" del panel se respetan aquí
+  if (method.type === 'cash' && method.config?.[input.deliveryType === 'delivery' ? 'cash_on_delivery' : 'cash_on_pickup'] === false) {
+    throw err('cash_unavailable', input.deliveryType === 'delivery' ? 'El pago en efectivo no está disponible para entregas a domicilio.' : 'El pago en efectivo no está disponible al recoger en el local.');
+  }
 
   const items = mergeItems(input.items);
   if (items.length > 50) throw err('too_many_items', 'Demasiados productos distintos en un pedido.');
+
+  // Moneda de visualización (informativa): se lee ANTES de abrir la transacción. Dentro, pedir otra conexión
+  // al pool mientras se tienen filas bloqueadas podía agotar el pool con muchos pedidos a la vez.
+  const displayRate = input.displayCurrency && settings.currency_display_enabled === 'true'
+    ? (await currencyService.currentRates()).find((r) => r.quote_code === input.displayCurrency) : null;
+  // El año del número de pedido es el del negocio (La Paz), no el del servidor
+  const year = new Intl.DateTimeFormat('en-CA', { timeZone: settings.timezone || 'America/La_Paz', year: 'numeric' }).format(new Date());
 
   try {
     return await withTransaction(async (client) => {
@@ -75,14 +87,10 @@ async function createOrder(input, { user, idempotencyKey, ip }) {
 
       // 5) Moneda de visualización (informativa; se cobra en la moneda base)
       let display = { code: null, rate: null, id: null };
-      if (input.displayCurrency && input.displayCurrency !== base.code && settings.currency_display_enabled === 'true') {
-        const rate = (await currencyService.currentRates()).find((r) => r.quote_code === input.displayCurrency);
-        if (rate) display = { code: rate.quote_code, rate: rate.rate, id: rate.id };
-      }
+      if (displayRate && input.displayCurrency !== base.code) display = { code: displayRate.quote_code, rate: displayRate.rate, id: displayRate.id };
 
       // 6) Número de pedido desde secuencia (sin carreras) y token público
       const { seq } = await one("SELECT nextval('order_number_seq')::int AS seq", [], client);
-      const year = new Date().getFullYear();
       const orderNumber = `ORD-${year}-${String(seq).padStart(6, '0')}`;
       const publicToken = crypto.randomBytes(24).toString('base64url');
 
@@ -337,7 +345,8 @@ async function verifyAccess(orderId, { user, token }) {
   return { staff, owner, tokenOk };
 }
 
-async function list({ userId, status, paymentStatus, from, to, search, limit = 50, offset = 0 }) {
+async function list({ userId, status, paymentStatus, from: fromDay, to: toDay, search, limit = 50, offset = 0 }) {
+  const { from, to } = await localDayRange(fromDay, toDay);
   const rows = await query(
     `SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.delivery_type, o.status, o.payment_status,
             o.total_cents, o.currency_code, o.created_at, pm.name AS payment_method_name, pm.type AS payment_method_type,
@@ -357,11 +366,21 @@ async function list({ userId, status, paymentStatus, from, to, search, limit = 5
   return { orders: rows.map(({ total_count: _total, ...r }) => r), total };
 }
 
-async function changeStatus(orderId, toStatus, { user, note, req }) {
+/**
+ * customer = true: cancelación pedida por el cliente. Las reglas se comprueban con la fila YA bloqueada (antes se
+ * miraban fuera de la transacción y el personal podía confirmar el pedido en ese mismo instante).
+ */
+async function changeStatus(orderId, toStatus, { user, note, req, customer = false }) {
   if (!STATUSES.includes(toStatus)) throw err('status_invalid', 'Estado inválido.');
   return withTransaction(async (client) => {
     const order = await one('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [orderId], client);
     if (!order) throw notFound('order_not_found', 'Pedido no encontrado.');
+    if (customer) {
+      if (order.status !== 'pendiente') throw conflict('cannot_cancel', 'El pedido ya está en proceso; contacta a la cafetería para cancelarlo.');
+      // Si ya envió su comprobante (o ya se cobró), cancelar dejaría un pago real marcado como rechazado
+      const paid = await one(`SELECT 1 FROM payments WHERE order_id = $1 AND status IN ('en_verificacion', 'verificado') LIMIT 1`, [orderId], client);
+      if (paid) throw conflict('cannot_cancel_paid', 'Ya enviaste tu pago: pide a la cafetería que cancele el pedido y te devuelva el dinero.');
+    }
     if (!TRANSITIONS[order.status].includes(toStatus)) {
       throw conflict('transition_invalid', `No se puede pasar de "${order.status}" a "${toStatus}".`);
     }

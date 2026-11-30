@@ -8,6 +8,9 @@ const logger = require('./utils/logger');
 const limits = require('./middleware/rateLimits');
 const cache = require('./middleware/microCache');
 const { isStaff } = require('./middleware/auth');
+
+// Rutas cuyos cambios se ven en la web pública: solo ellas vacían la micro-caché
+const PUBLIC_DATA = /^\/(categories|products|promotions|settings|currencies|pages|uploads|payments\/methods)(\/|$)/;
 const { version } = require('../package.json');
 const { DIRS, driverName } = require('./services/storageService');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
@@ -93,7 +96,7 @@ api.use(limits.general);
 // Cualquier cambio hecho por el personal (productos, precios, configuración...)
 // vacía la micro-caché para que la carta pública se actualice al instante.
 api.use((req, res, next) => {
-  if (req.method !== 'GET') res.on('finish', () => { if (res.statusCode < 400 && isStaff(req.user)) cache.clear(); });
+  if (req.method !== 'GET' && PUBLIC_DATA.test(req.path)) res.on('finish', () => { if (res.statusCode < 400 && isStaff(req.user)) cache.clear(); });
   next();
 });
 api.use(['/categories', '/products', '/promotions', '/settings', '/pages', '/uploads'], cache.microCache(env.PUBLIC_CACHE_TTL_MS));
@@ -119,6 +122,9 @@ api.use(notFound);
 
 app.use(`/api/${API_VERSION}`, api);
 app.use('/api', api);
+
+// Vista previa en un solo servicio: la API sirve también la web compilada (ver src/frontendHost.js)
+if (env.SERVE_FRONTEND) require('./frontendHost').mountFrontend(app, env.SERVE_FRONTEND);
 
 app.use(notFound);
 app.use(errorHandler);

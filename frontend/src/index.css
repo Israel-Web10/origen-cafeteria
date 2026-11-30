@@ -115,3 +115,13 @@
   header, footer, nav, .no-print { display: none !important; }
   body { background: white; }
 }
+
+/* Etiquetas del modelo 3D de arquitectura (panel) */
+.arch-label {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 4px 10px; border-radius: 10px; white-space: nowrap;
+  background: rgb(var(--c-espresso) / 0.82); color: rgb(var(--c-cream));
+  border: 1px solid rgb(var(--c-gold) / 0.35); backdrop-filter: blur(4px);
+  font: 600 12px/1.2 Inter, system-ui, sans-serif;
+}
+.arch-label span { font-weight: 400; font-size: 10.5px; color: rgb(var(--c-cream) / 0.7); }

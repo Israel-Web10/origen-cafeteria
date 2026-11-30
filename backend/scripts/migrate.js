@@ -23,7 +23,9 @@ async function main() {
   const client = new Client(buildConfig());
   await client.connect();
   try {
-    await client.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
+    // Solo se crea si falta: el usuario de la app (sin permiso CREATE) puede consultar el estado sin error
+    const exists = (await client.query("SELECT to_regclass('public.schema_migrations') IS NOT NULL AS ok")).rows[0].ok;
+    if (!exists) await client.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
       name VARCHAR(200) PRIMARY KEY,
       checksum CHAR(64) NOT NULL,
       applied_at TIMESTAMPTZ NOT NULL DEFAULT now()

@@ -4,13 +4,23 @@ const { one } = require('../config/db');
 
 const STAFF = ['manager', 'admin'];
 
-function signToken(user) {
+function signToken(user, { demo = false } = {}) {
   return jwt.sign(
-    { sub: user.id, role: user.role, tv: user.token_version },
+    { sub: user.id, role: user.role, tv: user.token_version, ...(demo ? { dm: true } : {}) },
     env.JWT_SECRET,
-    { expiresIn: env.JWT_EXPIRES_IN, algorithm: 'HS256' }
+    { expiresIn: demo ? '2h' : env.JWT_EXPIRES_IN, algorithm: 'HS256' }
   );
 }
+
+// Una sesión de demostración (DEMO_MODE) solo puede mirar. Lo único que puede "escribir" es pedir un
+// reporte, que no cambia datos del negocio.
+const DEMO_WRITES = [/^\/api(?:\/v1)?\/reports\/jobs\/?$/];
+function demoBlocked(req, user) {
+  if (!user || !user.demo || ['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return false;
+  const path = req.originalUrl.split('?')[0];
+  return !(req.method === 'POST' && DEMO_WRITES.some((re) => re.test(path)));
+}
+const demoError = { error: 'Estás en la demostración: puedes mirar todo, pero los cambios están desactivados.', code: 'demo_read_only' };
 
 /**
  * Verifica el token y comprueba contra la BD que el usuario siga activo, con
@@ -32,7 +42,9 @@ async function resolveUser(req) {
     [payload.sub]
   );
   if (!user || !user.active || user.token_version !== payload.tv) return undefined;
-  return { id: user.id, role: user.role, email: user.email, name: user.name, locale: user.preferred_locale };
+  // Un token de demostración deja de valer si se apaga DEMO_MODE
+  if (payload.dm && !env.DEMO_MODE) return undefined;
+  return { id: user.id, role: user.role, email: user.email, name: user.name, locale: user.preferred_locale, demo: Boolean(payload.dm) };
 }
 
 function requireAuth(req, res, next) {
@@ -44,6 +56,7 @@ function requireAuth(req, res, next) {
           code: user === null ? 'unauthenticated' : 'session_expired',
         });
       }
+      if (demoBlocked(req, user)) return res.status(403).json(demoError);
       req.user = user;
       next();
     })
@@ -53,6 +66,7 @@ function requireAuth(req, res, next) {
 function optionalAuth(req, res, next) {
   resolveUser(req)
     .then((user) => {
+      if (demoBlocked(req, user)) return res.status(403).json(demoError);
       req.user = user || null;
       next();
     })

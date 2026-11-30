@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
 type ToastType = 'success' | 'error' | 'info';
@@ -23,7 +23,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <ToastContext.Provider value={{ notify }}>
+    <ToastContext.Provider value={useMemo(() => ({ notify }), [notify])}>
       {children}
       <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 z-[90] flex flex-col gap-2 sm:w-96" role="region" aria-live="polite" aria-label="Notificaciones">
         <AnimatePresence initial={false}>

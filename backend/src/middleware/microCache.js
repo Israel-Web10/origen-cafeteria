@@ -11,6 +11,9 @@
 //    si hay una copia anterior, la reciben al instante mientras se refresca.
 // Con varias instancias/procesos, cada uno tiene su caché: un cambio del gerente
 // puede tardar como máximo el TTL en verse en los demás procesos.
+const jwt = require('jsonwebtoken');
+const env = require('../config/env');
+
 const store = new Map();
 const pending = new Map();
 const MAX_ENTRIES = 500;
@@ -25,9 +28,25 @@ function send(res, entry, state) {
   return res.type('application/json').send(entry.body);
 }
 
+/**
+ * ¿La petición es del PERSONAL? Solo esas se saltan la caché: un cliente con sesión ve la misma carta que un
+ * visitante (antes, cualquier token la saltaba y cada cliente conectado consultaba la base).
+ * Solo decide si se usa la caché; los permisos los sigue comprobando la ruta contra la base.
+ */
+function isStaffToken(header) {
+  const [scheme, token] = String(header || '').split(' ');
+  if (scheme !== 'Bearer' || !token) return false;
+  try {
+    const payload = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
+    return payload.role === 'manager' || payload.role === 'admin';
+  } catch {
+    return false; // token inválido o vencido: la ruta lo trata como visitante
+  }
+}
+
 function microCache(ttlMs) {
-  return (req, res, next) => {
-    if (ttlMs <= 0 || req.method !== 'GET' || req.headers.authorization) return next();
+  const middleware = (req, res, next) => {
+    if (ttlMs <= 0 || req.method !== 'GET' || isStaffToken(req.headers.authorization)) return next();
     const key = req.originalUrl;
     const now = Date.now();
     const entry = store.get(key);
@@ -38,7 +57,9 @@ function microCache(ttlMs) {
       // Ya hay una consulta en curso para esta URL
       if (entry && entry.staleUntil > now) { stats.stale++; return send(res, entry, 'STALE'); }
       stats.coalesced++;
-      return inflight.then((fresh) => (fresh ? send(res, fresh, 'COALESCED') : next()), next);
+      // Si esa consulta no dejó nada en caché (error o caché vaciada a mitad), quien esperaba vuelve a pasar por aquí:
+      // uno solo consulta la base y el resto espera de nuevo, en vez de consultar todos a la vez.
+      return inflight.then((fresh) => (fresh ? send(res, fresh, 'COALESCED') : middleware(req, res, next)), next);
     }
 
     // Esta petición es la que consulta la BD; las demás se enganchan a su resultado
@@ -75,6 +96,7 @@ function microCache(ttlMs) {
     res.on('close', () => done(null));
     next();
   };
+  return middleware;
 }
 
 function clear() {

@@ -14,7 +14,8 @@ tarjeta preparada en modo de pruebas). Español, inglés y francés.
 |---|---|
 | Cliente | Portada con escena 3D (perspectiva CSS + video + parallax), carta con búsqueda/filtros/orden, detalle con variantes, carrito lateral, checkout con totales calculados por el servidor, seguimiento seguro, historial, perfil con descarga/eliminación de datos |
 | Pagos | QR oficial del negocio con referencia y comprobante privado → verificación manual auditada; efectivo con importe recibido y cambio; tarjeta: solo simulador de pruebas (bloqueado en producción) |
-| Panel | Dashboard (periodos diario→anual, comparación hasta la fecha, media móvil, anomalías, ABC, proyección marcada como estimación), pedidos, pagos, productos/variantes/recetas, categorías, promociones, inventario (insumos, movimientos inmutables, alertas, proveedores), reportes PDF/Excel, clientes, imágenes, contenido editable con borrador y publicación, monedas y tipos de cambio manuales, configuración, usuarios/roles, auditoría |
+| Panel | Dashboard profesional (franja de ventas con meta y comparación, actividad en vivo, mapa de calor día×hora, mezcla de pagos, indicadores con mini-gráficos; periodos diario→anual, comparación hasta la fecha, media móvil, anomalías, ABC, proyección marcada como estimación), pedidos, pagos, productos/variantes/recetas, categorías, promociones, inventario (insumos, movimientos inmutables, alertas, proveedores), reportes PDF/Excel, clientes, imágenes, contenido editable con borrador y publicación, monedas y tipos de cambio manuales, configuración, usuarios/roles, auditoría; **Presentación** del proyecto (diapositivas a pantalla completa) y **Arquitectura** con modelo 3D interactivo y diagramas UML |
+| Rendimiento | Cola de trabajos para reportes pesados (proceso aparte), peticiones duplicadas compartidas, micro-caché, multiproceso; probado con 1000 usuarios a la vez |
 | Seguridad | Roles CLIENTE / GERENTE / ADMINISTRADOR verificados en backend, JWT revocable, bloqueo por intentos, rate limiting, validación estricta (zod), subida de archivos validada por firma binaria, comprobantes privados, Helmet/CSP, idempotencia, SQL parametrizado |
 | Datos | PostgreSQL 17, migraciones versionadas, importes en centavos enteros, zona horaria del negocio, backups/restauración probados |
 
@@ -22,14 +23,14 @@ tarjeta preparada en modo de pruebas). Español, inglés y francés.
 
 | Capa | Stack |
 |---|---|
-| Frontend | React 18, TypeScript, Vite 6, React Router 7, Tailwind CSS 3, framer-motion, i18next |
-| Backend | Node.js 20+, Express 4, zod, pg, PDFKit, ExcelJS, helmet, express-rate-limit |
+| Frontend | React 18, TypeScript, Vite 6, React Router 7, Tailwind CSS 3, framer-motion, three.js (3D), i18next |
+| Backend | Node.js 22+, Express 4, zod, pg, PDFKit, ExcelJS, helmet, express-rate-limit |
 | Base de datos | PostgreSQL 17 (compatible 14+) |
 | Pruebas | node:test + supertest (backend), comprobación de i18n, lint, build |
 
 ## Inicio rápido (desarrollo)
 
-Requisitos: Node 20+, PostgreSQL 14+ instalado y encendido. Desde la carpeta del proyecto:
+Requisitos: Node 22+, PostgreSQL 14+ instalado y encendido. Desde la carpeta del proyecto:
 
 ```bash
 npm run setup     # instala todo, crea backend/.env, la base, las tablas y (si quieres) datos de demostración
@@ -51,7 +52,8 @@ Guía paso a paso para personas no técnicas: **[docs/GUIA-VSCODE.md](docs/GUIA-
 
 | Dónde | Comando | Qué hace |
 |---|---|---|
-| backend | `npm test` | 46 pruebas (unitarias + integración HTTP contra una base `_test`) |
+| backend | `npm test` | 52 pruebas (unitarias + integración HTTP contra una base `_test`) |
+| backend | `npm run preview` | Arranque de la vista previa pública (solo con `DEMO_MODE=true`; ver [DESPLIEGUE.md](docs/DESPLIEGUE.md) §9) |
 | backend | `npm run test:load` | Prueba de carga: 300–1000 usuarios a la vez, con base y API propias |
 | backend | `npm run lint` | ESLint |
 | backend | `npm run migrate:status` | Estado de migraciones |
@@ -68,7 +70,7 @@ Guía paso a paso para personas no técnicas: **[docs/GUIA-VSCODE.md](docs/GUIA-
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Fase 2: decisiones técnicas y su justificación |
 | [docs/GUIA-VSCODE.md](docs/GUIA-VSCODE.md) | Ejecutar web y base de datos desde Visual Studio Code, comando por comando |
 | [docs/BASE-DE-DATOS.md](docs/BASE-DE-DATOS.md) | Esquema, roles, migraciones, backups, restauración, actualización |
-| [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | Dónde publicar y cuánto cuesta, paso a paso, entrega de la base y rollback |
+| [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | Dónde publicar y cuánto cuesta, paso a paso, entrega de la base, rollback y **vista previa pública gratuita** (`render.yaml`) |
 | [docs/SEGURIDAD.md](docs/SEGURIDAD.md) | Riesgos, medidas aplicadas y riesgos residuales |
 | [docs/PRUEBAS.md](docs/PRUEBAS.md) | Pruebas ejecutadas y resultados reales (incluida carga) |
 | [docs/API.md](docs/API.md) | Referencia de endpoints |

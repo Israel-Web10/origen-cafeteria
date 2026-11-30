@@ -3,15 +3,20 @@
 // cluster de Node, sin dependencias). Si un proceso muere, se reemplaza.
 // Regla de capacidad: N × DB_POOL_MAX debe quedar por debajo de
 // max_connections de PostgreSQL (100 por defecto), dejando margen para backups.
+//
+// Además, el proceso principal lanza UN proceso trabajador de la cola de reportes (src/jobs/worker.js),
+// aparte de los que atienden peticiones. JOBS_WORKER=off lo desactiva.
 require('dotenv').config();
 const cluster = require('node:cluster');
 const env = require('./config/env');
 const logger = require('./utils/logger');
+const { startJobWorker } = require('./jobs/supervisor');
 
 const workers = env.WEB_CONCURRENCY;
 
 if (cluster.isPrimary && workers > 1) {
   logger.info('cluster.started', { workers, db_connections_max: workers * env.DB_POOL_MAX });
+  const stopJobs = startJobWorker();
   let stopping = false;
   const recent = [];
   for (let i = 0; i < workers; i++) cluster.fork();
@@ -30,6 +35,7 @@ if (cluster.isPrimary && workers > 1) {
   });
   const stop = (signal) => {
     stopping = true;
+    stopJobs();
     for (const w of Object.values(cluster.workers)) w.process.kill(signal);
     setTimeout(() => process.exit(0), 11_000).unref();
   };
@@ -37,4 +43,10 @@ if (cluster.isPrimary && workers > 1) {
   process.on('SIGINT', () => stop('SIGINT'));
 } else {
   require('./server');
+  // Un solo proceso de API: este mismo lanza el trabajador de la cola (los procesos hijos del clúster, no)
+  if (cluster.isPrimary) {
+    const stopJobs = startJobWorker();
+    process.on('SIGTERM', stopJobs);
+    process.on('SIGINT', stopJobs);
+  }
 }

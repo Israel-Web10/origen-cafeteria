@@ -51,16 +51,22 @@ async function one(text, params = [], client = pool) {
  */
 async function withTransaction(fn) {
   const client = await pool.connect();
+  // Un cliente prestado no tiene quien escuche su 'error': si la base se reinicia en plena transacción, el evento
+  // sin escuchar terminaba el proceso entero. Se registra y la conexión se descarta al devolverla.
+  let broken = false;
+  const onError = (err) => { broken = true; logger.error('db.client_error', { message: err.message }); };
+  client.on('error', onError);
   try {
     await client.query('BEGIN');
     const result = await fn(client);
     await client.query('COMMIT');
     return result;
   } catch (err) {
-    await client.query('ROLLBACK').catch(() => {});
+    await client.query('ROLLBACK').catch(() => { broken = true; });
     throw err;
   } finally {
-    client.release();
+    client.off('error', onError);
+    client.release(broken ? true : undefined);
   }
 }
 

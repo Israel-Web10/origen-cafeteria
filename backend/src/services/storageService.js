@@ -22,8 +22,12 @@ const { badRequest } = require('../utils/errors');
 
 const ROOT = env.uploadRoot;
 const DIRS = { public: path.join(ROOT, 'public'), private: path.join(ROOT, 'private') };
-const KEY_RE = /^[0-9]{4}-[0-9]{2}\/[a-f0-9]{32}\.(jpg|png|webp)$/;
-const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+// Imágenes (públicas o comprobantes privados) y reportes generados por la cola de trabajos (solo privados)
+const KEY_RE = /^(?:[0-9]{4}-[0-9]{2}\/[a-f0-9]{32}\.(?:jpg|png|webp)|reports\/[0-9]{4}-[0-9]{2}\/[a-f0-9]{32}\.(?:pdf|xlsx))$/;
+const MIME = {
+  jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+  pdf: 'application/pdf', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+};
 
 // ---------------- Validación ----------------
 
@@ -123,7 +127,13 @@ function makeS3Driver() {
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
     credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID, secretAccessKey: process.env.S3_SECRET_ACCESS_KEY },
   });
-  const Bucket = process.env.S3_BUCKET;
+  // Lo PRIVADO (comprobantes de pago, reportes) va a un bucket aparte si se configura S3_PRIVATE_BUCKET.
+  // En R2 el acceso público expone el bucket ENTERO (no solo la carpeta public/): con un solo bucket, quien
+  // conociera la clave de un comprobante podría descargarlo desde el dominio público.
+  const buckets = { public: process.env.S3_BUCKET, private: process.env.S3_PRIVATE_BUCKET || process.env.S3_BUCKET };
+  if (!process.env.S3_PRIVATE_BUCKET && process.env.NODE_ENV === 'production') {
+    console.warn('[storage] Sin S3_PRIVATE_BUCKET: los comprobantes comparten bucket con las fotos públicas. Crea un bucket privado.');
+  }
   const base = process.env.S3_PUBLIC_BASE_URL.replace(/\/$/, '');
   const objectKey = (visibility, key) => `${visibility}/${key}`;
   return {
@@ -131,18 +141,18 @@ function makeS3Driver() {
     init() {},
     async put(visibility, key, buffer) {
       await client.send(new PutObjectCommand({
-        Bucket, Key: objectKey(visibility, key), Body: buffer, ContentType: MIME[key.split('.').pop()],
+        Bucket: buckets[visibility], Key: objectKey(visibility, key), Body: buffer, ContentType: MIME[key.split('.').pop()],
         CacheControl: visibility === 'public' ? 'public, max-age=2592000, immutable' : 'private, no-store',
       }));
     },
     async remove(visibility, key) {
       if (!validKey(key)) return;
-      await client.send(new DeleteObjectCommand({ Bucket, Key: objectKey(visibility, key) })).catch(() => {});
+      await client.send(new DeleteObjectCommand({ Bucket: buckets[visibility], Key: objectKey(visibility, key) })).catch(() => {});
     },
     async read(visibility, key) {
       if (!validKey(key)) return null;
       try {
-        const res = await client.send(new GetObjectCommand({ Bucket, Key: objectKey(visibility, key) }));
+        const res = await client.send(new GetObjectCommand({ Bucket: buckets[visibility], Key: objectKey(visibility, key) }));
         return Buffer.from(await res.Body.transformToByteArray());
       } catch {
         return null;
@@ -172,6 +182,14 @@ async function saveImage(file, visibility = 'public') {
   return { key, visibility, mime: type.mime, url: visibility === 'public' ? driver.publicUrl(key) : null, ...size };
 }
 
+/** Guarda un reporte ya generado (PDF o Excel) en el almacenamiento PRIVADO y devuelve su clave. */
+async function saveReport(buffer, ext) {
+  if (!['pdf', 'xlsx'].includes(ext) || !Buffer.isBuffer(buffer)) throw badRequest('file_type', 'Tipo de reporte inválido.');
+  const key = `reports/${new Date().toISOString().slice(0, 7)}/${crypto.randomBytes(16).toString('hex')}.${ext}`;
+  await driver.put('private', key, buffer);
+  return key;
+}
+
 const remove = (visibility, key) => driver.remove(visibility, key);
 
 /** Lee un archivo (p. ej. un comprobante privado) y devuelve { buffer, mime } o null. */
@@ -191,4 +209,4 @@ function isOwnPublicUrl(url) {
   return keyFromPublicUrl(url) !== null && (url.startsWith('/uploads/public/') || url.startsWith(driver.publicUrl('')));
 }
 
-module.exports = { saveImage, remove, read, keyFromPublicUrl, isOwnPublicUrl, sniffImage, imageSize, DIRS, driverName: driver.name };
+module.exports = { saveImage, saveReport, remove, read, keyFromPublicUrl, isOwnPublicUrl, sniffImage, imageSize, DIRS, driverName: driver.name };

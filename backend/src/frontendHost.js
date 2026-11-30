@@ -1,0 +1,66 @@
+// Sirve la web compilada (frontend/dist) desde la misma API: UNA sola dirección para la web y la API.
+// Se activa con SERVE_FRONTEND=ruta/al/dist. Pensado para la vista previa pública en Render (plan gratuito, un
+// solo servicio); en producción la web va en Cloudflare Pages y Nginx/Pages ponen estas mismas cabeceras.
+//
+// - /assets/* (nombres con hash): caché de un año. Si un archivo de /assets no existe → 404, nunca la página
+//   principal (devolver HTML con 200 para un .js rompía la app instalada tras un despliegue).
+// - sw.js, manifest e index.html: sin caché, para que cada despliegue llegue enseguida.
+// - Cualquier otra ruta (que no sea /api ni /uploads) → index.html: la web es una SPA.
+// - La CSP de las páginas es la de frontend/dist/_headers (la misma que usa Cloudflare Pages), no la de la API.
+const fs = require('fs');
+const path = require('path');
+const express = require('express');
+
+const FALLBACK_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+  "font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; " +
+  "frame-src https://www.openstreetmap.org; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
+/** Lee la CSP del bloque "/*" de _headers (ya completada por el build). */
+function cspFromHeaders(dist) {
+  try {
+    const text = fs.readFileSync(path.join(dist, '_headers'), 'utf8');
+    const line = text.split(/\r?\n/).find((l) => /^\s+Content-Security-Policy:/.test(l));
+    const csp = line?.split(':').slice(1).join(':').trim();
+    return csp && !csp.includes('__') ? csp : FALLBACK_CSP;
+  } catch {
+    return FALLBACK_CSP;
+  }
+}
+
+function mountFrontend(app, distDir) {
+  const dist = path.resolve(distDir);
+  const index = path.join(dist, 'index.html');
+  if (!fs.existsSync(index)) {
+    console.error(`[web] SERVE_FRONTEND=${distDir} no tiene index.html. Compila el frontend (npm run build --prefix frontend).`);
+    process.exit(1);
+  }
+  const csp = cspFromHeaders(dist);
+  const pageHeaders = (res) => {
+    res.setHeader('Content-Security-Policy', csp);
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  };
+
+  app.use(express.static(dist, {
+    index: false,
+    setHeaders(res, file) {
+      const rel = path.relative(dist, file).split(path.sep).join('/');
+      if (rel.startsWith('assets/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      else if (rel === 'sw.js' || rel === 'manifest.webmanifest' || rel.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+      else res.setHeader('Cache-Control', 'public, max-age=86400');
+      if (rel === 'manifest.webmanifest') res.setHeader('Content-Type', 'application/manifest+json');
+      pageHeaders(res);
+    },
+  }));
+
+  // Un archivo de /assets que no existe es un 404 (no la SPA)
+  app.use('/assets', (req, res) => res.status(404).type('text/plain').send('Not found'));
+
+  app.get(/^\/(?!api(?:\/|$)|uploads\/).*/, (req, res) => {
+    pageHeaders(res);
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(index);
+  });
+}
+
+module.exports = { mountFrontend, cspFromHeaders };

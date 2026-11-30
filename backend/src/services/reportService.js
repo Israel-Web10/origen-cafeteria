@@ -215,18 +215,25 @@ async function build(type, params, user) {
 
 // ---------------- Formateo ----------------
 
+const FORMATTERS = new Map();
+const OPTS = {
+  money: { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+  int: { maximumFractionDigits: 0 },
+  number: { maximumFractionDigits: 3 },
+  percent: { style: 'percent', maximumFractionDigits: 1 },
+};
+function formatter(locale, type) {
+  const key = `${locale}|${type}`;
+  if (!FORMATTERS.has(key)) FORMATTERS.set(key, new Intl.NumberFormat(locale, OPTS[type]));
+  return FORMATTERS.get(key);
+}
+
 function fmtValue(report, col, row) {
   const v = row[col.key];
   const type = col.type === 'auto' ? (row.money ? 'money' : 'int') : col.type;
   if (v === null || v === undefined || v === '') return '—';
-  const nf = (opts) => new Intl.NumberFormat(report.locale, opts).format(v);
-  switch (type) {
-    case 'money': return new Intl.NumberFormat(report.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v / 100);
-    case 'int': return nf({ maximumFractionDigits: 0 });
-    case 'number': return nf({ maximumFractionDigits: 3 });
-    case 'percent': return new Intl.NumberFormat(report.locale, { style: 'percent', maximumFractionDigits: 1 }).format(v);
-    default: return String(v);
-  }
+  if (!OPTS[type]) return String(v);
+  return formatter(report.locale, type).format(type === 'money' ? v / 100 : v);
 }
 
 async function logoBuffer(url) {

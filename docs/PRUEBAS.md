@@ -8,9 +8,9 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 
 | Área | Comando / método | Resultado |
 |---|---|---|
-| Backend: unitarias + integración HTTP | `cd backend && npm test` | **45/45 OK** (2026-11-15) |
+| Backend: unitarias + integración HTTP | `cd backend && npm test` | **52/52 OK** (2026-11-30): incluye cola de reportes, modo demostración de solo lectura, bloqueo de cuenta simultáneo y filtros de fechas |
 | Backend: lint | `npm run lint` | **0 problemas** |
-| Frontend: traducciones | `npm run check:i18n` | **OK** — 743 claves usadas, 815 por idioma, es/en/fr idénticos |
+| Frontend: traducciones | `npm run check:i18n` | **OK** — 817 claves usadas, 927 por idioma, es/en/fr idénticos (2026-11-30) |
 | Frontend: TypeScript | `npm run typecheck` | **0 errores** |
 | Frontend: lint | `npm run lint` | **0 problemas** |
 | Frontend: build | `npm run build` | **OK** (ver tamaños) |
@@ -24,6 +24,10 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 | 1000 conexiones simultáneas | autocannon `-c 1000` (2026-10-23) | **0 errores**; 6.636 req/s con 4 procesos (ver [ESCALABILIDAD.md](ESCALABILIDAD.md)) |
 | Secretos en el repositorio | `node scripts/check-secrets.mjs --all` | **Sin secretos** |
 | Respaldo y restauración | `backup.ps1` → `restore.ps1` | **Datos idénticos** |
+| Permisos tras restaurar (2026-11-30) | `backup.ps1` → `restore.ps1` con roles `origen_owner/app/backup` | `origen_app` lee y escribe, `origen_backup` lee; la suma SHA-256 de Windows se verifica con `sha256sum -c` |
+| Vista previa de producción (2026-11-30) | `npm run preview` con `NODE_ENV=production`, base vacía | Migra, siembra 463 pedidos simulados y sirve web + API en un puerto; CSP, HSTS y `Permissions-Policy` presentes; `/assets` inexistente → 404 |
+| Carga tras la versión 2.7 (2026-11-30) | `npm run test:load -- --users 300` (1 proceso, PC con Windows) | **Todas las comprobaciones OK**: 2901 pedidos completos, sin stock negativo, totales cuadrados, 0 errores internos. Saturación de la portada: 4545 req/s con 500 conexiones (p95 137 ms); con 2000 conexiones, p95 1,1 s y 0 errores. Con 1000 conexiones Windows rechazó 147 de 56.517 (0,26 %) al abrirlas de golpe |
+| Modo demostración en navegador | Login → "Entrar a la demostración" | Panel con datos; cambios → 403; comprobantes → 403; reporte Excel anual por la cola (365 filas) generado y descargado |
 | Roles de mínimo privilegio | `database/roles.sql` + migraciones | **Permisos correctos** |
 | Dependencias | `npm audit` | Ver [SEGURIDAD.md](SEGURIDAD.md) |
 

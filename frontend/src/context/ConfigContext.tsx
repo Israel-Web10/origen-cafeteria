@@ -74,6 +74,11 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    const onAuth = () => { reload(); };
+    window.addEventListener('origen:auth-changed', onAuth);
+    return () => window.removeEventListener('origen:auth-changed', onAuth);
+  }, [reload]);
 
   const settings = config?.settings ?? {};
   const baseCurrency = config?.currencies.find((c) => c.is_base)?.code ?? 'BOB';

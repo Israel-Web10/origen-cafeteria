@@ -306,7 +306,44 @@ function insights(s) {
   return out.sort((a, b) => rank[a.severity] - rank[b.severity]);
 }
 
-async function summary(params) {
+// ---------- Memoria y límite de concurrencia del resumen ----------
+// En pruebas no se recuerda nada: cada prueba debe ver los datos que acaba de escribir.
+const SLOW_TTL_MS = process.env.NODE_ENV === 'test' ? 0 : 5 * 60_000;
+const SUMMARY_TTL_MS = process.env.NODE_ENV === 'test' ? 0 : 30_000;
+const memory = new Map();
+
+/** Devuelve el valor recordado si es reciente; si dos llamadas piden lo mismo a la vez, comparten la consulta. */
+function remember(key, ttl, fn) {
+  if (!ttl) return fn();
+  const hit = memory.get(key);
+  if (hit && Date.now() - hit.at < ttl) return hit.value;
+  const value = Promise.resolve().then(fn);
+  memory.set(key, { at: Date.now(), value });
+  value.catch(() => memory.delete(key)); // un error no se recuerda
+  if (memory.size > 300) memory.delete(memory.keys().next().value);
+  return value;
+}
+
+/** Ejecuta las tareas con a lo sumo `n` en curso y devuelve sus resultados en orden. */
+async function limited(tasks, n) {
+  const results = new Array(tasks.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < tasks.length) {
+      const i = next++;
+      results[i] = await tasks[i]();
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(n, tasks.length) }, worker));
+  return results;
+}
+
+/** Resumen del panel. Dos gerentes mirando lo mismo comparten el cálculo (30 s). */
+function summary(params) {
+  return remember(`summary|${JSON.stringify(params)}`, SUMMARY_TTL_MS, () => computeSummary(params));
+}
+
+async function computeSummary(params) {
   const settings = await settingsService.getAll();
   const tz = settings.timezone;
   const range = periods.resolve({ ...params, timezone: tz });
@@ -314,19 +351,22 @@ async function summary(params) {
   // Si el periodo está en curso, se compara contra el tramo equivalente "hasta la fecha"
   const prevRange = range.toDate ? range.toDate.previous : range.previous;
   const yoyRange = range.toDate ? range.toDate.previousYear : range.previousYear;
-  const [current, previous, previousYear, fullSeries, time, categories, products, methods, fc, inventory, totalDays] = await Promise.all([
-    kpis(range, tz, f),
-    kpis(prevRange, tz, f),
-    kpis(yoyRange, tz, f),
-    dailySeries(range, tz, f),
-    byHourAndWeekday(range, tz, f),
-    byCategory(range, tz, f),
-    productRanking(range, tz, f),
-    byPaymentMethod(range, tz, f),
-    forecast(tz),
-    inventoryHealth(),
-    one(`SELECT COUNT(DISTINCT (created_at AT TIME ZONE $1)::date)::int AS n FROM orders WHERE status <> 'cancelado'`, [tz]),
-  ]);
+  // Como máximo 4 consultas a la vez: antes salían 11 juntas y ocupaban todo el pool de conexiones mientras
+  // duraban, haciendo esperar a los pedidos de los clientes. Lo que no depende de los filtros (proyección,
+  // inventario, días con ventas) se recuerda 5 minutos.
+  const [current, previous, previousYear, fullSeries, time, categories, products, methods, fc, inventory, totalDays] = await limited([
+    () => kpis(range, tz, f),
+    () => kpis(prevRange, tz, f),
+    () => kpis(yoyRange, tz, f),
+    () => dailySeries(range, tz, f),
+    () => byHourAndWeekday(range, tz, f),
+    () => byCategory(range, tz, f),
+    () => productRanking(range, tz, f),
+    () => byPaymentMethod(range, tz, f),
+    () => remember(`forecast|${tz}`, SLOW_TTL_MS, () => forecast(tz)),
+    () => remember('inventory', SLOW_TTL_MS, () => inventoryHealth()),
+    () => remember(`days|${tz}`, SLOW_TTL_MS, () => one(`SELECT COUNT(DISTINCT (created_at AT TIME ZONE $1)::date)::int AS n FROM orders WHERE status <> 'cancelado'`, [tz])),
+  ], 4);
   // Un periodo en curso no incluye los días que aún no llegaron: si no, la gráfica caería a cero
   // y esos días contarían como "ventas atípicamente bajas".
   const today = periods.todayIn(tz);

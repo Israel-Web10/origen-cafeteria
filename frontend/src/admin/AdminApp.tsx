@@ -22,6 +22,8 @@ import { Content } from './pages/Content';
 import { SettingsPage } from './pages/Settings';
 import { Currencies } from './pages/Currencies';
 import { Audit } from './pages/Audit';
+import { Architecture } from './pages/Architecture';
+import { Presentation } from './pages/Presentation';
 
 const LINKS: { to: string; key: string; icon: string; admin?: boolean; end?: boolean }[] = [
   { to: '/admin', key: 'admin.nav.dashboard', icon: '📊', end: true },
@@ -37,6 +39,8 @@ const LINKS: { to: string; key: string; icon: string; admin?: boolean; end?: boo
   { to: '/admin/contenido', key: 'admin.nav.content', icon: '📝' },
   { to: '/admin/monedas', key: 'admin.nav.currencies', icon: '💱' },
   { to: '/admin/configuracion', key: 'admin.nav.settings', icon: '⚙️' },
+  { to: '/admin/presentacion', key: 'admin.nav.presentation', icon: '🎬' },
+  { to: '/admin/arquitectura', key: 'admin.nav.architecture', icon: '🏗️' },
   { to: '/admin/usuarios', key: 'admin.nav.users', icon: '🔐', admin: true },
   { to: '/admin/auditoria', key: 'admin.nav.audit', icon: '🕵️', admin: true },
 ];
@@ -90,6 +94,9 @@ export default function AdminApp() {
       </AnimatePresence>
 
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pt-20 lg:pt-8">
+        {user?.demo && (
+          <p role="status" className="mb-6 rounded-card border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-espresso">{t('admin.demoBanner')}</p>
+        )}
         <Routes>
           <Route index element={<Dashboard />} />
           <Route path="pedidos" element={<Orders />} />
@@ -105,6 +112,8 @@ export default function AdminApp() {
           <Route path="contenido" element={<Content />} />
           <Route path="monedas" element={<Currencies />} />
           <Route path="configuracion" element={<SettingsPage />} />
+          <Route path="presentacion" element={<Presentation />} />
+          <Route path="arquitectura" element={<Architecture />} />
           <Route path="usuarios" element={<ProtectedRoute roles={['admin']}><Users /></ProtectedRoute>} />
           <Route path="auditoria" element={<ProtectedRoute roles={['admin']}><Audit /></ProtectedRoute>} />
           <Route path="*" element={<p>{t('notFound.text')}</p>} />

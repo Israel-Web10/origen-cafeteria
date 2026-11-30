@@ -8,6 +8,7 @@ const s = require('../validation/schemas');
 const payments = require('../services/paymentService');
 const orders = require('../services/orderService');
 const { z } = require('zod');
+const { forbidden } = require('../utils/errors');
 
 const router = express.Router();
 const orderIdParam = z.object({ orderId: s.id });
@@ -29,7 +30,7 @@ router.get('/', requireStaff, validate({ query: s.paymentsQuery }), h(async (req
 }));
 
 // El cliente informa su pago QR (dueño autenticado o token del pedido)
-router.post('/orders/:orderId/proof', limits.uploads, optionalAuth, upload.single('proof'),
+router.post('/orders/:orderId/proof', limits.proofsPerIp, limits.proofs, optionalAuth, upload.single('proof'),
   validate({ params: orderIdParam, body: s.proofBody }), h(async (req, res) => {
     await orders.verifyAccess(req.params.orderId, { user: req.user, token: req.body.token });
     const payment = await payments.submitQrProof(req.params.orderId, { file: req.file, reference: req.body.reference },
@@ -39,6 +40,7 @@ router.post('/orders/:orderId/proof', limits.uploads, optionalAuth, upload.singl
 
 // Comprobante privado: solo personal autorizado
 router.get('/:id/proof', requireStaff, validate({ params: s.idParam }), h(async (req, res) => {
+  if (req.user.demo) throw forbidden('En la demostración no se muestran comprobantes de pago.');
   const file = await payments.readProof(req.params.id);
   res.set({
     'Content-Type': file.mime, 'Cache-Control': 'private, no-store', 'Content-Security-Policy': "default-src 'none'",

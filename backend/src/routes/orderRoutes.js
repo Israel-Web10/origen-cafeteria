@@ -5,7 +5,7 @@ const { optionalAuth, requireAuth, requireStaff, isStaff } = require('../middlew
 const limits = require('../middleware/rateLimits');
 const s = require('../validation/schemas');
 const orders = require('../services/orderService');
-const { badRequest, conflict } = require('../utils/errors');
+const { badRequest } = require('../utils/errors');
 
 const router = express.Router();
 
@@ -50,12 +50,8 @@ router.put('/:id/status', requireStaff, validate({ params: s.idParam, body: s.or
 // El cliente puede cancelar su pedido solo mientras está "pendiente"
 router.post('/:id/cancel', optionalAuth, validate({ params: s.idParam, body: s.customerCancel }), h(async (req, res) => {
   const access = await orders.verifyAccess(req.params.id, { user: req.user, token: req.body.token });
-  const current = await orders.findById(req.params.id);
-  if (!access.staff && current.status !== 'pendiente') {
-    throw conflict('cannot_cancel', 'El pedido ya está en proceso; contacta a la cafetería para cancelarlo.');
-  }
   const order = await orders.changeStatus(req.params.id, 'cancelado', {
-    user: req.user, note: req.body.reason || 'Cancelado por el cliente', req,
+    user: req.user, note: req.body.reason || 'Cancelado por el cliente', req, customer: !access.staff,
   });
   res.json({ order });
 }));

@@ -8,6 +8,7 @@ const settingsService = require('../services/settingsService');
 const currency = require('../services/currencyService');
 const audit = require('../services/auditService');
 const { query, one, withTransaction } = require('../config/db');
+const env = require('../config/env');
 const { notFound } = require('../utils/errors');
 
 const settings = express.Router();
@@ -23,7 +24,11 @@ settings.get('/', optionalAuth, h(async (req, res) => {
     currency.currentRates(),
   ]);
   if (!staff) res.set('Cache-Control', 'public, max-age=30');
-  res.json({ settings: values, deliveryZones: zones, currencies: curr, exchangeRates: values.currency_display_enabled === 'true' || staff ? rates : [] });
+  res.json({
+    settings: values, deliveryZones: zones, currencies: curr,
+    exchangeRates: values.currency_display_enabled === 'true' || staff ? rates : [],
+    demo: env.DEMO_MODE, // vista previa pública: la web avisa que no se usen datos reales
+  });
 }));
 
 settings.put('/', requireStaff, h(async (req, res) => {

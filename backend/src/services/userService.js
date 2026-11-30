@@ -32,19 +32,22 @@ async function login({ email, password }, ip) {
   const user = await one('SELECT * FROM users WHERE lower(email) = lower($1)', [email]);
   const invalid = new HttpError(401, 'invalid_credentials', 'Correo o contraseña incorrectos.');
   if (!user) { await bcrypt.compare(password, DUMMY_HASH); throw invalid; }
-  if (user.locked_until && new Date(user.locked_until) > new Date()) {
-    throw new HttpError(429, 'account_locked', 'Demasiados intentos fallidos. Intenta de nuevo en unos minutos.');
-  }
   const ok = await bcrypt.compare(password, user.password_hash);
+  // Cuenta bloqueada: la misma respuesta que una contraseña incorrecta (no revela qué correos existen) y
+  // ni siquiera la contraseña correcta entra hasta que pase el bloqueo.
+  if (user.locked_until && new Date(user.locked_until) > new Date()) throw invalid;
   if (!ok || !user.active) {
     if (!ok) {
-      const failed = user.failed_logins + 1;
-      const lock = failed >= MAX_FAILED;
-      await query(
-        `UPDATE users SET failed_logins = $2, locked_until = CASE WHEN $3 THEN now() + make_interval(mins => $4) ELSE NULL END WHERE id = $1`,
-        [user.id, lock ? 0 : failed, lock, LOCK_MINUTES]
+      // Contador ATÓMICO: con intentos simultáneos, cada uno suma (antes todos leían 0 y escribían 1)
+      const row = await one(
+        `UPDATE users
+            SET failed_logins = CASE WHEN failed_logins + 1 >= $2 THEN 0 ELSE failed_logins + 1 END,
+                locked_until  = CASE WHEN failed_logins + 1 >= $2 THEN now() + make_interval(mins => $3) ELSE locked_until END
+          WHERE id = $1
+        RETURNING (locked_until IS NOT NULL AND locked_until > now()) AS locked`,
+        [user.id, MAX_FAILED, LOCK_MINUTES]
       );
-      if (failed >= MAX_FAILED) await audit.record({ userId: user.id, req: { ip }, action: 'auth.locked', entity: 'user', entityId: user.id });
+      if (row?.locked) await audit.record({ userId: user.id, req: { ip }, action: 'auth.locked', entity: 'user', entityId: user.id });
     }
     throw invalid;
   }
@@ -52,6 +55,31 @@ async function login({ email, password }, ip) {
   const token = signToken(user);
   const safe = await one(`SELECT ${PUBLIC_COLS} FROM users WHERE id = $1`, [user.id]);
   return { user: safe, token };
+}
+
+/**
+ * Entrada de demostración (solo con DEMO_MODE=true, para la vista previa pública): crea o reutiliza un
+ * gerente de demostración cuya contraseña es aleatoria e imposible de usar, y entrega una sesión de SOLO
+ * LECTURA (ver middleware/auth.js). Nunca entrega el rol de administrador: no hay acceso a usuarios ni auditoría.
+ */
+async function demoLogin() {
+  // Solo en una instalación sembrada como vista previa (seed-dev --preview). Así, activar DEMO_MODE por error
+  // sobre la base del negocio real no expone sus datos.
+  const marker = await one("SELECT value FROM settings WHERE key = 'demo_instance'");
+  if (marker?.value !== 'true') throw new HttpError(403, 'demo_unavailable', 'La demostración solo funciona en una instalación de vista previa.');
+  const email = 'gerente-demo@origen.demo';
+  let user = await one('SELECT * FROM users WHERE email = $1', [email]);
+  if (!user) {
+    const hash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), BCRYPT_COST);
+    user = await one(
+      `INSERT INTO users (name, email, password_hash, role) VALUES ('Gerente (demostración)', $1, $2, 'manager')
+       ON CONFLICT ((lower(email))) DO UPDATE SET active = TRUE RETURNING *`,
+      [email, hash]
+    );
+  }
+  if (user.role !== 'manager' || !user.active) throw new HttpError(403, 'demo_unavailable', 'La demostración no está disponible.');
+  const safe = await one(`SELECT ${PUBLIC_COLS} FROM users WHERE id = $1`, [user.id]);
+  return { user: { ...safe, demo: true }, token: signToken(user, { demo: true }) };
 }
 
 async function getById(id) {
@@ -210,6 +238,6 @@ async function deleteAccount(id, { password }, req) {
 }
 
 module.exports = {
-  register, login, getById, updateProfile, changePassword, logoutAll,
+  register, login, demoLogin, getById, updateProfile, changePassword, logoutAll,
   list, adminGet, adminUpdate, createStaff, resetPassword, exportData, deleteAccount, BCRYPT_COST,
 };

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Locale, Page } from '../../types';
 import * as content from '../../services/contentService';
@@ -21,8 +21,12 @@ export function Content() {
   const [body, setBody] = useState('');
   const [view, setView] = useState<'edit' | 'preview'>('edit');
 
+  const seq = useRef(0);
   const load = useCallback(() => {
+    const mine = ++seq.current;
+    setPage(null);
     content.getPageForEdit(slug, locale).then((p) => {
+      if (mine !== seq.current) return; // llegó tarde: ya se eligió otra página o idioma
       setPage(p);
       setTitle(p.draft_title ?? p.title);
       setBody(p.draft_body ?? p.body);
@@ -31,6 +35,7 @@ export function Content() {
   useEffect(() => { load(); }, [load]);
 
   async function saveDraft() {
+    if (!page) return; // todavía cargando: el texto en pantalla podría ser de otra página
     try { await content.saveDraft(slug, locale, { title, body }); notify(t('admin.content.draftSaved'), 'success'); load(); } catch (e) { notify(errorMessage(e), 'error'); }
   }
   async function publish() {

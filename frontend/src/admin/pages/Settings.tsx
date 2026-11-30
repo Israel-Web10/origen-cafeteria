@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DeliveryZone, ImageAsset, PaymentMethod, Settings } from '../../types';
 import * as content from '../../services/contentService';
@@ -23,7 +23,16 @@ export function SettingsPage() {
   const [draft, setDraft] = useState<Settings>({});
   const [saving, setSaving] = useState(false);
   const saved = useMemo(() => config?.settings ?? {}, [config]);
-  useEffect(() => { setDraft(saved); }, [config]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Al recargar la configuración (p. ej. tras crear una zona) se conservan los cambios aún no publicados
+  const prevSaved = useRef<Settings>({});
+  useEffect(() => {
+    setDraft((d) => {
+      const next = { ...saved };
+      for (const k of Object.keys(d)) if (d[k] !== prevSaved.current[k]) next[k] = d[k];
+      return next;
+    });
+    prevSaved.current = saved;
+  }, [saved]);
 
   const changed = useMemo(() => Object.keys(draft).filter((k) => draft[k] !== saved[k]), [draft, saved]);
   const set = (k: string) => (v: string) => setDraft((d) => ({ ...d, [k]: v }));

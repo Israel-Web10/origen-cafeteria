@@ -5,8 +5,9 @@
 #   PGHOST=... PGPORT=5432 PGUSER=origen_backup PGPASSWORD=... PGDATABASE=origen_cafeteria \
 #   BACKUP_DIR=/var/backups/origen KEEP_DAYS=30 ./backup.sh
 #
-# Programar a diario con cron (03:30):
-#   30 3 * * * /opt/origen/backend/scripts/backup.sh >> /var/log/origen-backup.log 2>&1
+# Programar a diario con cron (03:30). PGHOST=127.0.0.1 hace que use contraseña por TCP (sin él, psql intenta el
+# socket local con autenticación "peer", que falla porque el usuario del sistema no es origen_backup):
+#   30 3 * * * PGHOST=127.0.0.1 PGUSER=origen_backup PGPASSWORD=... PGDATABASE=origen_cafeteria BACKUP_DIR=/opt/origen/backups /opt/origen/backend/scripts/backup.sh >> /opt/origen/backups/backup.log 2>&1
 #
 # Genera un archivo .dump (formato custom de pg_dump, comprimido) con fecha y una
 # suma SHA-256 para verificar integridad. Copia los respaldos FUERA del servidor
@@ -23,7 +24,9 @@ mkdir -p "$BACKUP_DIR"
 chmod 700 "$BACKUP_DIR"
 
 pg_dump --format=custom --compress=9 --no-owner --no-privileges --file="$FILE" "$DB"
-sha256sum "$FILE" > "$FILE.sha256"
+# Formato "hash  nombre" (el de sha256sum), con el nombre SIN ruta: la suma sigue valiendo al copiar el respaldo
+# a otro disco o a Windows (restore.ps1 lee el mismo formato).
+(cd "$BACKUP_DIR" && sha256sum "$(basename "$FILE")" > "$(basename "$FILE").sha256")
 chmod 600 "$FILE" "$FILE.sha256"
 
 # Comprobación básica: el archivo debe poder listarse

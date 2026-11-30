@@ -28,6 +28,12 @@ async function main() {
   const name = arg('name') || 'Administrador';
   const role = arg('role') === 'manager' ? 'manager' : 'admin';
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Indica un correo válido con --email');
+  // Sin consola interactiva (p. ej. un comando de despliegue) y sin ADMIN_PASSWORD, antes terminaba sin crear nada
+  // y sin avisar. Ahora es un error claro.
+  if (!process.env.ADMIN_PASSWORD && !process.stdin.isTTY) {
+    console.error('[create-admin] No hay consola para escribir la contraseña. Define ADMIN_PASSWORD (sin dejarla en el historial: usa la variable de entorno del proveedor).');
+    process.exit(1);
+  }
   const password = process.env.ADMIN_PASSWORD || (await askHidden('Contraseña (mín. 10 caracteres, letras y números): '));
   if (password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
     throw new Error('La contraseña debe tener al menos 10 caracteres e incluir letras y números.');

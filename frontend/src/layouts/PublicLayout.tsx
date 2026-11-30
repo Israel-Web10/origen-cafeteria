@@ -5,6 +5,7 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { CartDrawer } from '../components/CartDrawer';
 import { CookieBanner } from '../components/CookieBanner';
+import { PreviewBanner } from '../components/PreviewBanner';
 import { ScrollProgress } from '../components/ScrollProgress';
 import { kindFor, pageVariants, TransitionKind } from '../lib/transitions';
 import { useCalmMotion } from '../context/ConfigContext';
@@ -56,6 +57,7 @@ export function PublicLayout() {
       <Footer />
       <CartDrawer />
       <CookieBanner />
+      <PreviewBanner />
     </div>
   );
 }

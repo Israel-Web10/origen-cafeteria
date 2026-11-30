@@ -23,6 +23,12 @@ export function methodInstructions(m: PaymentMethod | undefined, lang: string) {
   return (lang === 'en' && m.config.instructions_en) || (lang === 'fr' && m.config.instructions_fr) || m.config.instructions || '';
 }
 
+// Campo según la API → campo del formulario (para mostrar el error del servidor junto al campo correcto)
+const SERVER_FIELDS: Record<string, string> = {
+  customerName: 'name', customerPhone: 'phone', customerEmail: 'email', 'deliveryAddress.address': 'address',
+  'deliveryAddress.zone_id': 'zone', paymentMethodId: 'method', acceptTerms: 'accept',
+};
+
 export function Checkout() {
   const { t, i18n } = useTranslation();
   const { items, clear } = useCart();
@@ -44,6 +50,17 @@ export function Checkout() {
   const idempotency = useRef(newKey());
   const zones = useMemo(() => (config?.deliveryZones || []).filter((z) => z.active), [config]);
   const { quote, error: quoteError, loading: quoting } = useQuote(items, deliveryType, zoneId);
+
+  // Si la página se abrió antes de que llegara la configuración, corrige la forma de entrega cuando llega
+  useEffect(() => {
+    if (deliveryType === 'pickup' && !pickupOn && deliveryOn) setDeliveryType('delivery');
+    if (deliveryType === 'delivery' && !deliveryOn && pickupOn) setDeliveryType('pickup');
+  }, [pickupOn, deliveryOn, deliveryType]);
+
+  // Lleva el foco al primer campo con error DESPUÉS de que React lo marque
+  useEffect(() => {
+    if (Object.keys(fieldErrors).length) document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [fieldErrors]);
 
   useEffect(() => {
     paymentService.listMethods().then((m) => {
@@ -81,10 +98,7 @@ export function Checkout() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (submitting || !validate()) {
-      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-      return;
-    }
+    if (submitting || quoting || !validate()) return;
     setSubmitting(true);
     try {
       const order = await orderService.createOrder({
@@ -107,7 +121,8 @@ export function Checkout() {
     } catch (err) {
       const apiErr = err as ApiError;
       if (apiErr.details?.fields) {
-        setFieldErrors(Object.fromEntries(apiErr.details.fields.map((f) => [f.field, f.message])));
+        // El servidor nombra los campos como en la API; aquí se traducen a los del formulario
+        setFieldErrors(Object.fromEntries(apiErr.details.fields.map((f) => [SERVER_FIELDS[f.field] ?? f.field, f.message])));
       }
       notify(errorMessage(err), 'error');
       // Si el servidor rechazó el pedido, un nuevo intento debe usar otra clave
@@ -237,7 +252,7 @@ export function Checkout() {
             </span>
           </label>
           {err('accept')}
-          <button type="submit" className="btn-gold w-full !py-4 text-base" disabled={submitting || !!quoteError || !methods?.length}>
+          <button type="submit" className="btn-gold w-full !py-4 text-base" disabled={submitting || quoting || !!quoteError || !methods?.length}>
             {submitting ? t('checkout.sending') : quote ? t('checkout.confirmWithTotal', { total: money(quote.total_cents) }) : t('checkout.confirm')}
           </button>
           <p className="text-[11px] text-charcoal/50 text-center">{t('checkout.secureNote')}</p>

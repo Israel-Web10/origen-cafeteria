@@ -54,5 +54,10 @@ module.exports = {
   consent: make(10 * MIN, 120, 'rate_limited', TOO_MANY),
 
   uploads: make(10 * MIN, 30, 'rate_limited_uploads', 'Demasiadas subidas de archivos. Espera unos minutos.'),
+  // Comprobante del cliente: 10 por pedido (IP + pedido) y un tope por IP que alcanza para un local lleno
+  proofs: make(10 * MIN, 10, 'rate_limited_uploads', 'Demasiados envíos de comprobante. Espera unos minutos.', {
+    keyGenerator: (req) => `${req.ip}|${req.params.orderId}`,
+  }),
+  proofsPerIp: make(10 * MIN, 150, 'rate_limited_uploads', 'Demasiados envíos de comprobante. Espera unos minutos.'),
   reports: make(MIN, 10, 'rate_limited_reports', 'Demasiados reportes seguidos. Espera un minuto.'),
 };

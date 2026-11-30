@@ -5,13 +5,14 @@
 //
 //   npm run demo:refresh
 //
-// No toca pedidos reales (sin la marca "DEMO") y se niega a ejecutarse en producción.
+// No toca pedidos reales (sin la marca "DEMO") y se niega a ejecutarse en producción (salvo la vista previa, DEMO_MODE=true).
 require('dotenv').config();
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'x'.repeat(32);
 const { pool } = require('../src/config/db');
 
 async function main() {
-  if (process.env.NODE_ENV === 'production') throw new Error('No se ejecuta en producción.');
+  // En producción solo para la vista previa pública (DEMO_MODE=true), nunca sobre el negocio real
+  if (process.env.NODE_ENV === 'production' && process.env.DEMO_MODE !== 'true') throw new Error('No se ejecuta en producción.');
   const client = await pool.connect();
   try {
     const tz = (await client.query("SELECT value FROM settings WHERE key = 'timezone'")).rows[0]?.value || 'America/La_Paz';

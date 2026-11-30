@@ -17,8 +17,9 @@ export function Customers() {
   const [data, setData] = useState<{ users: User[]; total: number }>({ users: [], total: 0 });
   const [detail, setDetail] = useState<{ user: User; orders: Order[] } | null>(null);
   useEffect(() => {
-    const id = setTimeout(() => admin.listUsers({ role: 'client', search: search || undefined, limit: LIMIT, offset }).then(setData).catch(() => {}), 250);
-    return () => clearTimeout(id);
+    let current = true;
+    const id = setTimeout(() => admin.listUsers({ role: 'client', search: search || undefined, limit: LIMIT, offset }).then((d) => current && setData(d)).catch(() => {}), 250);
+    return () => { current = false; clearTimeout(id); };
   }, [search, offset]);
 
   return (

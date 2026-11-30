@@ -5,6 +5,8 @@ const { requireAuth } = require('../middleware/auth');
 const limits = require('../middleware/rateLimits');
 const s = require('../validation/schemas');
 const users = require('../services/userService');
+const env = require('../config/env');
+const { notFound } = require('../utils/errors');
 
 const router = express.Router();
 
@@ -17,7 +19,17 @@ router.post('/login', limits.auth, limits.authFailures, validate({ body: s.login
 }));
 
 router.get('/me', requireAuth, h(async (req, res) => {
-  res.json({ user: await users.getById(req.user.id) });
+  const user = await users.getById(req.user.id);
+  res.json({ user: req.user.demo ? { ...user, demo: true } : user });
+}));
+
+// Vista previa pública (DEMO_MODE): entrar al panel como gerente de SOLO LECTURA, sin contraseña
+router.get('/demo', (req, res) => {
+  res.json({ enabled: env.DEMO_MODE });
+});
+router.post('/demo', limits.auth, h(async (req, res) => {
+  if (!env.DEMO_MODE) throw notFound('demo_disabled', 'La demostración no está activa.');
+  res.json(await users.demoLogin());
 }));
 
 router.put('/me', requireAuth, validate({ body: s.profile }), h(async (req, res) => {

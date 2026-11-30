@@ -8,9 +8,59 @@ La API pública está versionada en la URL (`/api/v1`). `/api` es un alias de la
 vigente para no romper clientes antiguos. Un cambio incompatible se publicará como `/api/v2`
 manteniendo `/api/v1` durante la transición y se anunciará aquí.
 
-## [Sin publicar]
+## [2.7.0] — 2026-11-30
 
 ### Añadido
+- **Cola de trabajos para reportes** (migración `004`): los PDF y Excel se generan en un proceso aparte que
+  arranca solo con la API (cola en PostgreSQL con `FOR UPDATE SKIP LOCKED` y `LISTEN/NOTIFY`). Un Excel anual
+  bloqueaba la API 1,1–1,6 s; ahora responde en milisegundos mientras tanto. Dos pedidos iguales comparten el
+  mismo trabajo, los colgados vuelven a la cola y los archivos se borran a las 24 h. Rutas `/reports/jobs`.
+- **Vista previa pública gratuita** en un subdominio de Render: `render.yaml`, `npm run preview`
+  (`scripts/preview-start.js`), la API sirve también la web (`SERVE_FRONTEND`) y un aviso en la web de que
+  los datos son de ejemplo. Ver `docs/DESPLIEGUE.md` §9.
+- **Modo demostración** (`DEMO_MODE`): "Entrar como gerente (demostración)" en el login, sesión de 2 h de solo
+  lectura comprobada en el servidor. Exige además la marca `demo_instance` en la base.
+- **Login nuevo**: dos paneles con taza de café 3D (three.js, solo en pantallas anchas y sin movimiento
+  reducido), estado abierto/cerrado del local, mostrar contraseña, aviso de Bloq Mayús y recordar correo.
+- **Dashboard profesional**: franja de ventas con meta y comparación, actividad en vivo (pedidos y pagos por
+  revisar), indicadores con mini-gráficos, mapa de calor día × hora y mezcla de métodos de pago.
+- Nuevas secciones del panel: **Presentación** (9 diapositivas, pantalla completa y teclado) y **Arquitectura**
+  (modelo 3D interactivo, recorrido animado de un pedido, estado en vivo y diagramas UML).
+- `database/grants-after-restore.sql`: `restore.sh` y `restore.ps1` reponen los permisos de `origen_app` y
+  `origen_backup` tras restaurar.
+- Índices del panel (migración `005`) y respuestas 503 `service_unavailable` / 409 `concurrent_update`.
+
+### Cambiado
+- **Sin llamadas duplicadas**: el navegador comparte las lecturas idénticas en curso y recuerda 20 s las
+  públicas (la portada pasó de 12 a 6 llamadas). El panel recuerda 5 min los cálculos lentos.
+- La micro-caché solo se vacía con cambios de datos públicos y solo el personal la salta.
+- Descarga directa de reportes limitada a 2000 filas (413 `report_too_large`: usar la cola).
+- La CSP de `_headers` se completa sola al compilar con `VITE_API_URL` y `VITE_MEDIA_URL`.
+- Arranque de producción más estricto: `CLIENT_URL` https sin localhost, `TRUST_PROXY` ≥ 1, SSL obligatorio
+  con una base remota, S3 obligatorio en Render y formato de `JWT_EXPIRES_IN` validado.
+- Node.js 22 como mínimo (backend, raíz y Docker).
+- Respaldos: la suma SHA-256 usa el formato de `sha256sum` (válida entre Linux y Windows) y el cron documentado
+  incluye `PGHOST` y log.
+- `docs/DESPLIEGUE.md`: pasos del VPS corregidos (clonado, roles sin tocar el repositorio, certificado en dos
+  pasos, redirección del dominio sin `www`); variables nuevas en `.env.example` y `.env.production.example`.
+
+### Corregido
+- Bloqueo de cuenta atómico y sin revelar si la cuenta está bloqueada; el cliente ya no puede cancelar un
+  pedido con pago en verificación o verificado.
+- Interbloqueos entre pagos y pedidos (orden de bloqueo único) y conexiones rotas devueltas al pool.
+- Filtros de fechas en la zona horaria del negocio (el "hasta" ahora incluye el día completo) y fechas
+  inexistentes rechazadas.
+- Carreras en el panel (respuestas viejas que pisaban a las nuevas en pedidos, contenido, clientes, ajustes)
+  y sondeos solo con la pestaña visible.
+- Foco de los modales, errores del checkout ligados a su campo y recarga única si falta un archivo tras un
+  despliegue.
+- three.js ya no se descarga con el panel (solo al abrir las vistas 3D) y el vapor de la taza ya no deja una
+  mancha blanca sobre el café.
+
+### Eliminado
+- `frontend/vercel.json` (Vercel Hobby no permite uso comercial; ver `docs/DESPLIEGUE.md`).
+
+### PWA (incluido en esta versión)
 - **App instalable (PWA)** para administrar desde el celular: `manifest.webmanifest` ("ORIGEN", abre en
   `/admin` a pantalla completa, colores de la marca, íconos 192/512 normales y *maskable* generados desde el
   logotipo con `node frontend/scripts/generate-icons.mjs`), `theme-color` e ícono para iPhone.
@@ -22,7 +72,7 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
   versión guardada y la API falla de forma visible (no muestra datos viejos).
 
 ### Cambiado
-- Cabeceras en `vercel.json`, `_headers` y Nginx: `sw.js` y el manifest con `Cache-Control: no-cache`
+- Cabeceras en `_headers` y Nginx: `sw.js` y el manifest con `Cache-Control: no-cache`
   (cada despliegue llega enseguida a la app instalada) y CSP con `worker-src 'self'; manifest-src 'self'`.
   En Nginx, actualiza también el snippet: `sudo cp deploy/nginx/security-headers.conf /etc/nginx/snippets/origen-security-headers.conf`.
 

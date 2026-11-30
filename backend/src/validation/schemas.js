@@ -6,7 +6,8 @@ const cents = z.coerce.number().int().min(0).max(100_000_000);
 const optionalText = (max) => z.string().trim().max(max).optional().nullable().transform((v) => (v === '' ? null : v));
 const locale = z.enum(['es', 'en', 'fr']);
 const bool = z.union([z.boolean(), z.enum(['true', 'false']).transform((v) => v === 'true')]);
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha AAAA-MM-DD');
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha AAAA-MM-DD')
+  .refine((v) => { const d = new Date(`${v}T12:00:00Z`); return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v; }, 'Fecha inexistente');
 const phone = z.string().trim().min(6).max(30).regex(/^[+\d][\d\s-]{5,29}$/, 'Teléfono inválido');
 const password = z.string().min(8, 'Mínimo 8 caracteres').max(128)
   .regex(/[A-Za-z]/, 'Debe incluir letras').regex(/\d/, 'Debe incluir números');
@@ -269,6 +270,12 @@ const reportParams = z.object({
     'payment_methods', 'cancellations', 'refunds', 'margins', 'audit', 'comparison']),
   format: z.enum(['pdf', 'xlsx']),
 });
+// Reporte en la cola de trabajos: mismos tipos, formatos y filtros que la generación directa
+const reportJob = z.object({
+  type: reportParams.shape.type,
+  format: reportParams.shape.format,
+  params: analyticsQuery.strict().default({}),
+}).strict();
 
 // ---------- Contenido / imágenes / privacidad ----------
 const page = z.object({ title: z.string().trim().min(1).max(200), body: z.string().max(50000) }).strict();
@@ -306,5 +313,5 @@ module.exports = {
   proofBody, paymentReview, refund, paymentsQuery, paymentMethod, cardTest,
   currencyCode, currencyUpdate, rate, zone,
   inventoryItem, movement, movementsQuery, supplier,
-  analyticsQuery, reportParams, page, pageParams, imageMeta, imageUpdate, imagesQuery, consent, auditQuery,
+  analyticsQuery, reportParams, reportJob, page, pageParams, imageMeta, imageUpdate, imagesQuery, consent, auditQuery,
 };

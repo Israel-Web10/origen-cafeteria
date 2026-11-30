@@ -73,11 +73,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const itemCount = useMemo(() => items.reduce((s, l) => s + l.quantity, 0), [items]);
   const estimatedSubtotal = useMemo(() => items.reduce((s, l) => s + l.unit_price_cents * l.quantity, 0), [items]);
 
+  // Funciones y valor estables: si cambiaran en cada render, cada producto añadido redibujaba todas las tarjetas
+  // y el carrito lateral (un modal) perdía el foco.
+  const openDrawer = useCallback(() => setDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  const value = useMemo(() => ({
+    items, add, setQuantity, remove, clear, itemCount, estimatedSubtotal, drawerOpen, openDrawer, closeDrawer,
+  }), [items, add, setQuantity, remove, clear, itemCount, estimatedSubtotal, drawerOpen, openDrawer, closeDrawer]);
+
   return (
-    <CartContext.Provider value={{
-      items, add, setQuantity, remove, clear, itemCount, estimatedSubtotal,
-      drawerOpen, openDrawer: () => setDrawerOpen(true), closeDrawer: () => setDrawerOpen(false),
-    }}>
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );

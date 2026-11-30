@@ -11,7 +11,8 @@ devuelve `{api, version}`. Un cambio incompatible se publicará como `/api/v2` s
   El frontend traduce por `code`.
 - **Importes:** enteros en centavos de la moneda base (`*_cents`).
 - **Caché:** las lecturas públicas anónimas pueden venir de la micro-caché (cabecera `X-Cache: HIT|MISS|STALE|COALESCED`, máx. 10 s; se invalida al editar).
-- **Límites:** 300 req/min por IP en general (configurable); más estrictos en autenticación, pedidos, seguimiento, subidas y reportes (429).
+- **Límites:** 1200 req/min por IP en general (configurable: el Wi-Fi del local es una sola IP); más estrictos en autenticación, pedidos, seguimiento, subidas y reportes (429).
+- **Duplicados:** el cliente web comparte las peticiones GET idénticas en curso y guarda 20 s las lecturas públicas; el servidor sirve la carta y la configuración desde una micro-caché de 10 s.
 
 ## Autenticación y cuenta
 
@@ -25,6 +26,8 @@ devuelve `{api, version}`. Un cambio incompatible se publicará como `/api/v2` s
 | POST | `/auth/logout-all` | sesión | Revoca todas las sesiones |
 | GET | `/auth/me/export` | sesión | Descarga de datos personales (JSON) |
 | DELETE | `/auth/me` | sesión | `{password}`; anonimiza la cuenta |
+| GET | `/auth/demo` | público | `{enabled}`: si la instalación ofrece la demostración (solo con `DEMO_MODE=true`) |
+| POST | `/auth/demo` | público | Sesión de gerente de **solo lectura** durante 2 h → `{user, token}`. 404 si la demostración está apagada. Con ese token, todo lo que no sea lectura responde 403 `demo_read_only` (salvo encolar reportes) |
 
 ## Catálogo
 
@@ -100,7 +103,11 @@ Estados del pago (separados): `pendiente`, `en_verificacion`, `pagado`, `rechaza
 | GET | `/inventory/alerts?days=14` | Bajo mínimo y próximos a vencer |
 | GET/POST/PUT | `/inventory/suppliers[/:id]` | Proveedores |
 | GET | `/analytics/summary` | `?period=daily|weekly|monthly|quarterly|semiannual|annual|custom&date=&from=&to=&categoryId=&productId=&paymentMethodId=` |
-| GET | `/reports/:type/:format` | `type`: sales, orders, products, categories, top_products, bottom_products, payment_methods, inventory, movements, cancellations, refunds, margins, comparison, audit · `format`: pdf, xlsx · mismos filtros + `locale` |
+| POST | `/reports/jobs` | **Cola de reportes** (recomendada): `{type, format, params: {period, date, from, to, categoryId, productId, paymentMethodId, locale}}` → 202 con el trabajo; si ya hay uno igual en curso, 200 con ese mismo (no se genera dos veces). `audit` solo para el administrador |
+| GET | `/reports/jobs` | Últimos trabajos del usuario: `status` = queued · running · done · failed |
+| GET | `/reports/jobs/:id` | Estado de un trabajo (solo su autor) |
+| GET | `/reports/jobs/:id/download` | Descarga del archivo cuando `status=done` (se borra a las 24 h) |
+| GET | `/reports/:type/:format` | Descarga **inmediata**, solo para reportes chicos: más de 2000 filas → 413 `report_too_large` (usar la cola). `type`: sales, orders, products, categories, top_products, bottom_products, payment_methods, inventory, movements, cancellations, refunds, margins, comparison, audit · `format`: pdf, xlsx · mismos filtros + `locale` |
 
 ## Usuarios y auditoría
 
@@ -116,3 +123,6 @@ Estados del pago (separados): `pendiente`, `en_verificacion`, `pagado`, `rechaza
 ## Salud
 
 `GET /api/v1/health` → `{status, db, uptime_s}` (503 si la base no responde). `GET /api/v1/version` → `{api: "v1", version}`.
+
+Si la base se cae a mitad de una petición, la API responde 503 `service_unavailable` con `Retry-After: 5`; un
+bloqueo entre dos cambios simultáneos responde 409 `concurrent_update` (se puede reintentar).

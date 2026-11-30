@@ -19,7 +19,12 @@ export function Payments() {
     paymentService.listPayments({ status: status || undefined, method: method || undefined, limit: LIMIT, offset }).then(setData).catch(() => setData({ payments: [], total: 0 }));
   }, [status, method, offset]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { const id = setInterval(load, 30000); return () => clearInterval(id); }, [load]);
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === 'visible') load(); };
+    const id = setInterval(tick, 30000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
+  }, [load]);
 
   return (
     <div className="max-w-4xl">

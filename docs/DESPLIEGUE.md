@@ -10,7 +10,7 @@
 | Pieza | Qué es | Requisito |
 |---|---|---|
 | Web (tienda y panel) | Archivos estáticos (`frontend/dist`) | Cualquier hosting estático con HTTPS y regla SPA |
-| API | Node.js 20+ (`backend`) | Proceso **siempre encendido**, HTTPS, variables de entorno |
+| API | Node.js 22+ (`backend`) | Proceso **siempre encendido**, HTTPS, variables de entorno. Incluye la cola de reportes (un proceso hijo que arranca solo) |
 | Base de datos | PostgreSQL 14+ | Backups, no expuesta a Internet |
 | Archivos subidos | Logo, fotos, QR, comprobantes | **Almacenamiento persistente** (disco de un VPS o bucket S3/R2) |
 
@@ -71,12 +71,20 @@ Plantilla: `deploy/.env.production.example`. Se cargan en el panel del proveedor
 | `DATABASE_URL` o `DB_*` | Usuario `origen_app`, no el dueño |
 | `DB_SSL` | `require` o `verify-full` en bases administradas |
 | `TRUST_PROXY` | `1` detrás de Nginx o Render; `2` si además pasa por el proxy de Cloudflare. Así los límites cuentan por la IP real |
-| `STORAGE_DRIVER` | `local` en VPS; `s3` en Render (+ `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BASE_URL`) |
+| `STORAGE_DRIVER` | `local` en VPS; `s3` en Render (+ `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BASE_URL`). En Render la API **no arranca** con `local` (el disco se borra) |
+| `S3_PRIVATE_BUCKET` | Bucket **sin acceso público** para comprobantes de pago y reportes. Si falta, se usa `S3_BUCKET` y la API avisa en el log: no lo dejes así |
 | `CARD_PROVIDER` | `none` (el modo `test` está bloqueado en producción) |
 | `WEB_CONCURRENCY` / `DB_POOL_MAX` | 1 y 10 en Render Starter; en planes con pocas conexiones, `DB_POOL_MAX=5` |
+| `JOBS_WORKER` / `JOBS_DB_POOL_MAX` | La cola de reportes corre sola junto a la API (`JOBS_DB_POOL_MAX`, por defecto 3 conexiones). `JOBS_WORKER=off` solo si la ejecutas aparte con `npm run worker` |
+| `DEMO_MODE` | `false` (o sin definir). `true` es **solo** para la vista previa pública (sección 9) |
+| `SERVE_FRONTEND` / `ALLOW_EPHEMERAL_STORAGE` | Sin definir en el negocio real. Son de la vista previa: la API sirve también la web y acepta perder archivos subidos |
 
-Web: si la API está en otro dominio, compila con `VITE_API_URL=https://api.tu-dominio.com/api/v1`. Ninguna
-URL local queda en el código.
+`CLIENT_URL` sin barra final (`https://www.tu-dominio.com`); si la web se abre con y sin `www`, pon los dos separados
+por coma. La API comprueba al arrancar que sea `https://`, que no sea `localhost` ni el dominio de ejemplo, que
+`TRUST_PROXY` sea 1 o más y que una base en otra máquina use SSL: si algo falta, **no arranca** y dice por qué.
+
+Web: si la API está en otro dominio, compila con `VITE_API_URL=https://api.tu-dominio.com/api/v1` (y, si las fotos
+están en R2, `VITE_MEDIA_URL=https://media.tu-dominio.com`). Ninguna URL local queda en el código.
 
 ## 4. Opción B paso a paso (Cloudflare Pages + Render)
 
@@ -93,7 +101,7 @@ URL local queda en el código.
 |---|---|
 | Root directory | `backend` |
 | Build command | `npm ci --omit=dev` |
-| Pre-deploy command | `node scripts/migrate.js && node scripts/seed-reference.js` |
+| Pre-deploy command | `node scripts/migrate.js && node scripts/seed-reference.js` (con el usuario dueño: `DB_USER`/`DATABASE_URL` de `origen_owner` si aplicaste los roles) |
 | Start command | `npm start` (arranca `src/cluster.js`) |
 | Health check | `/api/v1/health` |
 | Instancia | Starter o superior (de pago, siempre encendida) |
@@ -115,8 +123,8 @@ de subida y lectura antes de abrir al público.*
 
 ### 4.4 Web (Cloudflare Pages)
 
-Raíz `frontend`, build `npm run build`, salida `dist`, variable `VITE_API_URL`. Edita
-`frontend/public/_headers` con tus dominios (CSP; añade el dominio de R2 a `img-src`).
+Raíz `frontend`, build `npm run build`, salida `dist`, variables `VITE_API_URL` y `VITE_MEDIA_URL`. La CSP de
+`frontend/public/_headers` se completa sola con esos dominios al compilar (no hay que editarla).
 
 ### 4.5 Dominio
 
@@ -127,14 +135,18 @@ Apunta `www` a Pages y `api` a Render. Ambos emiten el certificado HTTPS solos.
 ```bash
 # Servidor Ubuntu 24.04 recién creado
 sudo apt update && sudo apt upgrade -y
-sudo apt install -y nginx postgresql certbot python3-certbot-nginx ufw
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt install -y nodejs
+sudo apt install -y nginx postgresql certbot ufw git
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs
 sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable   # 5432 NO se abre
 
-# Código
-sudo useradd -r -m -d /opt/origen origen
+# Código (carpeta vacía: git no clona en una carpeta con archivos)
+sudo useradd -r -d /opt/origen -s /usr/sbin/nologin origen
+sudo mkdir /opt/origen && sudo chown origen: /opt/origen
 sudo -u origen git clone <repositorio> /opt/origen
-sudo -u postgres psql -f /opt/origen/database/roles.sql      # tras cambiar contraseñas
+
+# Roles de la base: las contraseñas se cambian en una COPIA fuera del repositorio, que luego se borra
+cp /opt/origen/database/roles.sql ~/roles.sql && nano ~/roles.sql
+sudo -u postgres psql -v ON_ERROR_STOP=1 < ~/roles.sql && shred -u ~/roles.sql
 
 cd /opt/origen/backend && sudo -u origen npm ci --omit=dev
 sudo -u origen cp ../deploy/.env.production.example .env      # completar
@@ -146,16 +158,27 @@ sudo mkdir -p /var/www/origen && sudo rsync -a dist/ /var/www/origen/
 
 sudo cp /opt/origen/deploy/systemd/origen-api.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now origen-api
+# HTTPS en dos pasos: primero el certificado (con el sitio por defecto de Nginx, que ya responde en el
+# puerto 80) y después la configuración de ORIGEN, que lo usa. Al revés, `nginx -t` falla porque el
+# certificado todavía no existe. El dominio ya debe apuntar a la IP del servidor.
+sudo certbot certonly --webroot -w /var/www/html -d tu-dominio.com -d www.tu-dominio.com \
+  --deploy-hook "systemctl reload nginx"
 sudo cp /opt/origen/deploy/nginx/security-headers.conf /etc/nginx/snippets/origen-security-headers.conf
-sudo cp /opt/origen/deploy/nginx/origen.conf /etc/nginx/sites-available/origen   # editar dominio
-sudo ln -s /etc/nginx/sites-available/origen /etc/nginx/sites-enabled/
-sudo certbot --nginx -d tu-dominio.com -d www.tu-dominio.com                     # HTTPS gratuito
+sudo cp /opt/origen/deploy/nginx/origen.conf /etc/nginx/sites-available/origen
+sudo sed -i 's/tu-dominio\.com/MI-DOMINIO.com/g' /etc/nginx/sites-available/origen   # tu dominio real
+sudo ln -s /etc/nginx/sites-available/origen /etc/nginx/sites-enabled/ && sudo rm /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
+sudo certbot renew --dry-run                                                      # la renovación funciona
 
-# Respaldo diario
-sudo -u origen crontab -e
-# 30 3 * * * PGUSER=origen_backup PGPASSWORD=... PGDATABASE=origen_cafeteria BACKUP_DIR=/opt/origen/backups /opt/origen/backend/scripts/backup.sh
+# Respaldo diario (PGHOST=127.0.0.1: contraseña por TCP; sin él falla la autenticación "peer")
+sudo -u origen mkdir -p /opt/origen/backups
+sudo crontab -u origen -e
+# 30 3 * * * PGHOST=127.0.0.1 PGUSER=origen_backup PGPASSWORD=... PGDATABASE=origen_cafeteria BACKUP_DIR=/opt/origen/backups /opt/origen/backend/scripts/backup.sh >> /opt/origen/backups/backup.log 2>&1
 ```
+
+Después de cada actualización del código: respaldo, `git pull`, `npm ci --omit=dev`, migraciones con el usuario
+dueño (`sudo -u origen env DB_USER=origen_owner DB_PASSWORD=... npm run migrate`), nuevo build de la web y
+`sudo systemctl restart origen-api`. La API **no** migra sola al arrancar (su usuario no puede crear tablas).
 
 En `backend/.env`, un proceso por núcleo: `WEB_CONCURRENCY=1` en un servidor de 1 CPU. Nginx limita por IP (ver
 [ESCALABILIDAD.md](ESCALABILIDAD.md)). Alternativa con contenedores: `deploy/docker-compose.yml`
@@ -194,6 +217,45 @@ En `backend/.env`, un proceso por núcleo: `WEB_CONCURRENCY=1` en un servidor de
 - **Rollback:** vuelve al commit anterior y redespliega (en Render y Pages, *Redeploy* de la versión anterior).
   Las migraciones solo agregan cambios; si una nueva causó el problema, restaura el respaldo tomado **antes**
   de desplegar (ver [BASE-DE-DATOS.md](BASE-DE-DATOS.md)). Antes de cada actualización: respaldo.
+
+## 9. Vista previa pública gratuita (subdominio `onrender.com`)
+
+Para **mostrar** la web antes de contratar nada: una copia con datos de ejemplo, en una dirección como
+`https://origen-cafeteria-preview.onrender.com`. No es la instalación del negocio.
+
+**Qué incluye `render.yaml`** (raíz del repositorio):
+
+- Un servicio web gratuito que compila la web y la sirve **desde la propia API** (`SERVE_FRONTEND`), y una base
+  PostgreSQL gratuita en la red privada de Render.
+- Al arrancar (`backend/scripts/preview-start.js`): migraciones, datos de referencia, catálogo y ~60 días de
+  pedidos **simulados**, fechas puestas al día, y el administrador si diste `ADMIN_EMAIL`.
+- `DEMO_MODE=true`: el login muestra **"Entrar como gerente (demostración)"**, una sesión de 2 horas de **solo
+  lectura** (el servidor rechaza cualquier cambio; sí deja generar reportes). La web pública muestra un aviso de
+  que los datos son de ejemplo.
+- Ninguna contraseña en el repositorio: `JWT_SECRET` y `ADMIN_PASSWORD` los genera Render (se ven en
+  *Environment* del servicio). Las cuentas de prueba de `seed-dev.js` **no** se crean (`--preview`).
+
+**Cómo publicarla** (plan gratuito):
+
+1. Sube el repositorio a GitHub.
+2. En [dashboard.render.com](https://dashboard.render.com): *New → Blueprint* → elige el repositorio. Render lee
+   `render.yaml` y pide `ADMIN_EMAIL` (puede quedar vacío).
+3. Espera el primer build (unos minutos). La dirección aparece arriba del servicio.
+
+**Límites del plan gratuito** (política de Render; revísala antes, cambia): el servicio **se duerme** tras unos
+minutos sin visitas y la primera carga siguiente tarda cerca de un minuto; la base gratuita **vence a los
+30 días**; las fotos subidas se pierden en cada reinicio (`ALLOW_EPHEMERAL_STORAGE=true`). Para el negocio real:
+opción B o C con `DEMO_MODE=false`.
+
+**Probarla en tu PC antes** (misma configuración, con una base vacía `origen_preview` ya creada):
+
+```powershell
+npm run build --prefix frontend
+cd backend
+$env:NODE_ENV="production"; $env:DEMO_MODE="true"; $env:SERVE_FRONTEND="../frontend/dist"; $env:TRUST_PROXY="1"
+$env:CLIENT_URL="https://vista-previa.example"; $env:DB_NAME="origen_preview"; $env:PORT="4100"
+npm run preview      # luego abre http://localhost:4100
+```
 
 ## Fuentes (consultadas el 2026-11-15)
 

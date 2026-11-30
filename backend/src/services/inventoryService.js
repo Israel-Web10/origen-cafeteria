@@ -221,7 +221,8 @@ async function saveItem(id, data, req) {
   });
 }
 
-async function listMovements({ productId, itemId, type, from, to, limit = 100, offset = 0 }) {
+async function listMovements({ productId, itemId, type, from: fromDay, to: toDay, limit = 100, offset = 0 }) {
+  const { from, to } = await require('./dayRange').localDayRange(fromDay, toDay);
   const rows = await query(
     `SELECT m.*, m.quantity_delta::text AS quantity_delta, m.balance_after::text AS balance_after,
             m.unit_cost_cents::text AS unit_cost_cents,

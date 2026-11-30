@@ -67,8 +67,17 @@ test('bloqueo tras 5 intentos fallidos', async () => {
     const r = await request(app).post('/api/auth/login').send({ email: u.email, password: 'incorrecta1' });
     assert.equal(r.status, 401);
   }
+  // Bloqueada: ni la contraseña correcta entra, y la respuesta es la misma que con una incorrecta
   const r = await request(app).post('/api/auth/login').send({ email: u.email, password: u.password });
-  assert.equal(r.status, 429);
+  assert.equal(r.status, 401);
+  assert.equal(r.body.code, 'invalid_credentials');
+});
+
+test('bloqueo: intentos fallidos SIMULTÁNEOS también suman (contador atómico)', async () => {
+  const u = await createUser('client', 'lock2@test.local');
+  await Promise.all(Array.from({ length: 6 }, () => request(app).post('/api/auth/login').send({ email: u.email, password: 'incorrecta1' })));
+  const row = (await pool.query('SELECT locked_until FROM users WHERE id = $1', [u.id])).rows[0];
+  assert.ok(row.locked_until && new Date(row.locked_until) > new Date(), 'la cuenta queda bloqueada');
 });
 
 test('cambiar contraseña revoca los tokens anteriores', async () => {
@@ -505,4 +514,130 @@ test('límites: el seguimiento que consulta cada 20 s no se bloquea; adivinar lo
     assert.ok(wrong.slice(0, 30).every((s) => s === 404), 'los 30 primeros intentos fallidos responden 404');
     assert.equal(wrong[30], 429, 'el intento fallido 31 se bloquea');
   });
+});
+
+// ---------- Cola de reportes ----------
+const binary = (r, cb) => { const chunks = []; r.on('data', (c) => chunks.push(c)); r.on('end', () => cb(null, Buffer.concat(chunks))); };
+
+test('cola de reportes: encola, no duplica, el trabajador lo genera una sola vez y se descarga', async () => {
+  const jobs = require('../src/services/jobService');
+  const body = { type: 'orders', format: 'pdf', params: { period: 'monthly', locale: 'es' } };
+  let res = await request(app).post('/api/v1/reports/jobs').set(auth(ctx.managerToken)).send(body);
+  assert.equal(res.status, 202, JSON.stringify(res.body));
+  const id = res.body.job.id;
+  assert.equal(res.body.job.status, 'queued');
+  // Doble clic: el mismo pedido mientras sigue en cola devuelve el MISMO trabajo
+  res = await request(app).post('/api/v1/reports/jobs').set(auth(ctx.managerToken)).send(body);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.reused, true);
+  assert.equal(res.body.job.id, id);
+  // Un cliente no accede; antes de generarse no se puede descargar
+  assert.equal((await request(app).get(`/api/v1/reports/jobs/${id}`).set(auth(ctx.clientToken))).status, 403);
+  assert.equal((await request(app).get(`/api/v1/reports/jobs/${id}/download`).set(auth(ctx.managerToken))).status, 404);
+  // El trabajador lo toma; un segundo trabajador no encuentra nada que tomar
+  const job = await jobs.claimNext();
+  assert.equal(job.id, id);
+  assert.equal(await jobs.claimNext(), null);
+  await jobs.run(job);
+  res = await request(app).get(`/api/v1/reports/jobs/${id}`).set(auth(ctx.managerToken));
+  assert.equal(res.body.job.status, 'done');
+  assert.ok(res.body.job.result_size > 0);
+  assert.equal(res.body.job.result_key, undefined, 'no expone la clave interna del archivo');
+  res = await request(app).get(`/api/v1/reports/jobs/${id}/download`).set(auth(ctx.managerToken)).buffer(true).parse(binary);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.subarray(0, 4).toString(), '%PDF');
+  // El administrador también puede descargarlo
+  assert.equal((await request(app).get(`/api/v1/reports/jobs/${id}/download`).set(auth(ctx.adminToken)).buffer(true).parse(binary)).status, 200);
+  // Ya terminado, pedirlo otra vez genera uno nuevo
+  res = await request(app).post('/api/v1/reports/jobs').set(auth(ctx.managerToken)).send(body);
+  assert.equal(res.status, 202);
+  assert.notEqual(res.body.job.id, id);
+  res = await request(app).get('/api/v1/reports/jobs').set(auth(ctx.managerToken));
+  assert.ok(res.body.jobs.length >= 2);
+  // Excel también
+  const x = await jobs.claimNext();
+  await jobs.run(x);
+  const xl = await request(app).post('/api/v1/reports/jobs').set(auth(ctx.managerToken)).send({ ...body, format: 'xlsx' });
+  await jobs.run(await jobs.claimNext());
+  res = await request(app).get(`/api/v1/reports/jobs/${xl.body.job.id}/download`).set(auth(ctx.managerToken)).buffer(true).parse(binary);
+  assert.equal(res.body.subarray(0, 2).toString(), 'PK');
+});
+
+test('cola de reportes: un trabajo abandonado vuelve a la cola y los archivos vencidos se borran', async () => {
+  const jobs = require('../src/services/jobService');
+  const res = await request(app).post('/api/v1/reports/jobs').set(auth(ctx.managerToken)).send({ type: 'sales', format: 'pdf', params: { period: 'daily' } });
+  const job = await jobs.claimNext();
+  assert.equal(job.id, res.body.job.id);
+  // El trabajador "se cae" sin terminar: pasados 10 minutos, housekeeping lo devuelve a la cola
+  await pool.query(`UPDATE jobs SET started_at = now() - interval '11 minutes' WHERE id = $1`, [job.id]);
+  await jobs.housekeeping();
+  assert.equal((await pool.query('SELECT status FROM jobs WHERE id = $1', [job.id])).rows[0].status, 'queued');
+  await jobs.run(await jobs.claimNext());
+  // Pasadas 24 horas se borra el archivo y la fila
+  await pool.query(`UPDATE jobs SET finished_at = now() - interval '25 hours' WHERE id = $1`, [job.id]);
+  const out = await jobs.housekeeping();
+  assert.ok(out.expired >= 1);
+  assert.equal((await pool.query('SELECT 1 FROM jobs WHERE id = $1', [job.id])).rowCount, 0);
+});
+
+test('auditoría: solo el administrador genera el reporte de auditoría (directo y en cola)', async () => {
+  assert.equal((await request(app).get('/api/v1/reports/audit/pdf').set(auth(ctx.managerToken))).status, 403);
+  assert.equal((await request(app).post('/api/v1/reports/jobs').set(auth(ctx.managerToken)).send({ type: 'audit', format: 'pdf' })).status, 403);
+  assert.equal((await request(app).post('/api/v1/reports/jobs').set(auth(ctx.adminToken)).send({ type: 'audit', format: 'pdf' })).status, 202);
+});
+
+test('demostración: apagada por defecto; encendida, el gerente demo mira todo y no puede cambiar nada', async () => {
+  const env = require('../src/config/env');
+  let res = await request(app).get('/api/v1/auth/demo');
+  assert.equal(res.body.enabled, false);
+  assert.equal((await request(app).post('/api/v1/auth/demo')).status, 404);
+  env.DEMO_MODE = true;
+  try {
+    // Sin la marca de instalación de demostración, ni con DEMO_MODE se entra (protege una base real)
+    assert.equal((await request(app).post('/api/v1/auth/demo')).status, 403);
+    await pool.query("INSERT INTO settings (key, value) VALUES ('demo_instance', 'true') ON CONFLICT (key) DO UPDATE SET value = 'true'");
+    res = await request(app).post('/api/v1/auth/demo');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.user.role, 'manager', 'nunca administrador');
+    assert.equal(res.body.user.demo, true);
+    const demo = res.body.token;
+    // Mira: panel, pedidos, inventario, clientes
+    for (const path of ['/api/v1/analytics/summary', '/api/v1/orders', '/api/v1/inventory/items', '/api/v1/auth/me']) {
+      assert.equal((await request(app).get(path).set(auth(demo))).status, 200, path);
+    }
+    assert.equal((await request(app).get('/api/v1/auth/me').set(auth(demo))).body.user.demo, true);
+    // No cambia nada: productos, configuración, inventario, pedidos, perfil, cerrar sesiones de todos
+    const writes = [
+      ['post', '/api/v1/products', { category_id: ctx.catId, name: 'Hackeo', price_cents: 1 }],
+      ['put', '/api/v1/settings', { business_name: 'Hackeado' }],
+      ['post', '/api/v1/inventory/movements', { target: 'item', id: ctx.coffeeItem, type: 'merma', quantity: 1, reason: 'x' }],
+      ['post', '/api/v1/orders', orderBody({ customerPhone: '76666666', items: [{ product_id: ctx.waterId, quantity: 1 }] })],
+      ['put', '/api/v1/auth/me', { name: 'Otro' }],
+      ['post', '/api/v1/auth/logout-all', {}],
+    ];
+    for (const [method, path, body] of writes) {
+      res = await request(app)[method](path).set(auth(demo)).send(body);
+      assert.equal(res.status, 403, `${method} ${path}`);
+      assert.equal(res.body.code, 'demo_read_only');
+    }
+    // Pedir un reporte sí (no cambia datos del negocio)
+    assert.equal((await request(app).post('/api/v1/reports/jobs').set(auth(demo)).send({ type: 'sales', format: 'pdf' })).status, 202);
+    // Ve la lista de clientes como cualquier gerente, pero nunca la auditoría (solo administrador)
+    assert.equal((await request(app).get('/api/v1/audit').set(auth(demo))).status, 403);
+  } finally {
+    env.DEMO_MODE = false;
+  }
+  // Apagada la demostración, el token deja de valer
+  res = await request(app).post('/api/v1/auth/demo');
+  assert.equal(res.status, 404);
+});
+
+test('listados: Desde = Hasta = hoy muestra los pedidos de hoy (día del negocio, "hasta" inclusivo)', async () => {
+  const periods = require('../src/services/periods');
+  const today = periods.todayIn('America/La_Paz');
+  const res = await request(app).get('/api/v1/orders').set(auth(ctx.managerToken)).query({ from: today, to: today });
+  assert.equal(res.status, 200);
+  assert.ok(res.body.total > 0, 'los pedidos creados hoy aparecen');
+  // Una fecha que no existe es un 400 claro, no un error interno
+  assert.equal((await request(app).get('/api/v1/orders').set(auth(ctx.managerToken)).query({ from: '2026-02-31' })).status, 400);
 });

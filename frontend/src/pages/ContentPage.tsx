@@ -29,12 +29,14 @@ export function ContentPage({ slug: fixedSlug }: { slug?: string }) {
   const legal = LEGAL.includes(slug);
 
   useEffect(() => {
+    let current = true; // al cambiar de página o idioma, las respuestas anteriores se ignoran
     setPage(undefined);
-    getPage(slug, i18n.language as Locale).then(setPage).catch(() => setPage(null));
+    getPage(slug, i18n.language as Locale).then((p) => current && setPage(p)).catch(() => current && setPage(null));
     setImages([]);
     // La cafetería: fotos del local; Nuestra historia: del cafetal a la taza
-    if (slug === 'facilities') listImages('facility').then(setImages).catch(() => {});
-    if (slug === 'history') listImages('gallery').then(setImages).catch(() => {});
+    if (slug === 'facilities') listImages('facility').then((imgs) => current && setImages(imgs)).catch(() => {});
+    if (slug === 'history') listImages('gallery').then((imgs) => current && setImages(imgs)).catch(() => {});
+    return () => { current = false; };
   }, [slug, i18n.language]);
 
   if (page === undefined) return <PageLoading />;

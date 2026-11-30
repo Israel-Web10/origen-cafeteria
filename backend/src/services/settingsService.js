@@ -126,9 +126,9 @@ let cache = null;
 let cacheAt = 0;
 const TTL_MS = 30_000;
 
-async function getAll({ fresh = false } = {}) {
+async function getAll({ fresh = false, client = pool } = {}) {
   if (!fresh && cache && Date.now() - cacheAt < TTL_MS) return cache;
-  const rows = await query('SELECT key, value FROM settings');
+  const rows = await query('SELECT key, value FROM settings', [], client);
   const result = { ...DEFAULTS };
   for (const r of rows) if (r.key in DEFINITIONS) result[r.key] = r.value ?? '';
   cache = result;
@@ -157,7 +157,7 @@ async function setMany(entries, userId, client = pool) {
   }
   if (errors.length) throw badRequest('validation_error', `${errors[0].field}: ${errors[0].message}`, { fields: errors });
 
-  const current = await getAll({ fresh: true });
+  const current = await getAll({ fresh: true, client });
   const before = {};
   const after = {};
   for (const [key, value] of Object.entries(clean)) {

@@ -13,9 +13,11 @@ const server = app.listen({ port: env.PORT, backlog: 4096 }, async () => {
 });
 
 // Tiempos de espera para no acumular conexiones colgadas
-server.headersTimeout = 20_000;
+// keepAliveTimeout MAYOR que el de Nginx/Render (60 s): si Node cerrara antes, el proxy podría reutilizar un
+// socket que se está cerrando y devolver 502 en un POST (p. ej. al crear un pedido).
+server.keepAliveTimeout = 65_000;
+server.headersTimeout = 66_000;
 server.requestTimeout = 60_000;
-server.keepAliveTimeout = 5_000;
 
 // Apagado ordenado: deja de aceptar conexiones, termina las activas y cierra el pool.
 function shutdown(signal) {
@@ -29,3 +31,11 @@ function shutdown(signal) {
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('unhandledRejection', (err) => logger.error('unhandled_rejection', { message: err?.message }));
+
+// En desarrollo (`node --watch src/server.js`) este archivo es el punto de entrada: lanza también el
+// trabajador de la cola. En producción lo hace src/cluster.js.
+if (require.main === module) {
+  const stopJobs = require('./jobs/supervisor').startJobWorker();
+  process.on('SIGTERM', stopJobs);
+  process.on('SIGINT', stopJobs);
+}

@@ -6,15 +6,19 @@ import { useTranslation } from 'react-i18next';
 /** Atrapa el foco dentro del contenedor, cierra con Escape y restaura el foco al cerrar. */
 export function useDialog(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
+  // onClose suele ser una función nueva en cada render del padre. Si fuera dependencia del efecto, cada tecla
+  // escrita en un campo del modal re-ejecutaba el efecto y el foco saltaba a la ✕: no se podía escribir.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const node = ref.current;
     const focusables = () =>
       Array.from(node?.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])') ?? []);
-    setTimeout(() => (focusables()[0] ?? node)?.focus(), 30);
+    const timer = setTimeout(() => (focusables()[0] ?? node)?.focus(), 30);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
+      if (e.key === 'Escape') { e.stopPropagation(); closeRef.current(); }
       if (e.key === 'Tab') {
         const els = focusables();
         if (!els.length) return;
@@ -28,11 +32,12 @@ export function useDialog(open: boolean, onClose: () => void) {
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
+      clearTimeout(timer);
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
   return ref;
 }
 

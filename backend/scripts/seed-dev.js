@@ -3,17 +3,25 @@
 //
 //   npm run seed:dev                    catálogo, inventario, recetas y cuentas de prueba
 //   npm run seed:dev -- --with-history  + ~60 días de pedidos SIMULADOS (marcados como demo)
+//   --preview                            vista previa PÚBLICA: los mismos datos pero SIN las cuentas de prueba
+//                                        (sus contraseñas están en este archivo, que es público en GitHub)
 //
 // Cuentas de prueba (solo desarrollo):
 //   admin@origen.dev / DevAdmin123!   gerente@origen.dev / DevManager123!   cliente@origen.dev / DevClient123!
 require('dotenv').config();
-if (process.env.NODE_ENV === 'production') {
-  console.error('[seed-dev] Prohibido en producción.');
+const PREVIEW = process.argv.includes('--preview');
+// En producción solo se permite para la vista previa pública (DEMO_MODE), nunca sobre el negocio real
+if (process.env.NODE_ENV === 'production' && !(PREVIEW && process.env.DEMO_MODE === 'true')) {
+  console.error('[seed-dev] Prohibido en producción (salvo --preview con DEMO_MODE=true).');
   process.exit(1);
 }
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'x'.repeat(32);
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const { pool, one, query } = require('../src/config/db');
+
+const SYSTEM_EMAIL = 'sistema@origen.demo';
+const STAFF_EMAIL = PREVIEW ? SYSTEM_EMAIL : 'admin@origen.dev';
 
 const DEV_USERS = [
   ['Administrador ORIGEN', 'admin@origen.dev', 'DevAdmin123!', 'admin', '70000000'],
@@ -118,13 +126,22 @@ async function main() {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    for (const [name, email, pass, role, phone] of DEV_USERS) {
+    if (PREVIEW) {
+      // Usuario interno que "cobra" los pedidos simulados: inactivo y con contraseña aleatoria (nadie puede entrar)
       await client.query(
-        `INSERT INTO users (name, email, password_hash, role, phone) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (lower(email)) DO NOTHING`,
-        [name, email, await bcrypt.hash(pass, 10), role, phone]
+        `INSERT INTO users (name, email, password_hash, role, active) VALUES ('Sistema (vista previa)', $1, $2, 'admin', FALSE)
+         ON CONFLICT (lower(email)) DO NOTHING`,
+        [SYSTEM_EMAIL, await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10)]
       );
+    } else {
+      for (const [name, email, pass, role, phone] of DEV_USERS) {
+        await client.query(
+          `INSERT INTO users (name, email, password_hash, role, phone) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (lower(email)) DO NOTHING`,
+          [name, email, await bcrypt.hash(pass, 10), role, phone]
+        );
+      }
     }
-    const admin = await one("SELECT id FROM users WHERE email = 'admin@origen.dev'", [], client);
+    const admin = await one('SELECT id FROM users WHERE email = $1', [STAFF_EMAIL], client);
 
     const exists = await one('SELECT COUNT(*)::int AS n FROM products', [], client);
     if (exists.n === 0) {
@@ -218,6 +235,8 @@ async function main() {
   }
 
   if (process.argv.includes('--with-history')) await simulateHistory();
+  // Marca de instalación de demostración: sin ella el servidor no ofrece la entrada de demostración
+  if (PREVIEW) await query("INSERT INTO settings (key, value) VALUES ('demo_instance', 'true') ON CONFLICT (key) DO UPDATE SET value = 'true'");
   await pool.end();
 }
 
@@ -236,7 +255,7 @@ async function simulateHistory() {
                SELECT id, 'entrada', stock - old, stock, 'Reposición para historial demo' FROM u`);
   const products = await query('SELECT p.id, (SELECT MIN(v.id) FROM product_variants v WHERE v.product_id = p.id) AS variant_id FROM products p WHERE active');
   const cash = await one("SELECT id FROM payment_methods WHERE type = 'cash'");
-  const admin = await one("SELECT id, role FROM users WHERE email = 'admin@origen.dev'");
+  const admin = await one('SELECT id, role FROM users WHERE email = $1', [STAFF_EMAIL]);
   let rnd = 42;
   const rand = () => { rnd = (rnd * 1103515245 + 12345) % 2147483648; return rnd / 2147483648; };
   let created = 0;

@@ -1,4 +1,4 @@
-import axios, { AxiosError } from 'axios';
+import axios, { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import i18n from '../i18n';
 
 // En producción la API puede estar en el mismo dominio (/api/v1) o en otro (VITE_API_URL).
@@ -10,6 +10,63 @@ export const API_ORIGIN = API_URL.startsWith('http') ? new URL(API_URL).origin :
 export const TOKEN_KEY = 'origen_token';
 
 export const api = axios.create({ baseURL: API_URL, timeout: 20000 });
+
+// ---------- Sin llamadas duplicadas ----------
+// 1. Dos componentes que piden LO MISMO a la vez (la portada pide configuración, categorías y productos desde
+//    varios lugares) comparten una sola petición en curso.
+// 2. Las lecturas públicas (carta, configuración, promociones, páginas) se recuerdan 20 s: ir y volver entre
+//    páginas no vuelve a pedirlas. Coincide con la micro-caché del servidor (10 s).
+// 3. Cualquier cambio que el servidor acepte (POST/PUT/DELETE) vacía esa memoria: nunca se muestra un dato
+//    que uno mismo acaba de cambiar.
+// Las descargas y las lecturas del panel no se recuerdan (solo se comparten si coinciden en el tiempo).
+const PUBLIC_TTL_MS = 20_000;
+const PUBLIC_GET = /^\/?(settings|categories|products|promotions|pages|uploads|payments\/methods)(\/|\?|$)/;
+// Lecturas de esas mismas rutas que solo usa el personal (borradores, inactivos): nunca se recuerdan
+const STAFF_READ = /\/edit(\?|$)|include_inactive|[?&]all=|^\/?pages\/?(\?|$)|^\/?uploads/;
+// POST que no cambian nada en el servidor: no vacían la memoria (cotizar el carrito, registrar cookies)
+const READ_ONLY_POST = /^\/?(orders\/quote|consent)\/?$/;
+const baseAdapter = axios.getAdapter(api.defaults.adapter);
+const inflight = new Map<string, { generation: number; promise: Promise<AxiosResponse> }>();
+const remembered = new Map<string, { at: number; res: AxiosResponse }>();
+// Cambia con cada modificación aceptada: una lectura que empezó ANTES no se comparte ni se guarda después
+let generation = 0;
+
+export function clearApiMemory() {
+  generation++;
+  remembered.clear();
+  inflight.clear();
+}
+
+api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
+  const method = (config.method || 'get').toLowerCase();
+  if (method !== 'get' || config.responseType === 'blob' || config.signal) {
+    const res = await baseAdapter(config);
+    // El adaptador rechaza los errores: aquí solo llegan cambios aceptados
+    if (method !== 'get' && !READ_ONLY_POST.test(config.url || '')) clearApiMemory();
+    return res;
+  }
+  const auth = String(config.headers?.Authorization || '');
+  const key = `${api.getUri(config)}|${auth.slice(-16)}`;
+  const url = config.url || '';
+  const isPublic = PUBLIC_GET.test(url) && !STAFF_READ.test(url);
+  const hit = isPublic ? remembered.get(key) : undefined;
+  if (hit && Date.now() - hit.at < PUBLIC_TTL_MS) return { ...hit.res };
+  const startedAt = generation;
+  let entry = inflight.get(key);
+  if (!entry || entry.generation !== startedAt) {
+    const promise = baseAdapter(config).finally(() => { if (inflight.get(key)?.promise === promise) inflight.delete(key); });
+    entry = { generation: startedAt, promise };
+    inflight.set(key, entry);
+  }
+  const res = await entry.promise;
+  if (isPublic && startedAt === generation) {
+    remembered.set(key, { at: Date.now(), res });
+    if (remembered.size > 200) remembered.delete(remembered.keys().next().value as string);
+  }
+  // axios convierte res.data (texto JSON) DESPUÉS del adaptador y escribe el resultado en el objeto que recibe:
+  // cada llamador recibe su propia copia del envoltorio, así obtiene su propio objeto y nadie toca el guardado.
+  return { ...res };
+};
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY);

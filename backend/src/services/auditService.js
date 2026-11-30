@@ -30,7 +30,9 @@ async function record({ req, userId, action, entity, entityId, before, after }, 
   );
 }
 
-async function list({ entity, userId, from, to, limit = 100, offset = 0 }) {
+async function list({ entity, userId, from: fromDay, to: toDay, limit = 100, offset = 0 }) {
+  // Carga diferida: dayRange usa settingsService, que a su vez registra en la auditoría
+  const { from, to } = await require('./dayRange').localDayRange(fromDay, toDay);
   return query(
     `SELECT a.*, u.name AS user_name, u.email AS user_email
        FROM audit_log a LEFT JOIN users u ON u.id = a.user_id
