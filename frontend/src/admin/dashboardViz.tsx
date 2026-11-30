@@ -7,6 +7,11 @@ import { listOrders } from '../services/orderService';
 import { listPayments } from '../services/paymentService';
 import { formatDate, formatNumber } from '../lib/format';
 import type { Order } from '../types';
+import { useConfig } from '../context/ConfigContext';
+import { useToast } from '../context/ToastContext';
+import { updateSettings } from '../services/contentService';
+import { errorMessage } from '../services/api';
+import { orderingState } from '../lib/hours';
 
 /** Línea mínima para tarjetas: solo la forma de la serie, sin ejes. */
 export function Sparkline({ values, className = '', stroke = 'rgb(var(--c-gold-dark))', fill = 'rgb(var(--c-gold) / 0.18)' }: {
@@ -103,11 +108,14 @@ export function Heatmap({ cells, dayNames, fromHour = 6, toHour = 23, title }: {
       <figcaption className="text-xs text-charcoal/60 mt-1 min-h-[1rem]">
         {hover ? t('admin.dash.heatmap.cell', { day: dayNames[hover.dow], hour: hover.hour, count: hover.orders, orders: formatNumber(hover.orders, i18n.language) }) : t('admin.dash.heatmap.hint')}
       </figcaption>
-      <table className="sr-only">
-        <caption>{title}</caption>
-        <thead><tr><th>{t('admin.dash.heatmap.day')}</th>{hours.map((h) => <th key={h}>{h}h</th>)}</tr></thead>
-        <tbody>{[1, 2, 3, 4, 5, 6, 7].map((d) => <tr key={d}><th scope="row">{dayNames[d]}</th>{hours.map((h) => <td key={h}>{get(d, h)}</td>)}</tr>)}</tbody>
-      </table>
+      {/* La tabla va DENTRO de un div sr-only: una <table> ignora width:1px y desbordaba la página en el celular */}
+      <div className="sr-only">
+        <table>
+          <caption>{title}</caption>
+          <thead><tr><th>{t('admin.dash.heatmap.day')}</th>{hours.map((h) => <th key={h}>{h}h</th>)}</tr></thead>
+          <tbody>{[1, 2, 3, 4, 5, 6, 7].map((d) => <tr key={d}><th scope="row">{dayNames[d]}</th>{hours.map((h) => <td key={h}>{get(d, h)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
     </figure>
   );
 }
@@ -156,6 +164,20 @@ export function Donut({ items, format, title }: { items: { label: string; value:
 /** Lo que pasa en el local en este momento: pedidos esperando y pagos por revisar. Se actualiza cada 30 s. */
 export function LiveNow() {
   const { t, i18n } = useTranslation();
+  const { settings, reload } = useConfig();
+  const { notify } = useToast();
+  const ordering = orderingState(settings);
+  const [switching, setSwitching] = useState(false);
+
+  async function toggleOrders() {
+    const pause = settings.orders_enabled !== 'false';
+    setSwitching(true);
+    try {
+      await updateSettings({ orders_enabled: pause ? 'false' : 'true' });
+      await reload();
+      notify(t(pause ? 'admin.dash.live.pausedNow' : 'admin.dash.live.resumedNow'), 'success');
+    } catch (e) { notify(errorMessage(e), 'error'); } finally { setSwitching(false); }
+  }
   const [pending, setPending] = useState<{ total: number; latest: Order[] } | null>(null);
   const [toVerify, setToVerify] = useState<number | null>(null);
 
@@ -179,6 +201,17 @@ export function LiveNow() {
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-olive" />
         </span>
         <h2 id="live-title" className="text-lg">{t('admin.dash.live.title')}</h2>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-espresso/10 px-3 py-2">
+        <span className="text-sm">
+          {t('admin.dash.live.online')}{' '}
+          <strong className={ordering.accepting ? 'text-olive' : 'text-rose'}>
+            {ordering.accepting ? t('admin.dash.live.accepting') : t(ordering.reason === 'paused' ? 'admin.dash.live.paused' : 'admin.dash.live.closed')}
+          </strong>
+        </span>
+        <button type="button" className={settings.orders_enabled === 'false' ? 'btn-gold btn-sm' : 'btn-ghost btn-sm'} onClick={toggleOrders} disabled={switching}>
+          {settings.orders_enabled === 'false' ? t('admin.dash.live.resume') : t('admin.dash.live.pause')}
+        </button>
       </div>
       <dl className="grid grid-cols-2 gap-3 mt-4">
         <div className="rounded-xl bg-almond/40 p-3">

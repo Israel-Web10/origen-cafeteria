@@ -8,7 +8,7 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 
 | Área | Comando / método | Resultado |
 |---|---|---|
-| Backend: unitarias + integración HTTP | `cd backend && npm test` | **54/54 OK** (2026-11-30): incluye cola de reportes, modo demostración de solo lectura, bloqueo de cuenta simultáneo, filtros de fechas y qué ve Google en la web y en la vista previa |
+| Backend: unitarias + integración HTTP | `cd backend && npm test` | **56/56 OK** (2026-11-30): incluye cola de reportes, modo demostración de solo lectura, bloqueo de cuenta simultáneo, filtros de fechas, qué ve Google y la pausa de pedidos / cierre por horario |
 | Backend: lint | `npm run lint` | **0 problemas** |
 | Frontend: traducciones | `npm run check:i18n` | **OK** — 817 claves usadas, 927 por idioma, es/en/fr idénticos (2026-11-30) |
 | Frontend: TypeScript | `npm run typecheck` | **0 errores** |

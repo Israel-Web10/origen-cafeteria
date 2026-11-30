@@ -545,7 +545,9 @@
     "date_range": "La date de fin est antérieure à la date de début.",
     "invalid_json": "Données invalides.",
     "payload_too_large": "La requête est trop volumineuse.",
-    "service_unavailable": "Nous rencontrons un problème momentané. Réessayez dans quelques secondes."
+    "service_unavailable": "Nous rencontrons un problème momentané. Réessayez dans quelques secondes.",
+    "orders_paused": "Nous ne prenons pas de commandes en ligne pour le moment.",
+    "orders_closed": "Nous sommes fermés : les commandes en ligne sont prises pendant les heures d’ouverture."
   },
   "admin": {
     "title": "Espace de gestion",
@@ -682,7 +684,15 @@
         "pending": "Commandes en attente",
         "verify": "Paiements à vérifier",
         "none": "Aucune commande en attente.",
-        "viewOrders": "Voir les commandes"
+        "viewOrders": "Voir les commandes",
+        "online": "Commandes en ligne :",
+        "accepting": "ouvertes",
+        "paused": "en pause",
+        "closed": "fermé (hors horaires)",
+        "pause": "Mettre en pause",
+        "resume": "Reprendre les commandes",
+        "pausedNow": "Commandes en ligne en pause. Les clients voient déjà l’avis.",
+        "resumedNow": "Commandes en ligne reprises."
       }
     },
     "orders": {
@@ -1038,7 +1048,15 @@
       "saved_other": "{{count}} modifications publiées.",
       "streetScene": "Couverture « depuis la rue » (façade et bouton Localisation)",
       "facade": "Vraie photo de la façade",
-      "facadeHint": "Vide = façade illustrée de la marque. Importez la photo de la devanture dans Images (type « Locaux ») puis choisissez-la ici."
+      "facadeHint": "Vide = façade illustrée de la marque. Importez la photo de la devanture dans Images (type « Locaux ») puis choisissez-la ici.",
+      "ordering": {
+        "title": "Commandes en ligne",
+        "subtitle": "Contrôlez ici quand le site accepte des commandes. La carte et les informations restent visibles.",
+        "enabled": "Accepter les commandes en ligne",
+        "withinHours": "Seulement pendant les heures d’ouverture (onglet Horaires)",
+        "message": "Message pendant la pause",
+        "messageHint": "Facultatif. Ex. : « De retour lundi à 8 h. »"
+      }
     },
     "currencies": {
       "subtitle": "Devise de base : {{base}}. Les prix officiels et les paiements sont toujours dans la devise de base.",
@@ -1091,5 +1109,10 @@
     "title": "Aperçu du site",
     "text": "Les produits, commandes et chiffres sont des exemples. N'effectuez aucun paiement et ne saisissez aucune donnée réelle : rien n'arrive au café.",
     "close": "Fermer l'avis d'aperçu"
+  },
+  "ordering": {
+    "paused": "Nous ne prenons pas de commandes en ligne pour le moment.",
+    "closed": "Nous sommes fermés : les commandes en ligne sont prises pendant les heures d’ouverture.",
+    "closedUntil": "Nous sommes fermés : commandes en ligne à partir de {{day}} à {{time}}."
   }
 }

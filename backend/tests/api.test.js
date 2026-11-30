@@ -641,3 +641,32 @@ test('listados: Desde = Hasta = hoy muestra los pedidos de hoy (día del negocio
   // Una fecha que no existe es un 400 claro, no un error interno
   assert.equal((await request(app).get('/api/v1/orders').set(auth(ctx.managerToken)).query({ from: '2026-02-31' })).status, 400);
 });
+
+test('pedidos en línea: el gerente los pausa y puede limitarlos al horario de atención', async () => {
+  const put = (body) => request(app).put('/api/settings').set(auth(ctx.managerToken)).send(body);
+  const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const original = (await request(app).get('/api/settings')).body.settings.opening_hours;
+  try {
+    assert.equal((await put({ orders_enabled: 'false', orders_paused_message_es: 'Volvemos el lunes.' })).status, 200);
+    let res = await request(app).post('/api/orders').send(orderBody({ customerPhone: '75550001' }));
+    assert.equal(res.status, 409);
+    assert.equal(res.body.code, 'orders_paused');
+    assert.match(res.body.error, /Volvemos el lunes/);
+    // La configuración pública lo informa para que la web muestre el aviso antes de pagar
+    assert.equal((await request(app).get('/api/settings')).body.settings.orders_enabled, 'false');
+
+    // Reanudar, pero solo dentro del horario: con el local cerrado toda la semana no se puede pedir
+    const never = JSON.stringify(Object.fromEntries(DAYS.map((d) => [d, []])));
+    await put({ orders_enabled: 'true', orders_within_hours: 'true', opening_hours: never });
+    res = await request(app).post('/api/orders').send(orderBody({ customerPhone: '75550002' }));
+    assert.equal(res.status, 409);
+    assert.equal(res.body.code, 'orders_closed');
+
+    const always = JSON.stringify(Object.fromEntries(DAYS.map((d) => [d, [['00:00', '23:59']]])));
+    await put({ opening_hours: always });
+    res = await request(app).post('/api/orders').send(orderBody({ customerPhone: '75550003' }));
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+  } finally {
+    await put({ orders_enabled: 'true', orders_within_hours: 'false', opening_hours: original, orders_paused_message_es: '' });
+  }
+});

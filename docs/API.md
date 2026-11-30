@@ -57,6 +57,10 @@ devuelve `{api, version}`. Un cambio incompatible se publicará como `/api/v2` s
 | PUT | `/orders/:id/status` | personal | `{status, note?}`; solo transiciones válidas |
 | POST | `/orders/:id/cancel` | dueño o `{token}` | Solo en `pendiente`; repone inventario |
 
+Si el gerente pausó los pedidos, `POST /orders` responde **409 `orders_paused`** (con su mensaje); si eligió
+"solo dentro del horario" y el local está cerrado, **409 `orders_closed`**. La cotización (`/orders/quote`) sigue
+funcionando para mostrar precios.
+
 Estados del pedido: `pendiente → confirmado → en_preparacion → listo → (en_camino) → entregado`, o `cancelado`.
 Estados del pago (separados): `pendiente`, `en_verificacion`, `pagado`, `rechazado`, `reembolsado`.
 
@@ -79,7 +83,7 @@ Estados del pago (separados): `pendiente`, `en_verificacion`, `pagado`, `rechaza
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
 | GET | `/settings` | público | Configuración, zonas, monedas y tasas vigentes (si la conversión está activa) |
-| PUT | `/settings` | personal | Solo claves conocidas y validadas (`settingsService.DEFINITIONS`) |
+| PUT | `/settings` | personal | Solo claves conocidas y validadas (`settingsService.DEFINITIONS`). Pedidos en línea: `orders_enabled` (`false` = pausa), `orders_within_hours` (`true` = solo dentro de `opening_hours`), `orders_paused_message_es/en/fr` |
 | POST/PUT | `/settings/delivery-zones[/:id]` | personal | `{name, cost_cents, estimated_time_minutes, active}` |
 | GET | `/currencies` | personal | Monedas y tasas vigentes |
 | PUT | `/currencies/:code` | personal | `{enabled, name, symbol}` |

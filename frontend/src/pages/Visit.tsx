@@ -26,7 +26,7 @@ export function Visit() {
   return (
     <div>
       {/* Continúa el movimiento de la portada: el mapa se desplaza hasta el pin del local */}
-      <section className="relative overflow-hidden bg-espresso text-cream pt-16 min-h-[420px]">
+      <section className="relative overflow-hidden bg-espresso text-cream pt-[var(--header-h)] min-h-[420px]">
         <motion.div className="absolute inset-0" initial={calm ? false : { scale: 1.6, x: '12%', y: '-8%' }} animate={{ scale: 1.15, x: '0%', y: '0%' }} transition={{ duration: 1.6, ease: [0.3, 0, 0.2, 1] }} style={{ transformOrigin: '50% 52%' }}>
           <CityMap className="w-full h-full" pinLabel={settings.business_name || 'ORIGEN'} />
         </motion.div>

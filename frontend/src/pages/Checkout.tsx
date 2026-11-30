@@ -8,6 +8,7 @@ import { useToast } from '../context/ToastContext';
 import { useConfig } from '../context/ConfigContext';
 import { useQuote } from '../hooks/useQuote';
 import { CartLines, QuoteSummary } from '../components/CartDrawer';
+import { OrderingNotice, useOrdering } from '../components/OrderingNotice';
 import * as paymentService from '../services/paymentService';
 import * as orderService from '../services/orderService';
 import { ApiError, assetUrl, errorMessage } from '../services/api';
@@ -50,6 +51,7 @@ export function Checkout() {
   const idempotency = useRef(newKey());
   const zones = useMemo(() => (config?.deliveryZones || []).filter((z) => z.active), [config]);
   const { quote, error: quoteError, loading: quoting } = useQuote(items, deliveryType, zoneId);
+  const ordering = useOrdering();
 
   // Si la página se abrió antes de que llegara la configuración, corrige la forma de entrega cuando llega
   useEffect(() => {
@@ -98,7 +100,7 @@ export function Checkout() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (submitting || quoting || !validate()) return;
+    if (submitting || quoting || !ordering.accepting || !validate()) return;
     setSubmitting(true);
     try {
       const order = await orderService.createOrder({
@@ -238,7 +240,7 @@ export function Checkout() {
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-24 h-fit space-y-4">
+        <aside className="lg:sticky lg:top-[calc(var(--header-h)_+_2rem)] h-fit space-y-4">
           <div className="card p-5">
             <h2 className="text-xl mb-3">{t('cart.summary')}</h2>
             <div className="max-h-64 overflow-y-auto mb-4"><CartLines editable={false} /></div>
@@ -252,7 +254,8 @@ export function Checkout() {
             </span>
           </label>
           {err('accept')}
-          <button type="submit" className="btn-gold w-full !py-4 text-base" disabled={submitting || quoting || !!quoteError || !methods?.length}>
+          <OrderingNotice />
+          <button type="submit" className="btn-gold w-full !py-4 text-base" disabled={submitting || quoting || !!quoteError || !methods?.length || !ordering.accepting}>
             {submitting ? t('checkout.sending') : quote ? t('checkout.confirmWithTotal', { total: money(quote.total_cents) }) : t('checkout.confirm')}
           </button>
           <p className="text-[11px] text-charcoal/50 text-center">{t('checkout.secureNote')}</p>

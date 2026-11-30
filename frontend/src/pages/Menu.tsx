@@ -65,7 +65,7 @@ export function Menu() {
         video={active ? undefined : '/media/video/carta.mp4'}
       />
 
-      <div className="sticky top-16 z-30 bg-cream/95 backdrop-blur-md border-b border-espresso/10">
+      <div className="sticky top-[var(--header-h)] z-30 bg-cream/95 backdrop-blur-md border-b border-espresso/10">
         <div className="section py-3 flex flex-col gap-3">
           <nav className="flex gap-2 overflow-x-auto no-scrollbar" aria-label={t('menu.categories')}>
             <Link to="/carta" className={`chip ${!categorySlug ? 'chip-on' : 'chip-off'}`}>{t('menu.all')}</Link>

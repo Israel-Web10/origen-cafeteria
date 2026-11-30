@@ -545,7 +545,9 @@
     "date_range": "The end date is before the start date.",
     "invalid_json": "Invalid data.",
     "payload_too_large": "The request is too large.",
-    "service_unavailable": "We're having a temporary problem. Please try again in a few seconds."
+    "service_unavailable": "We're having a temporary problem. Please try again in a few seconds.",
+    "orders_paused": "We are not taking online orders right now.",
+    "orders_closed": "We're closed: online orders are taken during opening hours."
   },
   "admin": {
     "title": "Management panel",
@@ -682,7 +684,15 @@
         "pending": "Pending orders",
         "verify": "Payments to verify",
         "none": "No orders waiting.",
-        "viewOrders": "View orders"
+        "viewOrders": "View orders",
+        "online": "Online orders:",
+        "accepting": "open",
+        "paused": "paused",
+        "closed": "closed (outside hours)",
+        "pause": "Pause orders",
+        "resume": "Resume orders",
+        "pausedNow": "Online orders paused. Customers already see the notice.",
+        "resumedNow": "Online orders resumed."
       }
     },
     "orders": {
@@ -1038,7 +1048,15 @@
       "saved_other": "{{count}} changes published.",
       "streetScene": "\"From the street\" cover (façade and Location button)",
       "facade": "Real façade photo",
-      "facadeHint": "Empty = the brand's illustrated façade. Upload a photo of the shop front in Images (type \"Premises\") and choose it here."
+      "facadeHint": "Empty = the brand's illustrated façade. Upload a photo of the shop front in Images (type \"Premises\") and choose it here.",
+      "ordering": {
+        "title": "Online orders",
+        "subtitle": "Control when the website takes orders. The menu and information stay visible.",
+        "enabled": "Take online orders",
+        "withinHours": "Only during opening hours (Hours tab)",
+        "message": "Message while paused",
+        "messageHint": "Optional. E.g. \"Back on Monday at 8:00.\""
+      }
     },
     "currencies": {
       "subtitle": "Base currency: {{base}}. Official prices and charges are always in the base currency.",
@@ -1091,5 +1109,10 @@
     "title": "Website preview",
     "text": "Products, orders and figures are sample data. Do not make payments or enter real details: nothing reaches the café.",
     "close": "Close preview notice"
+  },
+  "ordering": {
+    "paused": "We are not taking online orders right now.",
+    "closed": "We're closed: online orders are taken during opening hours.",
+    "closedUntil": "We're closed: online orders open on {{day}} at {{time}}."
   }
 }

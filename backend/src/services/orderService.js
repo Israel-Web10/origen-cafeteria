@@ -9,6 +9,7 @@ const inventoryService = require('./inventoryService');
 const audit = require('./auditService');
 const { localDayRange } = require('./dayRange');
 const { ACTIVE_PROMO } = require('./catalogService');
+const { assertAcceptingOrders } = require('./orderingStatus');
 
 const STATUSES = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'en_camino', 'entregado', 'cancelado'];
 
@@ -44,7 +45,9 @@ async function createOrder(input, { user, idempotencyKey, ip }) {
     if (existing) return { ...(await findById(existing.id)), public_token: existing.public_token, replayed: true };
   }
 
-  const settings = await settingsService.getAll();
+  // Lectura fresca: si el gerente acaba de pausar los pedidos, ningún proceso debe aceptar uno con la caché vieja
+  const settings = await settingsService.getAll({ fresh: true });
+  assertAcceptingOrders(settings);
   if (input.deliveryType === 'pickup' && settings.pickup_enabled !== 'true') throw err('pickup_disabled', 'La recogida en local no está disponible.');
   if (input.deliveryType === 'delivery' && settings.delivery_enabled !== 'true') throw err('delivery_disabled', 'La entrega a domicilio no está disponible.');
 

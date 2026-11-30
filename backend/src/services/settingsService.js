@@ -51,6 +51,9 @@ const DEFINITIONS = {
   timezone: z.string().refine((tz) => {
     try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; }
   }, 'Zona horaria inválida'),
+  // Pedidos en línea: pausa manual del gerente y, opcionalmente, solo dentro del horario (ver orderingStatus.js)
+  orders_enabled: bool,
+  orders_within_hours: bool,
   pickup_enabled: bool,
   delivery_enabled: bool,
   delivery_min_order_cents: z.string().regex(/^\d{1,9}$/),
@@ -66,6 +69,7 @@ const DEFINITIONS = {
       [`hero_title_${l}`, text(160)],
       [`hero_subtitle_${l}`, text(400)],
       [`announcement_${l}`, text(200)],
+      [`orders_paused_message_${l}`, text(200)],
     ])
   ),
 };
@@ -102,6 +106,8 @@ const DEFAULTS = {
     thu: [['07:00', '20:00']], fri: [['07:00', '20:00']], sat: [['08:00', '20:00']], sun: [['08:00', '14:00']],
   }),
   timezone: 'America/La_Paz',
+  orders_enabled: 'true',
+  orders_within_hours: 'false',
   pickup_enabled: 'true',
   delivery_enabled: 'false',
   delivery_min_order_cents: '0',
@@ -120,6 +126,9 @@ const DEFAULTS = {
   announcement_es: '',
   announcement_en: '',
   announcement_fr: '',
+  orders_paused_message_es: '',
+  orders_paused_message_en: '',
+  orders_paused_message_fr: '',
 };
 
 let cache = null;

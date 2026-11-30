@@ -15,6 +15,16 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
   panel, el carrito, los pedidos ni las cuentas. Pasos para aparecer en Google en `docs/DESPLIEGUE.md` §10.
 - La vista previa pública (`DEMO_MODE`) pide a Google que no la indexe (`robots.txt` con `Disallow: /` y
   `X-Robots-Tag: noindex, nofollow`): sus datos son de ejemplo.
+- **Pausar pedidos en línea** desde el panel (botón en el dashboard y en Configuración → Pedidos y entrega), con
+  mensaje propio en es/en/fr, y opción de aceptar pedidos **solo dentro del horario de atención**. La web avisa
+  arriba de todas las páginas y desactiva el pago; el servidor rechaza los pedidos con 409 `orders_paused` /
+  `orders_closed`. La carta sigue visible.
+
+### Corregido
+- El contenido y las barras fijas de la web ya no quedan tapados cuando el encabezado muestra avisos (altura
+  medida en `--header-h`).
+- Las tablas para lectores de pantalla del dashboard desbordaban la página en el celular (desplazamiento
+  horizontal).
 
 ## [2.7.0] — 2026-11-30
 

@@ -4,11 +4,14 @@ import { useCart } from '../context/CartContext';
 import { useQuote } from '../hooks/useQuote';
 import { CartLines, QuoteSummary } from '../components/CartDrawer';
 import { EmptyState } from '../components/EmptyState';
+import { OrderingNotice, useOrdering } from '../components/OrderingNotice';
 
 export function CartPage() {
   const { t } = useTranslation();
   const { items, clear } = useCart();
   const { quote, error, loading } = useQuote(items);
+  const ordering = useOrdering();
+  const blocked = !!error || !ordering.accepting;
 
   if (items.length === 0) {
     return (
@@ -26,10 +29,11 @@ export function CartPage() {
           <CartLines />
           <button className="text-sm text-rose hover:underline mt-4" onClick={clear}>{t('cart.clear')}</button>
         </div>
-        <aside className="card p-5 h-fit md:sticky md:top-24 space-y-4">
+        <aside className="card p-5 h-fit md:sticky md:top-[calc(var(--header-h)_+_2rem)] space-y-4">
           <h2 className="text-xl">{t('cart.summary')}</h2>
           {error ? <p role="alert" className="text-sm text-rose">{error.message}</p> : <QuoteSummary quote={quote} loading={loading} />}
-          <Link to="/checkout" className={`btn-gold w-full ${error ? 'pointer-events-none opacity-50' : ''}`} aria-disabled={!!error}>{t('cart.checkout')}</Link>
+          <OrderingNotice />
+          <Link to="/checkout" className={`btn-gold w-full ${blocked ? 'pointer-events-none opacity-50' : ''}`} aria-disabled={blocked} tabIndex={blocked ? -1 : undefined}>{t('cart.checkout')}</Link>
           <Link to="/carta" className="btn-ghost w-full">{t('cart.keepShopping')}</Link>
         </aside>
       </div>

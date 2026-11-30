@@ -26,6 +26,24 @@ nuevos y la auditoría.
 
 ## Día a día
 
+### Abrir y cerrar los pedidos en línea
+
+Para dejar de recibir pedidos **no hace falta apagar la web**: la carta, las promociones y la dirección siguen a la
+vista y solo se detienen los pedidos.
+
+- **Pausa rápida:** en el **Panel**, tarjeta *Ahora mismo* → **Pausar pedidos**. Arriba de toda la web aparece
+  "Por ahora no estamos recibiendo pedidos en línea" y el botón de pagar se desactiva. **Reanudar pedidos** lo
+  vuelve a abrir. Útil si se acabó algo clave, hay demasiada cola o cierran antes.
+- **Mensaje propio:** *Configuración → Pedidos y entrega → Pedidos en línea*, campo *Mensaje cuando están en
+  pausa* (por ejemplo "Volvemos el lunes a las 8:00"), en español, inglés y francés.
+- **Cierre automático por horario:** en la misma sección, activa **Solo dentro del horario de atención**. Fuera
+  del horario de la pestaña *Horarios* la web avisa "Estamos cerrados: recibimos pedidos desde el … a las …" y
+  no acepta pedidos; al abrir, el aviso desaparece solo.
+- Aunque alguien tenga la página de pago abierta desde antes, **el servidor rechaza** cualquier pedido mientras
+  estén en pausa o cerrados. La web puede tardar hasta un minuto en mostrar el aviso a quien ya la tenía abierta.
+- Apagar el servidor completo (en Render o en el VPS) es otra cosa: la web desaparece entera. Eso queda para el
+  responsable técnico y no es la forma de cerrar por el día.
+
 ### Pedidos
 - **Pedidos** se actualiza solo cada 30 segundos. Entra a un pedido para avanzar su estado:
   pendiente → confirmado → en preparación → listo → (en camino) → entregado.

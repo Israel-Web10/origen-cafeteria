@@ -134,7 +134,7 @@ export function ImmersiveHero() {
       </div>
 
       {/* Contenido */}
-      <motion.div className="relative z-10 h-full section flex flex-col justify-center pt-16" style={calm ? undefined : { y: contentY, opacity: contentOpacity }}>
+      <motion.div className="relative z-10 h-full section flex flex-col justify-center pt-[var(--header-h)]" style={calm ? undefined : { y: contentY, opacity: contentOpacity }}>
         <motion.div initial={calm ? false : { opacity: 0, y: 30 }} animate={{ opacity: entering ? 0 : 1, y: 0 }} transition={{ duration: 0.9, delay: 0.2 }} className="max-w-2xl">
           <div className="flex items-center gap-3 mb-6">
             <LogoMark className="w-12 h-12" />
@@ -198,7 +198,7 @@ export function SceneBand({ title, eyebrow, subtitle, image, video, children }: 
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
   const scale = useTransform(scrollYProgress, [0, 1], [1.05, 1.2]);
   return (
-    <section ref={ref} className="relative overflow-hidden bg-espresso text-cream pt-16">
+    <section ref={ref} className="relative overflow-hidden bg-espresso text-cream pt-[var(--header-h)]">
       {image && (
         <motion.img src={image} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-45" style={calm ? undefined : { y, scale }} />
       )}

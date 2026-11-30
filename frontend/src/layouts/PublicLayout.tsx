@@ -37,7 +37,7 @@ export function PublicLayout() {
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] btn-primary">{t('a11y.skip')}</a>
       <ScrollProgress />
       <Navbar overlay={overlay} />
-      <main id="contenido" className={`relative flex-1 outline-none ${overlay ? '' : 'pt-16'}`} tabIndex={-1}>
+      <main id="contenido" className={`relative flex-1 outline-none ${overlay ? '' : 'pt-[var(--header-h)]'}`} tabIndex={-1}>
         {/* popLayout: la página nueva se monta de inmediato y la anterior sale superpuesta.
             La navegación nunca espera a que termine una animación. */}
         <AnimatePresence mode="popLayout" custom={kindRef.current} initial={false}>

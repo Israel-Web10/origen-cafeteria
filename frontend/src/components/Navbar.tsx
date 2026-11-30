@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -7,6 +7,7 @@ import { useCart } from '../context/CartContext';
 import { useConfig } from '../context/ConfigContext';
 import { Logo } from './Brand';
 import { LanguageSwitcher, CurrencySwitcher } from './Switchers';
+import { useOrderingMessage } from './OrderingNotice';
 
 const LINKS = [
   { to: '/carta', key: 'nav.menu' },
@@ -36,9 +37,24 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
 
   const transparent = overlay && !scrolled && !open;
   const announcement = settings[`announcement_${i18n.language}`] || settings.announcement_es;
+  const orderingMessage = useOrderingMessage();
+  // Altura real del encabezado (crece con los avisos): el contenido y las barras fijas la usan para no quedar tapados
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const apply = () => document.documentElement.style.setProperty('--header-h', `${el.offsetHeight}px`);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   return (
-    <header className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${transparent ? 'bg-transparent' : 'bg-cream/90 backdrop-blur-md border-b border-espresso/10 shadow-soft'}`}>
+    <header ref={headerRef} className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${transparent ? 'bg-transparent' : 'bg-cream/90 backdrop-blur-md border-b border-espresso/10 shadow-soft'}`}>
+      {orderingMessage && (
+        <div role="status" className="bg-gold text-espresso text-xs font-medium text-center py-1.5 px-4">{orderingMessage}</div>
+      )}
       {announcement && !transparent && (
         <div className="bg-espresso text-cream text-xs text-center py-1.5 px-4">{announcement}</div>
       )}

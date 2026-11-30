@@ -545,7 +545,9 @@
     "date_range": "La fecha final es anterior a la inicial.",
     "invalid_json": "Datos inválidos.",
     "payload_too_large": "La solicitud es demasiado grande.",
-    "service_unavailable": "Estamos teniendo un problema momentáneo. Intenta de nuevo en unos segundos."
+    "service_unavailable": "Estamos teniendo un problema momentáneo. Intenta de nuevo en unos segundos.",
+    "orders_paused": "Por ahora no estamos recibiendo pedidos en línea.",
+    "orders_closed": "El local está cerrado: los pedidos en línea se reciben en el horario de atención."
   },
   "admin": {
     "title": "Panel de gestión",
@@ -682,7 +684,15 @@
         "pending": "Pedidos pendientes",
         "verify": "Pagos por verificar",
         "none": "No hay pedidos esperando.",
-        "viewOrders": "Ver pedidos"
+        "viewOrders": "Ver pedidos",
+        "online": "Pedidos en línea:",
+        "accepting": "recibiendo",
+        "paused": "en pausa",
+        "closed": "cerrado por horario",
+        "pause": "Pausar pedidos",
+        "resume": "Reanudar pedidos",
+        "pausedNow": "Pedidos en línea en pausa. La web ya avisa a los clientes.",
+        "resumedNow": "Pedidos en línea reanudados."
       }
     },
     "orders": {
@@ -1038,7 +1048,15 @@
       "saved_other": "{{count}} cambios publicados.",
       "streetScene": "Portada «desde la calle» (fachada y botón Ubicación)",
       "facade": "Foto real de la fachada",
-      "facadeHint": "Vacío = fachada ilustrada de la marca. Sube la foto del frente del local en Imágenes (tipo «Instalaciones») y elígela aquí."
+      "facadeHint": "Vacío = fachada ilustrada de la marca. Sube la foto del frente del local en Imágenes (tipo «Instalaciones») y elígela aquí.",
+      "ordering": {
+        "title": "Pedidos en línea",
+        "subtitle": "Controla desde aquí cuándo la web acepta pedidos. La carta y la información siguen visibles.",
+        "enabled": "Recibir pedidos en línea",
+        "withinHours": "Solo dentro del horario de atención (pestaña Horarios)",
+        "message": "Mensaje cuando están en pausa",
+        "messageHint": "Opcional. Ej.: \"Volvemos el lunes a las 8:00.\""
+      }
     },
     "currencies": {
       "subtitle": "Moneda base: {{base}}. Los precios oficiales y los cobros están siempre en la moneda base.",
@@ -1091,5 +1109,10 @@
     "title": "Vista previa de la web",
     "text": "Los productos, pedidos y cifras son de ejemplo. No hagas pagos ni escribas datos reales: nada llega a la cafetería.",
     "close": "Cerrar aviso de vista previa"
+  },
+  "ordering": {
+    "paused": "Por ahora no estamos recibiendo pedidos en línea.",
+    "closed": "Estamos cerrados: los pedidos en línea se reciben en el horario de atención.",
+    "closedUntil": "Estamos cerrados: recibimos pedidos en línea desde el {{day}} a las {{time}}."
   }
 }

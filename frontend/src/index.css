@@ -5,6 +5,11 @@
 @tailwind utilities;
 
 /* ---------- Paletas de marca (triples RGB). Contraste texto/fondo ≥ 4.5:1 ---------- */
+:root {
+  /* Altura del encabezado público; la ajusta Navbar.tsx cuando hay avisos arriba */
+  --header-h: 4rem;
+}
+
 :root,
 :root[data-palette='espresso'] {
   --c-espresso: 42 26 18;

@@ -112,9 +112,11 @@ export function BarChart({ data, format, title, horizontal = false, highlight }:
 
 function DataTable({ rows, format, caption }: { rows: Point[]; format: (v: number) => string; caption: string }) {
   return (
-    <table className="sr-only">
-      <caption>{caption}</caption>
-      <tbody>{rows.map((r, i) => <tr key={i}><th scope="row">{r.label}</th><td>{format(r.value)}</td></tr>)}</tbody>
-    </table>
+    <div className="sr-only">
+      <table>
+        <caption>{caption}</caption>
+        <tbody>{rows.map((r, i) => <tr key={i}><th scope="row">{r.label}</th><td>{format(r.value)}</td></tr>)}</tbody>
+      </table>
+    </div>
   );
 }

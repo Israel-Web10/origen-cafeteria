@@ -82,6 +82,23 @@ export function SettingsPage() {
 
       {tab === 'orders' && (
         <div className="space-y-6">
+          <section className="card p-6 space-y-4" aria-labelledby="online-orders-title">
+            <div>
+              <h2 id="online-orders-title" className="text-lg">{t('admin.settings.ordering.title')}</h2>
+              <p className="text-sm text-charcoal/60">{t('admin.settings.ordering.subtitle')}</p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <Toggle checked={draft.orders_enabled !== 'false'} onChange={(v) => set('orders_enabled')(String(v))} label={t('admin.settings.ordering.enabled')} />
+              <Toggle checked={draft.orders_within_hours === 'true'} onChange={(v) => set('orders_within_hours')(String(v))} label={t('admin.settings.ordering.withinHours')} />
+            </div>
+            <div className="grid sm:grid-cols-3 gap-3">
+              {(['es', 'en', 'fr'] as const).map((l) => (
+                <Field key={l} label={`${t('admin.settings.ordering.message')} (${l.toUpperCase()})`} hint={l === 'es' ? t('admin.settings.ordering.messageHint') : undefined}>
+                  <input className="input" maxLength={200} value={draft[`orders_paused_message_${l}`] || ''} onChange={(e) => set(`orders_paused_message_${l}`)(e.target.value)} />
+                </Field>
+              ))}
+            </div>
+          </section>
           <div className="card p-6 grid sm:grid-cols-2 gap-4">
             <Toggle checked={draft.pickup_enabled === 'true'} onChange={(v) => set('pickup_enabled')(String(v))} label={t('checkout.pickup')} />
             <Toggle checked={draft.delivery_enabled === 'true'} onChange={(v) => set('delivery_enabled')(String(v))} label={t('checkout.deliveryOpt')} />

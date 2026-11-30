@@ -36,3 +36,23 @@ export function openStatus(hours: Hours | null, timeZone = 'America/La_Paz'): { 
   }
   return { open: false };
 }
+
+export type OrderingState =
+  | { accepting: true }
+  | { accepting: false; reason: 'paused' | 'closed'; opensAt?: string; opensDay?: Day };
+
+/**
+ * ¿Se pueden hacer pedidos en línea ahora? Mismo criterio que el servidor (backend/src/services/orderingStatus.js):
+ * pausa manual del gerente o, si eligió "solo dentro del horario", local cerrado. El servidor tiene la última palabra.
+ */
+export function orderingState(settings: Record<string, string | undefined>): OrderingState {
+  if (settings.orders_enabled === 'false') return { accepting: false, reason: 'paused' };
+  if (settings.orders_within_hours === 'true') {
+    const hours = parseHours(settings.opening_hours);
+    if (hours) {
+      const status = openStatus(hours, settings.timezone || 'America/La_Paz');
+      if (!status.open) return { accepting: false, reason: 'closed', opensAt: status.opensAt, opensDay: status.opensDay };
+    }
+  }
+  return { accepting: true };
+}

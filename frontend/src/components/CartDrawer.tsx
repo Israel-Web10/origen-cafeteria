@@ -9,6 +9,7 @@ import { assetUrl } from '../services/api';
 import { tr } from '../lib/format';
 import type { CartLine, Quote } from '../types';
 import { LogoMark } from './Brand';
+import { OrderingNotice, useOrdering } from './OrderingNotice';
 
 export function CartLines({ editable = true }: { editable?: boolean }) {
   const { t, i18n } = useTranslation();
@@ -70,6 +71,7 @@ export function CartDrawer() {
   const { t } = useTranslation();
   const { items, drawerOpen, closeDrawer, clear } = useCart();
   const { quote, error, loading } = useQuote(drawerOpen ? items : []);
+  const ordering = useOrdering();
   const navigate = useNavigate();
 
   return (
@@ -80,7 +82,8 @@ export function CartDrawer() {
       footer={items.length > 0 && (
         <div className="space-y-3">
           {error ? <p className="text-sm text-rose" role="alert">{error.message}</p> : <QuoteSummary quote={quote} loading={loading} />}
-          <button className="btn-gold w-full" disabled={!!error} onClick={() => { closeDrawer(); navigate('/checkout'); }}>{t('cart.checkout')}</button>
+          <OrderingNotice />
+          <button className="btn-gold w-full" disabled={!!error || !ordering.accepting} onClick={() => { closeDrawer(); navigate('/checkout'); }}>{t('cart.checkout')}</button>
           <div className="flex justify-between text-xs">
             <button className="text-charcoal/60 hover:underline" onClick={() => { closeDrawer(); navigate('/carrito'); }}>{t('cart.viewFull')}</button>
             <button className="text-rose hover:underline" onClick={clear}>{t('cart.clear')}</button>

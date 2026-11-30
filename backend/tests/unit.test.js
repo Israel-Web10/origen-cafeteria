@@ -114,3 +114,16 @@ test('base de datos caída → 503 temporal con Retry-After, no "error interno"'
   errorHandler(new Error('fallo de programación'), req, res, () => {});
   assert.equal(res.statusCode, 500, 'un error de código sigue siendo 500');
 });
+
+test('horario de pedidos: abierto/cerrado en la zona horaria del negocio', () => {
+  const { isOpenAt, orderingStatus } = require('../src/services/orderingStatus');
+  const hours = JSON.stringify({ mon: [['07:00', '20:00']], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] });
+  // 2026-11-30 es lunes: 15:00 UTC = 11:00 en La Paz (abierto); 01:30 UTC del martes = 21:30 del lunes (cerrado)
+  assert.equal(isOpenAt(hours, 'America/La_Paz', new Date('2026-11-30T15:00:00Z')), true);
+  assert.equal(isOpenAt(hours, 'America/La_Paz', new Date('2026-12-01T01:30:00Z')), false);
+  assert.equal(isOpenAt(hours, 'America/La_Paz', new Date('2026-12-01T15:00:00Z')), false);
+  assert.equal(isOpenAt('no es json', 'America/La_Paz'), true, 'un horario ilegible no bloquea los pedidos');
+  assert.equal(orderingStatus({ orders_enabled: 'false' }).reason, 'paused');
+  assert.equal(orderingStatus({ orders_within_hours: 'true', opening_hours: hours, timezone: 'America/La_Paz' }, new Date('2026-12-01T15:00:00Z')).reason, 'closed');
+  assert.equal(orderingStatus({ opening_hours: hours }).accepting, true, 'sin "solo en horario", el horario no bloquea');
+});
