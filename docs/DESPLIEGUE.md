@@ -243,6 +243,10 @@ Para **mostrar** la web antes de contratar nada: una copia con datos de ejemplo,
    `render.yaml` y pide `ADMIN_EMAIL` (puede quedar vacío).
 3. Espera el primer build (unos minutos). La dirección aparece arriba del servicio.
 
+Las **actualizaciones automáticas** (cada `git push` a la rama publica sola) solo funcionan si la cuenta de Render
+tiene conectado GitHub (*Account Settings → Git providers*). Si el Blueprint se creó con la dirección pública del
+repositorio sin esa conexión, Render no se entera de los cambios: publica con *Manual Deploy → Deploy latest commit*.
+
 **Límites del plan gratuito** (política de Render; revísala antes, cambia): el servicio **se duerme** tras unos
 minutos sin visitas y la primera carga siguiente tarda cerca de un minuto; la base gratuita **vence a los
 30 días**; las fotos subidas se pierden en cada reinicio (`ALLOW_EPHEMERAL_STORAGE=true`). Para el negocio real:
