@@ -65,8 +65,8 @@ export function Menu() {
         video={active ? undefined : '/media/video/carta.mp4'}
       />
 
-      <div className="sticky top-[var(--header-h)] z-30 bg-cream/95 backdrop-blur-md border-b border-espresso/10">
-        <div className="section py-3 flex flex-col gap-3">
+      <div className="sticky top-[var(--header-h)] z-30 bg-cream sm:bg-cream/95 sm:backdrop-blur-md border-b border-espresso/10">
+        <div className="section py-2.5 sm:py-3 flex flex-col gap-2 sm:gap-3">
           <nav className="flex gap-2 overflow-x-auto no-scrollbar" aria-label={t('menu.categories')}>
             <Link to="/carta" className={`chip ${!categorySlug ? 'chip-on' : 'chip-off'}`}>{t('menu.all')}</Link>
             {categories.map((c) => (
@@ -75,19 +75,22 @@ export function Menu() {
               </Link>
             ))}
           </nav>
-          <div className="flex flex-wrap gap-2 items-center">
-            <label className="flex-1 min-w-[200px]">
+          {/* En el celular: buscador en una fila y orden + filtros en otra fila deslizable (la barra fija ocupa menos) */}
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:items-center">
+            <label className="sm:flex-1 sm:min-w-[200px]">
               <span className="sr-only">{t('menu.search')}</span>
               <input name="q" type="search" value={search} onChange={(e) => { setSearch(e.target.value); setParam('q', e.target.value || null); }} placeholder={t('menu.searchPlaceholder')} className="input !py-2" />
             </label>
-            <label>
+            <div className="flex gap-2 items-center overflow-x-auto no-scrollbar">
+            <label className="shrink-0">
               <span className="sr-only">{t('menu.sort')}</span>
               <select name="orden" value={sort} onChange={(e) => setParam('orden', e.target.value === 'recommended' ? null : e.target.value)} className="input !py-2 !w-auto">
                 {(['recommended', 'popular', 'price_asc', 'price_desc', 'newest', 'name'] as Sort[]).map((s) => <option key={s} value={s}>{t(`menu.sorts.${s}`)}</option>)}
               </select>
             </label>
-            <button className={`chip ${onlyPromo ? 'chip-on' : 'chip-off'}`} aria-pressed={onlyPromo} onClick={() => setParam('promo', onlyPromo ? null : '1')}>{t('menu.onlyPromo')}</button>
-            <button className={`chip ${onlyNew ? 'chip-on' : 'chip-off'}`} aria-pressed={onlyNew} onClick={() => setParam('nuevo', onlyNew ? null : '1')}>{t('menu.onlyNew')}</button>
+            <button className={`chip shrink-0 ${onlyPromo ? 'chip-on' : 'chip-off'}`} aria-pressed={onlyPromo} onClick={() => setParam('promo', onlyPromo ? null : '1')}>{t('menu.onlyPromo')}</button>
+            <button className={`chip shrink-0 ${onlyNew ? 'chip-on' : 'chip-off'}`} aria-pressed={onlyNew} onClick={() => setParam('nuevo', onlyNew ? null : '1')}>{t('menu.onlyNew')}</button>
+            </div>
           </div>
         </div>
       </div>

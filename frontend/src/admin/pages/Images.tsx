@@ -44,11 +44,11 @@ export function Images() {
       <PageHeader title={t('admin.nav.images')} subtitle={t('admin.images.subtitle')} />
       <div className="flex flex-wrap gap-2 mb-6">{TYPES.map((k) => <button key={k} className={`chip ${type === k ? 'chip-on' : 'chip-off'}`} onClick={() => setType(k)}>{t(`admin.images.types.${k}`)}</button>)}</div>
       <section className="card p-5 mb-6 grid md:grid-cols-[200px_1fr] gap-5">
-        <div className="aspect-square rounded-xl bg-almond overflow-hidden flex items-center justify-center text-xs text-charcoal/50">
+        <div className="aspect-square w-full max-w-[12rem] md:max-w-none rounded-xl bg-almond overflow-hidden flex items-center justify-center text-xs text-charcoal/50">
           {preview ? <img src={preview} alt={t('admin.images.preview')} className="w-full h-full object-cover" /> : t('admin.images.preview')}
         </div>
-        <div className="grid gap-3">
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
+        <div className="grid gap-3 min-w-0">
+          <input type="file" className="w-full max-w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-almond file:px-4 file:py-2 file:text-espresso" accept="image/jpeg,image/png,image/webp" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
           <p className="text-xs text-charcoal/50">{t('admin.images.rules')}</p>
           <Field label={t('admin.images.alt')}><input className="input" value={meta.alt_text} onChange={(e) => setMeta({ ...meta, alt_text: e.target.value })} /></Field>
           <div className="grid sm:grid-cols-2 gap-3">
@@ -68,8 +68,8 @@ export function Images() {
               {img.is_illustrative && <span className="badge bg-gold/15 text-gold-dark">{t('home.illustrativeShort')}</span>}
               <p className="truncate text-charcoal/60">{img.width}×{img.height} {img.license && `· ${img.license}`}</p>
               <div className="flex gap-2">
-                <button className="underline" onClick={() => { navigator.clipboard?.writeText(img.url); notify(t('admin.images.copied'), 'success'); }}>{t('admin.images.copyUrl')}</button>
-                <button className="underline text-rose ml-auto" onClick={() => setDeleting(img)}>{t('common.delete')}</button>
+                <button className="underline py-1" onClick={() => { navigator.clipboard?.writeText(img.url); notify(t('admin.images.copied'), 'success'); }}>{t('admin.images.copyUrl')}</button>
+                <button className="underline text-rose ml-auto py-1" onClick={() => setDeleting(img)}>{t('common.delete')}</button>
               </div>
             </div>
           </li>

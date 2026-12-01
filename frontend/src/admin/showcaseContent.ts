@@ -5,7 +5,9 @@ import type { NodeId } from './archModel';
 
 export type Lang = 'es' | 'en' | 'fr';
 export interface NodeInfo { id: NodeId; label: string; sub: string; what: string; tech: string; fact: string }
-export type Visual = 'cup' | 'steps' | 'panel' | 'arch' | 'numbers' | 'security' | 'phone' | 'cost' | 'next';
+export type Visual = 'cup' | 'steps' | 'panel' | 'arch' | 'numbers' | 'security' | 'phone' | 'gallery' | 'cost' | 'next';
+/** Capturas reales de la web en un celular de 390 px (frontend/public/presentacion/), con su nombre por idioma. */
+export type ShotId = 'portada' | 'carta' | 'producto' | 'carrito' | 'pago' | 'pedido' | 'panel' | 'pedidos';
 export interface Slide { title: string; text: string; visual: Visual; items?: string[]; figures?: [string, string][] }
 
 interface Content {
@@ -14,7 +16,10 @@ interface Content {
     flowCta: string; flowStop: string; dragHint: string; pick: string; whatLabel: string; techLabel: string; factLabel: string;
     nodes: NodeInfo[]; flow: string[]; stackTitle: string; stack: [string, string][]; umlTitle: string; umlHint: string; uml: Record<string, string>;
   };
-  present: { title: string; subtitle: string; prev: string; next: string; fullscreen: string; exit: string; keys: string; slides: Slide[] };
+  present: {
+    title: string; subtitle: string; prev: string; next: string; fullscreen: string; exit: string; keys: string; swipe: string;
+    shots: Record<ShotId, string>; slides: Slide[];
+  };
 }
 
 const es: Content = {
@@ -48,7 +53,7 @@ const es: Content = {
       ['Cloudflare', 'Web y archivos cerca de cada cliente.'],
       ['App instalable', 'Se instala desde el navegador, sin tienda de apps.'],
       ['Seguridad', 'Contraseñas protegidas, límites por cliente y auditoría.'],
-      ['Pruebas', '50 pruebas automáticas y una prueba de carga repetible.'],
+      ['Pruebas', '56 pruebas automáticas y una prueba de carga repetible.'],
     ],
     umlTitle: 'Diagramas de análisis y diseño', umlHint: 'Toca un diagrama para verlo en grande.',
     uml: {
@@ -60,17 +65,19 @@ const es: Content = {
   },
   present: {
     title: 'Presentación de ORIGEN', subtitle: 'Para mostrar el proyecto en una reunión o en pantalla grande.',
-    prev: 'Anterior', next: 'Siguiente', fullscreen: 'Pantalla completa', exit: 'Salir de pantalla completa', keys: 'Usa ← → para avanzar y F para pantalla completa.',
+    prev: 'Anterior', next: 'Siguiente', fullscreen: 'Pantalla completa', exit: 'Salir de pantalla completa', keys: 'Usa ← → para avanzar y F para pantalla completa.', swipe: 'Desliza a los lados para cambiar de diapositiva.',
+    shots: { portada: 'Portada', carta: 'Carta', producto: 'Producto', carrito: 'Carrito', pago: 'Pago', pedido: 'Seguimiento', panel: 'Panel del gerente', pedidos: 'Pedidos del día' },
     slides: [
       { visual: 'cup', title: 'ORIGEN Chocolates y Cafés', text: 'Pide en línea, paga con QR o en efectivo y recoge sin hacer fila.' },
       { visual: 'steps', title: 'Cómo pide un cliente', text: 'Cuatro pasos, desde el celular y sin crear una cuenta.', items: ['Elige en la carta', 'Confirma: el total lo calcula el servidor', 'Paga con QR o en efectivo', 'Sigue su pedido en vivo'] },
       { visual: 'panel', title: 'El panel del gerente', text: 'Todo lo del local en una pantalla.', items: ['Ventas del periodo y su ritmo', 'Mapa de calor de la demanda', 'Inventario con recetas y alertas', 'Reportes PDF y Excel en segundo plano', 'Monedas: BOB, USD, EUR y CAD'] },
       { visual: 'arch', title: 'Cómo está construido', text: 'Web en Cloudflare, API en Node.js, base de datos PostgreSQL y una cola para los trabajos largos.' },
-      { visual: 'numbers', title: 'Probado con datos', text: 'Resultados de las pruebas del 15 al 29 de noviembre de 2026.', figures: [['1000', 'personas a la vez, sin errores'], ['200 de 200', 'ventas exactas con stock limitado'], ['< 1 s', 'para recuperarse si se cae la base'], ['50', 'pruebas automáticas']] },
+      { visual: 'numbers', title: 'Probado con datos', text: 'Resultados de las pruebas del 15 al 30 de noviembre de 2026.', figures: [['1000', 'personas a la vez, sin errores'], ['200 de 200', 'ventas exactas con stock limitado'], ['< 1 s', 'para recuperarse si se cae la base'], ['56', 'pruebas automáticas']] },
       { visual: 'security', title: 'Seguro desde el diseño', text: 'Las reglas importantes viven en el servidor, no en el navegador.', items: ['Precios y totales siempre calculados en el servidor', 'Contraseñas protegidas y sesiones que se pueden cerrar', 'Límites por cliente contra abusos', 'Auditoría de cada cambio del personal'] },
       { visual: 'phone', title: 'En el bolsillo', text: 'Se instala desde el navegador, sin tienda de apps.', items: ['Español, inglés y francés', 'Precios aproximados en 4 monedas', 'El panel también funciona en el celular'] },
+      { visual: 'gallery', title: 'Así se ve en el celular', text: 'Capturas reales de la web en un teléfono. Las fotos de los productos son ilustrativas.', items: ['Carta con filtros y búsqueda', 'Pago con QR o en efectivo', 'Seguimiento del pedido en vivo', 'Panel y pedidos del día'] },
       { visual: 'cost', title: 'Cuánto cuesta publicarlo', text: 'Cloudflare Pages + Render + R2, más el dominio.', figures: [['USD 13,30', 'al mes (≈ Bs 155)'], ['Bs 280', 'al año por origen.com.bo']] },
-      { visual: 'next', title: 'Siguientes pasos', text: 'Lo que falta para abrir al público.', items: ['Subir el código a GitHub', 'Publicar la vista previa', 'Comprar el dominio', 'Fotos reales y QR oficial', 'Abrir al público'] },
+      { visual: 'next', title: 'Siguientes pasos', text: 'Lo que falta para abrir al público.', items: ['Comprar el dominio', 'Plan de pago y almacenamiento de fotos', 'Fotos reales y QR oficial', 'Facturación revisada con el contador', 'Abrir al público'] },
     ],
   },
 };
@@ -106,7 +113,7 @@ const en: Content = {
       ['Cloudflare', 'Site and files close to every customer.'],
       ['Installable app', 'Installs from the browser, no app store.'],
       ['Security', 'Protected passwords, per-customer limits and an audit log.'],
-      ['Tests', '50 automated tests and a repeatable load test.'],
+      ['Tests', '56 automated tests and a repeatable load test.'],
     ],
     umlTitle: 'Analysis and design diagrams', umlHint: 'Tap a diagram to open it full size.',
     uml: {
@@ -118,17 +125,19 @@ const en: Content = {
   },
   present: {
     title: 'ORIGEN presentation', subtitle: 'To present the project in a meeting or on a big screen.',
-    prev: 'Previous', next: 'Next', fullscreen: 'Full screen', exit: 'Exit full screen', keys: 'Use ← → to move and F for full screen.',
+    prev: 'Previous', next: 'Next', fullscreen: 'Full screen', exit: 'Exit full screen', keys: 'Use ← → to move and F for full screen.', swipe: 'Swipe sideways to change slides.',
+    shots: { portada: 'Home', carta: 'Menu', producto: 'Product', carrito: 'Cart', pago: 'Payment', pedido: 'Order tracking', panel: 'Manager panel', pedidos: 'Today’s orders' },
     slides: [
       { visual: 'cup', title: 'ORIGEN Chocolates & Coffee', text: 'Order online, pay by QR or cash and pick up without queuing.' },
       { visual: 'steps', title: 'How a customer orders', text: 'Four steps, from a phone, no account needed.', items: ['Choose from the menu', 'Confirm: the server calculates the total', 'Pay by QR or cash', 'Follow the order live'] },
       { visual: 'panel', title: 'The manager’s panel', text: 'Everything about the shop on one screen.', items: ['Sales for the period and their pace', 'Demand heat map', 'Inventory with recipes and alerts', 'PDF and Excel reports in the background', 'Currencies: BOB, USD, EUR and CAD'] },
       { visual: 'arch', title: 'How it is built', text: 'Site on Cloudflare, API on Node.js, PostgreSQL database and a queue for long jobs.' },
-      { visual: 'numbers', title: 'Tested with data', text: 'Test results from 15 to 29 November 2026.', figures: [['1000', 'people at once, no errors'], ['200 of 200', 'exact sales with limited stock'], ['< 1 s', 'to recover if the database goes down'], ['50', 'automated tests']] },
+      { visual: 'numbers', title: 'Tested with data', text: 'Test results from 15 to 30 November 2026.', figures: [['1000', 'people at once, no errors'], ['200 of 200', 'exact sales with limited stock'], ['< 1 s', 'to recover if the database goes down'], ['56', 'automated tests']] },
       { visual: 'security', title: 'Secure by design', text: 'The important rules live on the server, not in the browser.', items: ['Prices and totals always calculated on the server', 'Protected passwords and revocable sessions', 'Per-customer limits against abuse', 'Audit log of every staff change'] },
       { visual: 'phone', title: 'In your pocket', text: 'Installs from the browser, no app store.', items: ['Spanish, English and French', 'Approximate prices in 4 currencies', 'The panel works on phones too'] },
+      { visual: 'gallery', title: 'How it looks on a phone', text: 'Real screenshots of the site on a phone. Product photos are illustrative.', items: ['Menu with filters and search', 'Pay by QR or cash', 'Live order tracking', 'Panel and today’s orders'] },
       { visual: 'cost', title: 'What it costs to publish', text: 'Cloudflare Pages + Render + R2, plus the domain.', figures: [['USD 13.30', 'per month (≈ Bs 155)'], ['Bs 280', 'per year for origen.com.bo']] },
-      { visual: 'next', title: 'Next steps', text: 'What is left before opening to the public.', items: ['Push the code to GitHub', 'Publish the preview', 'Buy the domain', 'Real photos and official QR', 'Open to the public'] },
+      { visual: 'next', title: 'Next steps', text: 'What is left before opening to the public.', items: ['Buy the domain', 'Paid plan and photo storage', 'Real photos and official QR', 'Invoicing reviewed with the accountant', 'Open to the public'] },
     ],
   },
 };
@@ -164,7 +173,7 @@ const fr: Content = {
       ['Cloudflare', 'Site et fichiers proches de chaque client.'],
       ['Application installable', 'S’installe depuis le navigateur, sans magasin d’applications.'],
       ['Sécurité', 'Mots de passe protégés, limites par client et audit.'],
-      ['Tests', '50 tests automatiques et un test de charge reproductible.'],
+      ['Tests', '56 tests automatiques et un test de charge reproductible.'],
     ],
     umlTitle: 'Diagrammes d’analyse et de conception', umlHint: 'Touchez un diagramme pour l’agrandir.',
     uml: {
@@ -176,17 +185,19 @@ const fr: Content = {
   },
   present: {
     title: 'Présentation d’ORIGEN', subtitle: 'Pour présenter le projet en réunion ou sur grand écran.',
-    prev: 'Précédent', next: 'Suivant', fullscreen: 'Plein écran', exit: 'Quitter le plein écran', keys: 'Utilisez ← → pour avancer et F pour le plein écran.',
+    prev: 'Précédent', next: 'Suivant', fullscreen: 'Plein écran', exit: 'Quitter le plein écran', keys: 'Utilisez ← → pour avancer et F pour le plein écran.', swipe: 'Glissez sur les côtés pour changer de diapositive.',
+    shots: { portada: 'Accueil', carta: 'Carte', producto: 'Produit', carrito: 'Panier', pago: 'Paiement', pedido: 'Suivi', panel: 'Panneau du gérant', pedidos: 'Commandes du jour' },
     slides: [
       { visual: 'cup', title: 'ORIGEN Chocolats & Cafés', text: 'Commandez en ligne, payez par QR ou en espèces et récupérez sans faire la queue.' },
       { visual: 'steps', title: 'Comment un client commande', text: 'Quatre étapes, depuis un téléphone, sans compte.', items: ['Choisir sur la carte', 'Confirmer : le serveur calcule le total', 'Payer par QR ou en espèces', 'Suivre la commande en direct'] },
       { visual: 'panel', title: 'Le panneau du gérant', text: 'Tout le commerce sur un seul écran.', items: ['Ventes de la période et leur rythme', 'Carte de chaleur de la demande', 'Stock avec recettes et alertes', 'Rapports PDF et Excel en arrière-plan', 'Devises : BOB, USD, EUR et CAD'] },
       { visual: 'arch', title: 'Comment c’est construit', text: 'Site sur Cloudflare, API en Node.js, base PostgreSQL et une file pour les longues tâches.' },
-      { visual: 'numbers', title: 'Testé avec des données', text: 'Résultats des tests du 15 au 29 novembre 2026.', figures: [['1000', 'personnes à la fois, sans erreur'], ['200 sur 200', 'ventes exactes avec stock limité'], ['< 1 s', 'pour se rétablir si la base tombe'], ['50', 'tests automatiques']] },
+      { visual: 'numbers', title: 'Testé avec des données', text: 'Résultats des tests du 15 au 30 novembre 2026.', figures: [['1000', 'personnes à la fois, sans erreur'], ['200 sur 200', 'ventes exactes avec stock limité'], ['< 1 s', 'pour se rétablir si la base tombe'], ['56', 'tests automatiques']] },
       { visual: 'security', title: 'Sûr dès la conception', text: 'Les règles importantes vivent sur le serveur, pas dans le navigateur.', items: ['Prix et totaux toujours calculés sur le serveur', 'Mots de passe protégés et sessions révocables', 'Limites par client contre les abus', 'Audit de chaque modification du personnel'] },
       { visual: 'phone', title: 'Dans la poche', text: 'S’installe depuis le navigateur, sans magasin d’applications.', items: ['Espagnol, anglais et français', 'Prix approximatifs en 4 devises', 'Le panneau fonctionne aussi sur téléphone'] },
+      { visual: 'gallery', title: 'Sur un téléphone', text: 'Captures réelles du site sur un téléphone. Les photos des produits sont illustratives.', items: ['Carte avec filtres et recherche', 'Paiement par QR ou en espèces', 'Suivi de la commande en direct', 'Panneau et commandes du jour'] },
       { visual: 'cost', title: 'Coût de la mise en ligne', text: 'Cloudflare Pages + Render + R2, plus le domaine.', figures: [['USD 13,30', 'par mois (≈ Bs 155)'], ['Bs 280', 'par an pour origen.com.bo']] },
-      { visual: 'next', title: 'Prochaines étapes', text: 'Ce qui reste avant l’ouverture au public.', items: ['Publier le code sur GitHub', 'Mettre en ligne l’aperçu', 'Acheter le domaine', 'Vraies photos et QR officiel', 'Ouvrir au public'] },
+      { visual: 'next', title: 'Prochaines étapes', text: 'Ce qui reste avant l’ouverture au public.', items: ['Acheter le domaine', 'Forfait payant et stockage des photos', 'Vraies photos et QR officiel', 'Facturation vérifiée avec le comptable', 'Ouvrir au public'] },
     ],
   },
 };

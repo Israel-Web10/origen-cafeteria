@@ -27,7 +27,7 @@ export function CartPage() {
       <div className="grid md:grid-cols-3 gap-8">
         <div className="md:col-span-2 card p-5">
           <CartLines />
-          <button className="text-sm text-rose hover:underline mt-4" onClick={clear}>{t('cart.clear')}</button>
+          <button className="text-sm text-rose hover:underline mt-4 py-1" onClick={clear}>{t('cart.clear')}</button>
         </div>
         <aside className="card p-5 h-fit md:sticky md:top-[calc(var(--header-h)_+_2rem)] space-y-4">
           <h2 className="text-xl">{t('cart.summary')}</h2>

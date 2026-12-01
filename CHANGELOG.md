@@ -20,7 +20,22 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
   arriba de todas las páginas y desactiva el pago; el servidor rechaza los pedidos con 409 `orders_paused` /
   `orders_closed`. La carta sigue visible.
 
+- **Versión para celular de la Presentación:** diapositiva vertical (texto arriba, imagen abajo), se cambia
+  deslizando el dedo, barra de progreso y botones grandes. Diapositiva nueva **"Así se ve en el celular"** y un
+  teléfono que recorre las pantallas reales (portada, carta, producto, carrito, pago, seguimiento y panel): 8
+  capturas en `frontend/public/presentacion/` (273 KB en total). Cifras de la presentación al día (56 pruebas).
+- `npm run check:mobile` (`scripts/mobile-check.mjs`): revisión automática de 32 páginas en tamaño celular.
+
+### Cambiado
+- Celular: la barra de filtros de la carta ocupa 3 filas en vez de 4 y es opaca; los filtros del panel van en dos
+  columnas; la portada tiene un degradado detrás del título para leerlo sobre la fachada; enlaces del pie, "Quitar",
+  "Vaciar carrito" y otros botones con al menos 24 px de alto.
+- La cámara del modelo 3D de Arquitectura se aleja sola en pantallas angostas para que entren todas las piezas.
+
 ### Corregido
+- Arquitectura 3D: error de JavaScript en el primer cuadro (marca de tiempo anterior a la anterior → punto fuera
+  de la curva); lo mismo se previno en la taza 3D.
+- Panel en el celular: el detalle de un pedido y la página Imágenes se salían de la pantalla.
 - El contenido y las barras fijas de la web ya no quedan tapados cuando el encabezado muestra avisos (altura
   medida en `--header-h`).
 - Las tablas para lectores de pantalla del dashboard desbordaban la página en el celular (desplazamiento

@@ -28,7 +28,7 @@ export function PeriodPicker({ value, onChange, filters = true }: { value: Perio
   const num = (v: string) => (v ? Number(v) : undefined);
 
   return (
-    <div className="card p-4 mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end">
+    <div className="card p-4 mb-6 grid grid-cols-2 gap-3 lg:grid-cols-6 items-end [&>label]:min-w-0">
       <label className="lg:col-span-2">
         <span className="label">{t('admin.period.label')}</span>
         <select className="input" value={value.period} onChange={(e) => set({ period: e.target.value })}>
@@ -53,7 +53,7 @@ export function PeriodPicker({ value, onChange, filters = true }: { value: Perio
             <select className="input" value={value.productId ?? ''} onChange={(e) => set({ productId: num(e.target.value) })}>
               <option value="">{t('menu.all')}</option>{products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select></label>
-          <label><span className="label">{t('admin.fields.paymentMethod')}</span>
+          <label className="col-span-2 lg:col-span-1"><span className="label">{t('admin.fields.paymentMethod')}</span>
             <select className="input" value={value.paymentMethodId ?? ''} onChange={(e) => set({ paymentMethodId: num(e.target.value) })}>
               <option value="">{t('menu.all')}</option>{methods.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select></label>

@@ -105,19 +105,19 @@ export function OrderDetail() {
 
   return (
     <div className="max-w-5xl">
-      <Link to="/admin/pedidos" className="text-sm text-charcoal/60 hover:underline">← {t('admin.nav.orders')}</Link>
+      <Link to="/admin/pedidos" className="inline-block py-1 text-sm text-charcoal/60 hover:underline">← {t('admin.nav.orders')}</Link>
       <PageHeader title={order.order_number} subtitle={formatDate(order.created_at, i18n.language, undefined, settings.timezone)} actions={<><StatusBadge status={order.status} /><StatusBadge payment={order.payment_status} /></>} />
       <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-6 min-w-0">
           <section className="card p-5">
             <h2 className="text-xl mb-3">{t('admin.orders.items')}</h2>
-            <table className="table-base">
-              <thead><tr><th>{t('order.product')}</th><th className="text-center">{t('order.qty')}</th><th className="text-right">{t('admin.orders.unit')}</th><th className="text-right">{t('cart.subtotal')}</th></tr></thead>
+            <div className="overflow-x-auto -mx-1"><table className="table-base">
+              <thead><tr><th>{t('order.product')}</th><th className="text-center">{t('order.qty')}</th><th className="text-right hidden sm:table-cell">{t('admin.orders.unit')}</th><th className="text-right">{t('cart.subtotal')}</th></tr></thead>
               <tbody>{order.items.map((it) => (
                 <tr key={it.id}><td>{it.product_name}{it.variant_name && <span className="text-charcoal/50"> · {it.variant_name}</span>}</td><td className="text-center">{it.quantity}</td>
-                  <td className="text-right font-mono">{money(it.unit_price_cents)}</td><td className="text-right font-mono">{money(it.subtotal_cents)}{it.discount_cents > 0 && <span className="block text-xs text-olive">−{money(it.discount_cents)}</span>}</td></tr>
+                  <td className="text-right font-mono whitespace-nowrap hidden sm:table-cell">{money(it.unit_price_cents)}</td><td className="text-right font-mono whitespace-nowrap">{money(it.subtotal_cents)}{it.discount_cents > 0 && <span className="block text-xs text-olive">−{money(it.discount_cents)}</span>}</td></tr>
               ))}</tbody>
-            </table>
+            </table></div>
             <dl className="text-sm mt-3 ml-auto max-w-xs space-y-1">
               <div className="flex justify-between"><dt>{t('cart.subtotal')}</dt><dd>{money(order.subtotal_cents)}</dd></div>
               {order.discount_cents > 0 && <div className="flex justify-between text-olive"><dt>{t('cart.discount')}</dt><dd>−{money(order.discount_cents)}</dd></div>}
@@ -143,7 +143,7 @@ export function OrderDetail() {
           </section>
         </div>
 
-        <aside className="space-y-6">
+        <aside className="space-y-6 min-w-0">
           <section className="card p-5">
             <h2 className="text-xl mb-3">{t('admin.orders.changeStatus')}</h2>
             {next.length === 0 ? <p className="text-sm text-charcoal/60">{t('admin.orders.final')}</p> : (

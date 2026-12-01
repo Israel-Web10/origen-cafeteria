@@ -38,3 +38,6 @@ deploy/.env
 
 # Caché de TypeScript
 *.tsbuildinfo
+
+# Capturas de npm run check:mobile
+mobile-check/

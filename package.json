@@ -10,7 +10,8 @@
     "test": "npm --prefix backend test && npm --prefix frontend run build",
     "check:secrets": "node scripts/check-secrets.mjs --all",
     "smoke": "node scripts/smoke.mjs",
-    "demo:refresh": "npm --prefix backend run demo:refresh"
+    "demo:refresh": "npm --prefix backend run demo:refresh",
+    "check:mobile": "node scripts/mobile-check.mjs http://localhost:4100 mobile-check audit"
   },
   "engines": {
     "node": ">=22"

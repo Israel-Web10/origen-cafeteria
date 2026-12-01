@@ -183,7 +183,8 @@ export default function Cup3D({ className = '' }: { className?: string }) {
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       if (!visible || document.hidden) { last = now; return; }
-      const dt = Math.min(0.05, (now - last) / 1000);
+      // El primer cuadro puede traer una marca de tiempo anterior a `last`: un dt negativo dejaba t < 0 y la curva fallaba
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       t += dt;
       cup.rotation.y += dt * 0.25;

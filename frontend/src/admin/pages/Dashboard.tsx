@@ -205,7 +205,7 @@ export function Dashboard() {
               <BarChart horizontal title={t('admin.dash.byMethod')} data={data.payment_methods.map((m) => ({ label: `${m.name} (${m.orders})`, value: m.total_cents }))} format={money} />
             </section>
             <section className="card p-5">
-              <div className="flex justify-between items-center mb-3"><h2 className="text-xl">{t('admin.dash.inventory')}</h2><Link to="/admin/inventario" className="text-xs underline">{t('common.viewAll')}</Link></div>
+              <div className="flex justify-between items-center mb-3"><h2 className="text-xl">{t('admin.dash.inventory')}</h2><Link to="/admin/inventario" className="text-xs underline inline-block py-1.5 px-1 -mr-1">{t('common.viewAll')}</Link></div>
               <ul className="text-sm divide-y divide-espresso/10">
                 {data.inventory.slice(0, 8).map((i) => (
                   <li key={i.id} className="py-2 flex justify-between gap-2">

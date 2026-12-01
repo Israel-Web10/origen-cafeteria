@@ -27,6 +27,7 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 | Permisos tras restaurar (2026-11-30) | `backup.ps1` → `restore.ps1` con roles `origen_owner/app/backup` | `origen_app` lee y escribe, `origen_backup` lee; la suma SHA-256 de Windows se verifica con `sha256sum -c` |
 | Vista previa de producción (2026-11-30) | `npm run preview` con `NODE_ENV=production`, base vacía | Migra, siembra 463 pedidos simulados y sirve web + API en un puerto; CSP, HSTS y `Permissions-Policy` presentes; `/assets` inexistente → 404 |
 | Carga tras la versión 2.7 (2026-11-30) | `npm run test:load -- --users 300` (1 proceso, PC con Windows) | **Todas las comprobaciones OK**: 2901 pedidos completos, sin stock negativo, totales cuadrados, 0 errores internos. Saturación de la portada: 4545 req/s con 500 conexiones (p95 137 ms); con 2000 conexiones, p95 1,1 s y 0 errores. Con 1000 conexiones Windows rechazó 147 de 56.517 (0,26 %) al abrirlas de golpe |
+| **Celular** (390 × 844, táctil) (2026-11-30) | `npm run check:mobile` con la vista previa local | 32 páginas públicas y del panel **sin desbordes, imágenes rotas ni errores**; las 10 diapositivas de la presentación sin texto tapado en celular y en computadora. Corregido al revisar: detalle del pedido e Imágenes desbordaban, error de la arquitectura 3D en el primer cuadro, presentación diminuta en el celular, botones de menos de 24 px |
 | Modo demostración en navegador | Login → "Entrar a la demostración" | Panel con datos; cambios → 403; comprobantes → 403; reporte Excel anual por la cola (365 filas) generado y descargado |
 | Roles de mínimo privilegio | `database/roles.sql` + migraciones | **Permisos correctos** |
 | Dependencias | `npm audit` | Ver [SEGURIDAD.md](SEGURIDAD.md) |
@@ -174,6 +175,23 @@ medición no tuvo errores.
 - PDF revisados visualmente (ventas en francés, productos con ABC, movimientos en inglés): se corrigieron caracteres no soportados, una página en blanco y celdas que se superponían.
 - Francés en carta y visita, incluidas categorías traducidas desde la base.
 - (2026-10-23) Portada desde la calle: «Entrar» muestra el interior y se recuerda en la sesión; «Ubicación» transforma la escena en mapa y abre *Visítanos* (titular "Visítanos" comprobado). Carta con fotos y *Visítanos* con mapa ilustrado revisados en capturas de 1440 px; a 375 px sin desbordamiento.
+
+## Revisión en celular (`npm run check:mobile`)
+
+Abre Chrome sin ventana en tamaño de teléfono (390 × 844, táctil, idioma es-BO) y recorre la web pública y el panel
+(con la demostración del gerente). Para cada página informa si algo se sale de la pantalla, imágenes rotas, errores
+de JavaScript, botones de menos de 28 px y texto de menos de 11 px, y guarda una captura en `mobile-check/`.
+
+```powershell
+# 1) vista previa local con base de prueba (docs/DESPLIEGUE.md §9)   2) en otra terminal:
+npm run check:mobile
+node scripts/mobile-check.mjs http://localhost:4100 mobile-check present          # cada diapositiva
+node scripts/mobile-check.mjs http://localhost:4100 mobile-check present 1280 800 # igual, en computadora
+```
+
+Las capturas de la presentación (`frontend/public/presentacion/movil-*.webp`) salen del modo `shots` y se pasan a
+WebP de 585 px de ancho (≈ 30 KB cada una). Solo acepta `localhost` y una instalación con `DEMO_MODE=true`, porque
+crea un pedido de prueba.
 
 ## No ejecutado (y cómo hacerlo)
 

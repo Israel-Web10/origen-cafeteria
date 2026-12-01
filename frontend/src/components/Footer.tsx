@@ -39,7 +39,7 @@ export function Footer() {
           <ul className="space-y-2 text-sm">
             {[['/carta', 'nav.menu'], ['/promociones', 'nav.promotions'], ['/historia', 'nav.story'], ['/la-cafeteria', 'nav.cafe'],
               ['/visitanos', 'nav.visit'], ['/seguimiento', 'nav.track'], ['/preguntas-frecuentes', 'nav.faq']].map(([to, key]) => (
-              <li key={to}><Link to={to} className="hover:text-cream">{t(key)}</Link></li>
+              <li key={to}><Link to={to} className="inline-block py-1 hover:text-cream">{t(key)}</Link></li>
             ))}
           </ul>
         </nav>
@@ -62,11 +62,11 @@ export function Footer() {
           <h2 className="text-xs font-semibold uppercase tracking-wider text-gold-light mb-3 font-body">{t('footer.contact')}</h2>
           <ul className="space-y-2 text-sm">
             {settings.address && <li>{settings.address}{settings.city ? `, ${settings.city}` : ''}</li>}
-            {settings.phone && <li><a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`} className="hover:text-cream">{settings.phone}</a></li>}
+            {settings.phone && <li><a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`} className="inline-block py-1 hover:text-cream">{settings.phone}</a></li>}
             {settings.whatsapp && (
-              <li><a href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="hover:text-cream">WhatsApp</a></li>
+              <li><a href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="inline-block py-1 hover:text-cream">WhatsApp</a></li>
             )}
-            {settings.email && <li><a href={`mailto:${settings.email}`} className="hover:text-cream">{settings.email}</a></li>}
+            {settings.email && <li><a href={`mailto:${settings.email}`} className="inline-block py-1 hover:text-cream">{settings.email}</a></li>}
           </ul>
         </div>
       </div>
@@ -78,13 +78,13 @@ export function Footer() {
             {settings.tax_id ? ` · NIT ${settings.tax_id}` : ''}
           </p>
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
-            <li><Link to="/legal/privacy" className="hover:text-cream">{t('legal.privacy')}</Link></li>
-            <li><Link to="/legal/cookies" className="hover:text-cream">{t('legal.cookies')}</Link></li>
-            <li><Link to="/legal/terms" className="hover:text-cream">{t('legal.terms')}</Link></li>
-            <li><Link to="/legal/refunds" className="hover:text-cream">{t('legal.refunds')}</Link></li>
-            <li><button onClick={openCookiePreferences} className="hover:text-cream underline-offset-2 hover:underline">{t('cookies.preferences')}</button></li>
+            <li><Link to="/legal/privacy" className="inline-block py-1 hover:text-cream">{t('legal.privacy')}</Link></li>
+            <li><Link to="/legal/cookies" className="inline-block py-1 hover:text-cream">{t('legal.cookies')}</Link></li>
+            <li><Link to="/legal/terms" className="inline-block py-1 hover:text-cream">{t('legal.terms')}</Link></li>
+            <li><Link to="/legal/refunds" className="inline-block py-1 hover:text-cream">{t('legal.refunds')}</Link></li>
+            <li><button onClick={openCookiePreferences} className="inline-block py-1 hover:text-cream underline-offset-2 hover:underline">{t('cookies.preferences')}</button></li>
             <li>
-              <label className="inline-flex items-center gap-2 cursor-pointer hover:text-cream">
+              <label className="inline-flex items-center gap-2 py-1 cursor-pointer hover:text-cream">
                 <input name="modo-ligero" type="checkbox" checked={liteMode} onChange={(e) => setLiteMode(e.target.checked)} className="accent-gold" />
                 {t('footer.liteMode')}
               </label>

@@ -98,7 +98,7 @@ export default function Architecture3D({ nodes, selected, onSelect, flow, classN
     controls.target.set(0, 0.6, -0.4);
     controls.enableDamping = true;
     controls.minDistance = 10;
-    controls.maxDistance = 34;
+    controls.maxDistance = 60;
     controls.maxPolarAngle = Math.PI * 0.46;
     controls.autoRotate = !still;
     controls.autoRotateSpeed = 0.35;
@@ -182,6 +182,9 @@ export default function Architecture3D({ nodes, selected, onSelect, flow, classN
       play: (p) => { path = p && p.length > 1 ? p : null; leg = 0; legT = 0; star.visible = !!path; paint(); },
     };
 
+    // En pantallas angostas (celular) la cámara se aleja lo justo para que entren todas las piezas a lo ancho
+    const BASE_DISTANCE = camera.position.distanceTo(controls.target);
+    const WIDE_ASPECT = 1.6;
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el;
       if (!w || !h) return;
@@ -189,6 +192,8 @@ export default function Architecture3D({ nodes, selected, onSelect, flow, classN
       labels.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      const distance = BASE_DISTANCE * Math.max(1, WIDE_ASPECT / camera.aspect);
+      camera.position.sub(controls.target).setLength(distance).add(controls.target);
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -222,7 +227,8 @@ export default function Architecture3D({ nodes, selected, onSelect, flow, classN
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       if (!visible || document.hidden) { last = now; return; }
-      const dt = Math.min(0.05, (now - last) / 1000);
+      // El primer cuadro puede traer una marca de tiempo anterior a `last`: un dt negativo dejaba t < 0 y la curva fallaba
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       if (!still) {
         for (const p of packets) {

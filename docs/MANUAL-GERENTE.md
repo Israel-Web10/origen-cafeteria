@@ -113,6 +113,13 @@ Edge, Firefox y Safari en iPhone con la app instalada, iOS 16.4 o superior):
    el propio navegador).
 5. Privacidad: el aviso no incluye datos personales del cliente, solo número y monto.
 
+## Presentar el proyecto
+
+**Panel → Presentación** tiene 10 diapositivas. En la computadora: ← → para avanzar y **F** (o el botón) para
+pantalla completa. En el celular: desliza a los lados o usa las flechas de abajo; la diapositiva "Así se ve en el
+celular" muestra capturas reales de la web (las fotos de productos son ilustrativas). En iPhone no hay pantalla
+completa para una parte de la página: gira el teléfono para verla más grande.
+
 ## Panel y reportes
 
 - **Panel**: elige periodo (diario a anual o personalizado) y filtros. Si el periodo está en curso, la

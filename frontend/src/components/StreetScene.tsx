@@ -248,6 +248,8 @@ export function StreetScene({ onEnter }: { onEnter: () => void }) {
       {/* Viñeta y contenido */}
       <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgb(0 0 0 / 0.45) 0%, transparent 30%, transparent 62%, rgb(0 0 0 / 0.55) 100%)' }} />
       <div className="absolute inset-0 pointer-events-none hidden md:block" style={{ background: 'linear-gradient(90deg, rgb(var(--c-espresso) / 0.75) 0%, rgb(var(--c-espresso) / 0.35) 38%, transparent 60%)' }} />
+      {/* En el celular el texto va sobre la fachada: un degradado inferior lo hace legible */}
+      <div className="absolute inset-0 pointer-events-none md:hidden" style={{ background: 'linear-gradient(180deg, transparent 40%, rgb(var(--c-espresso) / 0.6) 56%, rgb(var(--c-espresso) / 0.88) 100%)' }} />
       <motion.div
         className="absolute inset-x-0 bottom-0 z-10 section pb-10 sm:pb-14"
         animate={{ opacity: mode === 'idle' ? 1 : 0, y: mode === 'idle' ? 0 : 30 }}

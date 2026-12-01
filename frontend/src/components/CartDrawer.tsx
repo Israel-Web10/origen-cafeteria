@@ -34,7 +34,7 @@ export function CartLines({ editable = true }: { editable?: boolean }) {
                     <span className="w-7 text-center text-sm tabular-nums" aria-live="polite">{l.quantity}</span>
                     <button className="w-8 h-8 rounded-full hover:bg-espresso/5" onClick={() => setQuantity(l.key, l.quantity + 1)} aria-label={t('cart.increase', { name: l.name })}>+</button>
                   </div>
-                  <button className="text-xs text-rose hover:underline ml-auto" onClick={() => remove(l.key)}>{t('cart.remove')}</button>
+                  <button className="text-xs text-rose hover:underline ml-auto px-1 py-1.5 -my-1.5" onClick={() => remove(l.key)}>{t('cart.remove')}</button>
                 </div>
               )}
             </div>
@@ -86,7 +86,7 @@ export function CartDrawer() {
           <button className="btn-gold w-full" disabled={!!error || !ordering.accepting} onClick={() => { closeDrawer(); navigate('/checkout'); }}>{t('cart.checkout')}</button>
           <div className="flex justify-between text-xs">
             <button className="text-charcoal/60 hover:underline" onClick={() => { closeDrawer(); navigate('/carrito'); }}>{t('cart.viewFull')}</button>
-            <button className="text-rose hover:underline" onClick={clear}>{t('cart.clear')}</button>
+            <button className="text-rose hover:underline py-1" onClick={clear}>{t('cart.clear')}</button>
           </div>
         </div>
       )}
