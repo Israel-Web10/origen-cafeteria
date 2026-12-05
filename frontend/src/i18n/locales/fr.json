@@ -118,6 +118,16 @@
         "title": "Récupérez",
         "text": "Suivez votre commande en ligne et venez la chercher quand elle est prête."
       }
+    },
+    "latte": {
+      "eyebrow": "Le rituel de chaque tasse",
+      "line1": "Chaque tasse",
+      "line2": "se dessine",
+      "line3": "à la main.",
+      "text": "Un espresso tout juste fait, un lait moussé à point et une main sûre. Sans se presser : voilà comment naît un bon latte.",
+      "cta": "Commander",
+      "secondary": "Notre histoire",
+      "caption": "Vidéo d’illustration"
     }
   },
   "menu": {

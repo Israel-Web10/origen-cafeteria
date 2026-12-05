@@ -12,6 +12,7 @@ import { ProductCardSkeleton } from '../components/Loading';
 import { Carousel } from '../components/Carousel';
 import { CoffeeJourney } from '../components/CoffeeJourney';
 import { HowToOrder } from '../components/HowToOrder';
+import { LatteSequence } from '../components/LatteSequence';
 import { Lightbox } from '../components/Lightbox';
 import { FloatingBeans, Magnetic, RevealText, Tilt3D, VelocityMarquee } from '../components/Motion3D';
 import { CacaoPod, CoffeeBean, ChocolateSquare } from '../components/Brand';
@@ -126,6 +127,9 @@ export function Home() {
           <VelocityMarquee items={marquee} label={t('home.featuredTitle')} />
         </section>
       )}
+
+      {/* El ritual: el latte art se forma al desplazar (secuencia de cuadros en un canvas) */}
+      <LatteSequence />
 
       {/* Destacados */}
       <section className="section py-12 relative isolate">

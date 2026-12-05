@@ -118,6 +118,16 @@
         "title": "Recoge",
         "text": "Sigue el estado de tu pedido en línea y pásalo a buscar cuando esté listo."
       }
+    },
+    "latte": {
+      "eyebrow": "El ritual de cada taza",
+      "line1": "Cada taza",
+      "line2": "se dibuja",
+      "line3": "a mano.",
+      "text": "Espresso recién hecho, leche vaporizada a punto y un pulso firme. Sin prisa: así se prepara un buen latte.",
+      "cta": "Pedir ahora",
+      "secondary": "Nuestra historia",
+      "caption": "Video ilustrativo"
     }
   },
   "menu": {

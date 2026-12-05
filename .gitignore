@@ -33,9 +33,6 @@ backups/
 # Variables de producción del despliegue
 deploy/.env
 
-# Configuración local del editor/IA
-.claude/
-
 # Caché de TypeScript
 *.tsbuildinfo
 

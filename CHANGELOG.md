@@ -26,6 +26,10 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
   capturas en `frontend/public/presentacion/` (273 KB en total). Cifras de la presentación al día (56 pruebas).
 - `npm run check:mobile` (`scripts/mobile-check.mjs`): revisión automática de 32 páginas en tamaño celular.
 
+- **«El ritual de cada taza»** en la portada: la sección queda fija y el latte art se forma cuadro a cuadro al
+  desplazar (secuencia de 64 cuadros en computadora y 48 en celular, 0,8 y 0,5 MB, en un canvas), el título se
+  enciende línea por línea y aparecen el texto y los botones. Se descarga solo al acercarse; con modo ligero, ahorro
+  de datos o 2G/3G se ve una imagen fija. `scripts/video-frames.mjs` genera los cuadros desde cualquier video.
 - **«Nuestra historia» nueva**, contada como un recorrido: pantalla de entrada con el logo, portada con video, índice
   de capítulos que sigue la lectura (barra de progreso en el celular), títulos que suben palabra por palabra, fotos
   que se descubren y se mueven a distinta velocidad, tarjetas que entran desde los costados, una frase que se ilumina

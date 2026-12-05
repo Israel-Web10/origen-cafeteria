@@ -186,8 +186,12 @@ if (MODE === 'audit') {
   errors = [];
   await go(page, 3500);
   const total = await evaluate('document.documentElement.scrollHeight');
+  // SEL=selector: en vez de toda la página, 5 vistas a lo largo de esa sección (0 %, 30 %, 55 %, 80 %, 100 %)
+  const sel = process.env.SEL ? await evaluate(`(() => { const r = document.querySelector(${JSON.stringify(process.env.SEL || '')})?.getBoundingClientRect(); return r ? { top: r.top + scrollY, h: r.height } : null; })()`) : null;
+  if (sel) console.log("sección", JSON.stringify(sel), await evaluate(`document.querySelector(${JSON.stringify(process.env.SEL || "")}).className + " lite=" + document.documentElement.dataset.lite + " rm=" + matchMedia("(prefers-reduced-motion: reduce)").matches + " net=" + (navigator.connection && navigator.connection.effectiveType)`));
+  const ys = sel ? [0, 0.3, 0.55, 0.8, 1].map((f) => Math.round(sel.top + f * Math.max(0, sel.h - H))) : null;
   let i = 0;
-  for (let y = 0; y < total - H / 2 && i < 30; y += Math.round(H * 0.8), i++) {
+  for (let y = ys ? ys[0] : 0; ys ? i < ys.length : (y < total - H / 2 && i < 30); i++, y = ys ? ys[i] : y + Math.round(H * 0.8)) {
     await evaluate(`window.scrollTo(0, ${y})`);
     await sleep(1600);
     await shot(`scroll-${String(i + 1).padStart(2, '0')}`);

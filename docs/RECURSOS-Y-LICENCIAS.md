@@ -112,6 +112,10 @@ requiere pago ni clave externa. El SDK de S3 (`@aws-sdk/client-s3`, Apache-2.0) 
 - `lenis` 1.1.20 (MIT, darkroom.engineering): desplazamiento suave con inercia, solo en *Nuestra historia* y solo
   con ratón o touchpad (en el celular se mantiene el desplazamiento nativo).
 
+Los cuadros de `frontend/public/media/secuencia/latte/` salen de `media/video/cafeteria.mp4` (video ilustrativo,
+mismo origen y licencia que los demás videos de fondo) con `scripts/video-frames.mjs`. Con un video propio del local
+se regeneran igual.
+
 *Nuestra historia* toma como referencia de **estilo de animación** (no de contenido) el sitio del centenario de
 La Casa del Café: índice de capítulos, secciones de colores alternados y apariciones al desplazar. Los textos, las
 fotos y el diseño visual son de ORIGEN; no se copió código, texto ni imágenes de ese sitio.

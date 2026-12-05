@@ -118,6 +118,16 @@
         "title": "Pick up",
         "text": "Track your order online and collect it when it is ready."
       }
+    },
+    "latte": {
+      "eyebrow": "The ritual of every cup",
+      "line1": "Every cup",
+      "line2": "is drawn",
+      "line3": "by hand.",
+      "text": "Fresh espresso, perfectly steamed milk and a steady hand. No rush: that is how a good latte is made.",
+      "cta": "Order now",
+      "secondary": "Our story",
+      "caption": "Illustrative video"
     }
   },
   "menu": {
