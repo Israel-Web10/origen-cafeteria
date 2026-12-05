@@ -146,10 +146,17 @@ export function ScrollSequence({ id, frames: framesConfig, mode, eyebrow, lines,
 
   return (
     <section ref={section} aria-labelledby={id} className={still ? 'relative' : 'relative h-[250vh] md:h-[300vh]'}>
-      <div className={still ? `relative ${mode === 'hero' ? 'min-h-[100svh]' : 'min-h-[80svh]'} overflow-hidden` : 'sticky top-0 h-[100svh] overflow-hidden'}>
+      <div className={still ? `relative ${mode === 'hero' ? 'min-h-[100svh]' : 'min-h-[80svh]'} overflow-hidden bg-espresso` : 'sticky top-0 h-[100svh] overflow-hidden bg-espresso'}>
         {still
           ? <img src={frameSrc(set, set.n - 1)} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-          : <canvas ref={canvas} className="absolute inset-0 h-full w-full bg-espresso" aria-hidden />}
+          : (
+            <>
+              {/* Primer cuadro como imagen inmediata: se ve mientras llegan los demás (antes la portada quedaba negra) */}
+              <img src={frameSrc(set, 0)} alt="" decoding="async" aria-hidden
+                className={mobile ? 'absolute inset-x-0 top-0 w-full' : 'absolute inset-0 h-full w-full object-cover'} />
+              <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden />
+            </>
+          )}
         {/* Celular: oscuro abajo (el texto va abajo). Computadora: oscuro a la izquierda. */}
         <div className="absolute inset-0 bg-gradient-to-t from-espresso from-30% via-espresso/40 via-55% to-espresso/0 md:from-0% md:via-50% md:bg-gradient-to-r md:from-espresso/90 md:via-espresso/50 md:to-transparent" aria-hidden />
         <div className="relative h-full section flex flex-col justify-end md:justify-center pb-14 md:pb-0 pt-[var(--header-h)]">
