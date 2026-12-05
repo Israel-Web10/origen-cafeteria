@@ -1,10 +1,12 @@
 import { Fragment, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { assetUrl } from '../services/api';
 
 // Renderizador de Markdown LIMITADO y seguro: nunca interpreta HTML.
 // Soporta: ## / ### títulos, párrafos, listas "- ", citas "> ", **negrita**, *cursiva*,
-// y enlaces [texto](https://... | /ruta-interna). Cualquier otra cosa se muestra como texto.
-function inline(text: string, keyBase: string): ReactNode[] {
+// enlaces [texto](https://... | /ruta-interna) e imágenes en su propia línea: ![texto alternativo](/media/... "pie").
+// Cualquier otra cosa se muestra como texto.
+export function inline(text: string, keyBase: string): ReactNode[] {
   const out: ReactNode[] = [];
   const re = /(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)\s]+\))/g;
   let last = 0;
@@ -29,6 +31,17 @@ function inline(text: string, keyBase: string): ReactNode[] {
   return out;
 }
 
+export interface MdImage { alt: string; src: string; caption?: string }
+
+/** Imagen en una línea propia. Solo archivos de la web (/media), subidos (/uploads/public) o https://. */
+export function parseImageLine(line: string): MdImage | null {
+  const m = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/.exec(line.trim());
+  if (!m) return null;
+  const src = m[2];
+  const safe = /^\/(media|uploads\/public)\/[\w./-]+$/.test(src) && !src.includes('..') || /^https:\/\/[^\s"'<>]+$/.test(src);
+  return safe ? { alt: m[1], src, caption: m[3] || undefined } : null;
+}
+
 export function Markdown({ source, className = 'prose-origen' }: { source: string; className?: string }) {
   const blocks: ReactNode[] = [];
   const lines = source.replace(/\r\n/g, '\n').split('\n');
@@ -49,6 +62,12 @@ export function Markdown({ source, className = 'prose-origen' }: { source: strin
     if (line.startsWith('# ')) { flush(); blocks.push(<h2 key={blocks.length}>{inline(line.slice(2), `h${blocks.length}`)}</h2>); continue; }
     if (/^[-*] /.test(line)) { if (para.length || quote.length) flush(); list.push(line.slice(2)); continue; }
     if (line.startsWith('> ')) { if (para.length || list.length) flush(); quote.push(line.slice(2)); continue; }
+    const img = parseImageLine(line);
+    if (img) {
+      flush();
+      blocks.push(<figure key={`${blocks.length}i`}><img src={assetUrl(img.src)} alt={img.alt} loading="lazy" decoding="async" />{img.caption && <figcaption>{img.caption}</figcaption>}</figure>);
+      continue;
+    }
     if (list.length || quote.length) flush();
     para.push(line.trim());
   }

@@ -1114,5 +1114,12 @@
     "paused": "Por ahora no estamos recibiendo pedidos en línea.",
     "closed": "Estamos cerrados: los pedidos en línea se reciben en el horario de atención.",
     "closedUntil": "Estamos cerrados: recibimos pedidos en línea desde el {{day}} a las {{time}}."
+  },
+  "story": {
+    "chapter": "Capítulo {{n}} / {{total}}",
+    "start": "Comenzar el recorrido",
+    "index": "Capítulos de la historia",
+    "menu": "Ver la carta",
+    "visit": "Visítanos"
   }
 }

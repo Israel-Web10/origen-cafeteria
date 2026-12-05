@@ -35,7 +35,8 @@ function detectLowPower(): boolean {
   const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
   if (nav.connection?.saveData) return true;
   if (nav.connection?.effectiveType && /2g/.test(nav.connection.effectiveType)) return true;
-  if (nav.deviceMemory && nav.deviceMemory < 3) return true;
+  // deviceMemory se redondea (0.5, 1, 2, 4…): un Android de 3 GB informa 2. Solo los de 1 GB o menos van en modo ligero.
+  if (nav.deviceMemory && nav.deviceMemory <= 1) return true;
   return false;
 }
 

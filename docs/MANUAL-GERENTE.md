@@ -113,6 +113,20 @@ Edge, Firefox y Safari en iPhone con la app instalada, iOS 16.4 o superior):
    el propio navegador).
 5. Privacidad: el aviso no incluye datos personales del cliente, solo número y monto.
 
+## Editar «Nuestra historia»
+
+La página se arma sola a partir del texto de **Contenido → Nuestra historia** (en cada idioma):
+
+- El primer párrafo es la presentación de la portada.
+- Cada `## Título` empieza un capítulo; el último es el cierre a pantalla completa (por ejemplo «Gracias»).
+- `- **Selección** — texto` se ve como tarjeta (pon tres seguidas).
+- `> Una frase` se ve como frase grande que se ilumina al desplazar.
+- `![Descripción](/uploads/public/... "Pie de foto")` agrega una foto: sube la foto en **Imágenes**, copia su
+  dirección con *Copiar URL* y pégala ahí. Dos fotos seguidas se muestran escalonadas.
+
+Las fotos que trae el sistema son **ilustrativas** y lo dicen en su pie: cámbialas por fotos reales del local y del
+origen de tu café en cuanto las tengas. Escribe solo hechos verdaderos (fechas, nombres, productores).
+
 ## Presentar el proyecto
 
 **Panel → Presentación** tiene 10 diapositivas. En la computadora: ← → para avanzar y **F** (o el botón) para

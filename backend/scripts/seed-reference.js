@@ -47,6 +47,20 @@ async function main() {
         inserted += r.rowCount;
       }
     }
+    // "Nuestra historia" nueva (capítulos con animaciones): reemplaza la de versiones anteriores SOLO si nadie la
+    // editó (el texto sigue idéntico al original y no hay borrador pendiente)
+    const legacyHistory = require('../content/legacyHistory');
+    let upgraded = 0;
+    for (const [locale, oldBody] of Object.entries(legacyHistory)) {
+      const page = pages.history[locale];
+      const r = await client.query(
+        `UPDATE pages SET title = $3, body = $4, version = version + 1, updated_at = now()
+          WHERE slug = 'history' AND locale = $1 AND body = $2 AND draft_body IS NULL AND draft_title IS NULL`,
+        [locale, oldBody, page.title, page.body]
+      );
+      upgraded += r.rowCount;
+    }
+    if (upgraded) console.log(`"Nuestra historia" actualizada a la versión con capítulos (${upgraded} idioma/s).`);
     // Galería inicial: fotogramas ILUSTRATIVOS de los videos entregados por el propietario.
     // El gerente puede eliminarlos y subir fotos reales del local desde Imágenes.
     // Solo la PRIMERA vez: si después el gerente borra estas imágenes, un despliegue no debe volver a ponerlas

@@ -28,6 +28,7 @@ import { NotFound } from './pages/NotFound';
 
 // El panel administrativo se descarga solo cuando el personal entra en él.
 const AdminApp = lazy(() => import('./admin/AdminApp'));
+const HistoryPage = lazy(() => import('./pages/HistoryPage').then((m) => ({ default: m.HistoryPage })));  // Lenis y las animaciones solo se descargan al abrir la historia
 
 function Motion({ children }: { children: React.ReactNode }) {
   const calm = useCalmMotion();
@@ -50,7 +51,7 @@ export default function App() {
                     <Route path="/carta/:category" element={<Menu />} />
                     <Route path="/producto/:slug" element={<ProductDetail />} />
                     <Route path="/promociones" element={<Promotions />} />
-                    <Route path="/historia" element={<ContentPage slug="history" />} />
+                    <Route path="/historia" element={<Suspense fallback={<PageLoading />}><HistoryPage /></Suspense>} />
                     <Route path="/la-cafeteria" element={<ContentPage slug="facilities" />} />
                     <Route path="/preguntas-frecuentes" element={<ContentPage slug="faq" />} />
                     <Route path="/visitanos" element={<Visit />} />

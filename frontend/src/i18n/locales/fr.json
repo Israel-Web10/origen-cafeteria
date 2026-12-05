@@ -1114,5 +1114,12 @@
     "paused": "Nous ne prenons pas de commandes en ligne pour le moment.",
     "closed": "Nous sommes fermés : les commandes en ligne sont prises pendant les heures d’ouverture.",
     "closedUntil": "Nous sommes fermés : commandes en ligne à partir de {{day}} à {{time}}."
+  },
+  "story": {
+    "chapter": "Chapitre {{n}} / {{total}}",
+    "start": "Commencer le parcours",
+    "index": "Chapitres de l’histoire",
+    "menu": "Voir la carte",
+    "visit": "Nous rendre visite"
   }
 }

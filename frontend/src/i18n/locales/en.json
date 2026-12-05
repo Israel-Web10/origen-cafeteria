@@ -1114,5 +1114,12 @@
     "paused": "We are not taking online orders right now.",
     "closed": "We're closed: online orders are taken during opening hours.",
     "closedUntil": "We're closed: online orders open on {{day}} at {{time}}."
+  },
+  "story": {
+    "chapter": "Chapter {{n}} / {{total}}",
+    "start": "Start the journey",
+    "index": "Chapters of the story",
+    "menu": "See the menu",
+    "visit": "Visit us"
   }
 }

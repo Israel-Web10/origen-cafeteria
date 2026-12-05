@@ -13,30 +13,126 @@ const REVIEW = {
 };
 
 module.exports = {
+  // Nuestra historia: cada "## " es un capítulo de la página con animaciones (frontend/src/pages/HistoryPage.tsx).
+  // Las listas "- **Título** — texto" se ven como tarjetas, "> " como frase destacada e ![texto](/media/... "pie") como fotos.
   history: {
     es: { title: 'Nuestra historia', body: `ORIGEN nació de una idea sencilla: el café, el chocolate y el cacao merecen cuidado en cada paso, desde quien los cultiva hasta la taza.
 
-## De origen a taza
-Trabajamos con granos seleccionados y los preparamos al momento. Cada bebida se hace a mano, sin prisas.
+## El origen
+En los Yungas, el café crece en laderas empinadas, entre neblina y sol de altura, y madura despacio. En el norte amazónico de Bolivia, el cacao crece desde hace siglos; parte de él todavía es **silvestre**.
 
-## Cacao y chocolate
-Bolivia tiene una tradición cacaotera extraordinaria. Queremos que cada chocolate caliente cuente esa historia.
+Por eso nos llamamos ORIGEN: cada taza empieza mucho antes de llegar a la barra, en la tierra y en las manos de quienes la trabajan.
 
-*El gerente puede editar este texto desde el panel: Contenido → Nuestra historia.*` },
+![Cafetal de altura](/media/historia/cafetal.webp "Cafetal de altura · imagen ilustrativa")
+![Cosecha a mano](/media/historia/cosecha.webp "Cosecha a mano · imagen ilustrativa")
+
+## La receta
+No tenemos secretos: tenemos paciencia. Cada bebida sigue tres pasos que no se apuran.
+
+- **Selección** — Elegimos granos y cacao por su origen y su sabor.
+- **Tueste** — Un tueste atento saca los matices de cada grano: dulzor, cuerpo y aroma.
+- **Preparación** — Cada café y cada chocolate se prepara al momento, a mano.
+
+> Una buena taza no se apura: se cuida en cada paso.
+
+![Granos de café](/media/historia/granos.webp "Granos de café · imagen ilustrativa")
+![El tueste](/media/historia/tostado.webp "El tueste · imagen ilustrativa")
+
+## La casa
+Un espacio cálido para trabajar, conversar o simplemente bajar el ritmo. La barra está a la vista: queremos que veas cómo se prepara lo que vas a tomar.
+
+![La barra](/media/gallery/interior-barra.webp "La barra · imagen ilustrativa")
+![Un rincón tranquilo](/media/gallery/rincon-chimenea.webp "Un rincón tranquilo · imagen ilustrativa")
+
+## Futuro
+Queremos crecer sin perder el origen: más recetas con cacao boliviano, menos desperdicio y una relación cada vez más cercana con quienes cultivan.
+
+- **Productores cercanos** — Conocer a quienes cultivan y valorar su trabajo.
+- **Menos desperdicio** — Vasos y envases que se puedan reutilizar o reciclar.
+- **Cacao de nuestra tierra** — Nuevas bebidas y postres con cacao boliviano.
+
+![Cacao](/media/historia/cacao.webp "Cacao · imagen ilustrativa")
+
+## Gracias
+Gracias por elegirnos, por cada pedido y por cada conversación en nuestras mesas. **Esta historia también es tuya.**` },
     en: { title: 'Our story', body: `ORIGEN was born from a simple idea: coffee, chocolate and cacao deserve care at every step, from the grower to the cup.
 
-## From origin to cup
-We work with selected beans and prepare every drink to order, by hand.
+## The origin
+In the Yungas, coffee grows on steep slopes, between mist and high-altitude sun, and ripens slowly. In Bolivia's Amazonian north, cacao has grown for centuries; some of it is still **wild**.
 
-## Cacao and chocolate
-Bolivia has an extraordinary cacao tradition. We want every hot chocolate to tell that story.` },
+That is why we are called ORIGEN: every cup starts long before it reaches the counter, in the land and in the hands of those who work it.
+
+![High-altitude coffee farm](/media/historia/cafetal.webp "High-altitude coffee farm · illustrative image")
+![Hand harvest](/media/historia/cosecha.webp "Hand harvest · illustrative image")
+
+## The recipe
+We have no secrets, just patience. Every drink follows three steps that are never rushed.
+
+- **Selection** — We choose beans and cacao for their origin and flavour.
+- **Roasting** — A careful roast brings out each bean's nuances: sweetness, body and aroma.
+- **Preparation** — Every coffee and every chocolate is made to order, by hand.
+
+> A good cup is never rushed: it is cared for at every step.
+
+![Coffee beans](/media/historia/granos.webp "Coffee beans · illustrative image")
+![Roasting](/media/historia/tostado.webp "Roasting · illustrative image")
+
+## The house
+A warm space to work, talk or simply slow down. The counter is in plain view: we want you to see how your drink is made.
+
+![The counter](/media/gallery/interior-barra.webp "The counter · illustrative image")
+![A quiet corner](/media/gallery/rincon-chimenea.webp "A quiet corner · illustrative image")
+
+## Future
+We want to grow without losing our origin: more recipes with Bolivian cacao, less waste and an ever closer relationship with growers.
+
+- **Close to growers** — Knowing who grows our coffee and valuing their work.
+- **Less waste** — Cups and packaging that can be reused or recycled.
+- **Cacao from our land** — New drinks and desserts made with Bolivian cacao.
+
+![Cacao](/media/historia/cacao.webp "Cacao · illustrative image")
+
+## Thank you
+Thank you for choosing us, for every order and every conversation at our tables. **This story is yours too.**` },
     fr: { title: 'Notre histoire', body: `ORIGEN est né d'une idée simple : le café, le chocolat et le cacao méritent du soin à chaque étape, du producteur jusqu'à la tasse.
 
-## De l'origine à la tasse
-Nous travaillons avec des grains sélectionnés et préparons chaque boisson à la main, à la commande.
+## L'origine
+Dans les Yungas, le café pousse sur des pentes abruptes, entre brume et soleil d'altitude, et mûrit lentement. Dans le nord amazonien de la Bolivie, le cacao pousse depuis des siècles ; une partie est encore **sauvage**.
 
-## Cacao et chocolat
-La Bolivie possède une tradition cacaoyère extraordinaire. Chaque chocolat chaud raconte cette histoire.` },
+Voilà pourquoi nous nous appelons ORIGEN : chaque tasse commence bien avant d'arriver au comptoir, dans la terre et entre les mains de ceux qui la travaillent.
+
+![Caféière d'altitude](/media/historia/cafetal.webp "Caféière d'altitude · image d'illustration")
+![Récolte à la main](/media/historia/cosecha.webp "Récolte à la main · image d'illustration")
+
+## La recette
+Pas de secrets, seulement de la patience. Chaque boisson suit trois étapes qui ne se pressent pas.
+
+- **Sélection** — Nous choisissons grains et cacao pour leur origine et leur goût.
+- **Torréfaction** — Une torréfaction attentive révèle les nuances de chaque grain : douceur, corps et arôme.
+- **Préparation** — Chaque café et chaque chocolat est préparé à la minute, à la main.
+
+> Une bonne tasse ne se presse pas : on en prend soin à chaque étape.
+
+![Grains de café](/media/historia/granos.webp "Grains de café · image d'illustration")
+![La torréfaction](/media/historia/tostado.webp "La torréfaction · image d'illustration")
+
+## La maison
+Un lieu chaleureux pour travailler, discuter ou simplement ralentir. Le comptoir est à la vue de tous : nous voulons que vous voyiez comment se prépare votre boisson.
+
+![Le comptoir](/media/gallery/interior-barra.webp "Le comptoir · image d'illustration")
+![Un coin tranquille](/media/gallery/rincon-chimenea.webp "Un coin tranquille · image d'illustration")
+
+## Avenir
+Nous voulons grandir sans perdre notre origine : plus de recettes au cacao bolivien, moins de gaspillage et une relation toujours plus proche avec les producteurs.
+
+- **Proches des producteurs** — Connaître ceux qui cultivent et valoriser leur travail.
+- **Moins de gaspillage** — Des gobelets et emballages réutilisables ou recyclables.
+- **Cacao de notre terre** — De nouvelles boissons et desserts au cacao bolivien.
+
+![Cacao](/media/historia/cacao.webp "Cacao · image d'illustration")
+
+## Merci
+Merci de nous choisir, pour chaque commande et chaque conversation à nos tables. **Cette histoire est aussi la vôtre.**` },
   },
   facilities: {
     es: { title: 'La cafetería', body: `Un espacio cálido para trabajar, conversar o simplemente bajar el ritmo.

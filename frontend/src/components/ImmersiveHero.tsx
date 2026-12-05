@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, useAnimationControls, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { useConfig, useCalmMotion } from '../context/ConfigContext';
 import { assetUrl } from '../services/api';
+import { useAmbientParallax } from '../lib/ambientMotion';
 import { CacaoPod, ChocolateSquare, CoffeeBean, LogoMark, Steam } from './Brand';
 
 interface Decor { kind: 'bean' | 'pod' | 'choc'; x: string; y: string; z: number; size: string; r: number; delay: number; mobile?: boolean }
@@ -63,16 +64,7 @@ export function ImmersiveHero() {
     return () => { if (!w.requestIdleCallback) clearTimeout(id); };
   }, [calm, settings.hero_video_url]);
 
-  useEffect(() => {
-    if (calm) return;
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      px.set((e.clientX / window.innerWidth) * 2 - 1);
-      py.set((e.clientY / window.innerHeight) * 2 - 1);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
-  }, [calm, px, py]);
+  useAmbientParallax(px, py, !calm, ref);
 
   /** Avanza la cámara hacia el local y luego navega (la transición de página continúa el movimiento). */
   async function enter(to: string) {
@@ -175,17 +167,13 @@ export function ImmersiveHero() {
 }
 
 /** Cabecera con profundidad para páginas internas (imagen + parallax de scroll). */
-/** Video de fondo solo en pantallas medianas o grandes, sin "ahorro de datos" y sin movimiento reducido. */
+/** Video de fondo (también en el celular: ~1 MB) salvo con "ahorro de datos", conexión 2G/3G o movimiento reducido. */
 function useBackgroundVideo(enabled: boolean) {
   const [ok, setOk] = useState(false);
   useEffect(() => {
     if (!enabled) { setOk(false); return; }
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    const mq = window.matchMedia('(min-width: 768px)');
-    const update = () => setOk(mq.matches && !conn?.saveData);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    setOk(!conn?.saveData && !/(^|-)(2g|3g)$/.test(conn?.effectiveType || ''));
   }, [enabled]);
   return ok;
 }

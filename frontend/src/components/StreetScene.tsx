@@ -8,7 +8,7 @@
 //  - "Entrar": la cámara avanza hasta la puerta y la atraviesa (luego se ve el interior).
 //  - "Ubicación": la cámara se inclina hacia arriba hasta una vista aérea y el mapa se
 //    desplaza hasta el pin del local, antes de abrir la página Visítanos.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, useAnimationControls, useMotionValue, useSpring, useTransform } from 'framer-motion';
@@ -16,6 +16,7 @@ import { useConfig, useCalmMotion } from '../context/ConfigContext';
 import { assetUrl } from '../services/api';
 import { openStatus, parseHours } from '../lib/hours';
 import { Steam } from './Brand';
+import { useAmbientParallax } from '../lib/ambientMotion';
 
 function hourIn(timeZone: string) {
   const h = new Intl.DateTimeFormat('en-US', { timeZone, hour: '2-digit', hour12: false }).format(new Date());
@@ -146,16 +147,8 @@ export function StreetScene({ onEnter }: { onEnter: () => void }) {
   const far = { x: useSpring(useTransform(px, [-1, 1], [-8, 8]), { stiffness: 50, damping: 20 }), y: useSpring(useTransform(py, [-1, 1], [-4, 4]), { stiffness: 50, damping: 20 }) };
   const mid = { x: useSpring(useTransform(px, [-1, 1], [-20, 20]), { stiffness: 50, damping: 20 }), y: useSpring(useTransform(py, [-1, 1], [-8, 8]), { stiffness: 50, damping: 20 }) };
   const near = { x: useSpring(useTransform(px, [-1, 1], [-42, 42]), { stiffness: 50, damping: 20 }), y: useSpring(useTransform(py, [-1, 1], [-14, 14]), { stiffness: 50, damping: 20 }) };
-  useEffect(() => {
-    if (calm) return;
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      px.set((e.clientX / window.innerWidth) * 2 - 1);
-      py.set((e.clientY / window.innerHeight) * 2 - 1);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
-  }, [calm, px, py]);
+  const sceneRef = useRef<HTMLElement>(null);
+  useAmbientParallax(px, py, !calm, sceneRef);
 
   const withTimeout = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
 
@@ -181,7 +174,7 @@ export function StreetScene({ onEnter }: { onEnter: () => void }) {
   const sky = night ? ['#0e1530', '#2a2350', '#7a4a3a'] : ['#7fb3d9', '#bcd6e6', '#f2d6b0'];
 
   return (
-    <section className="relative h-[100svh] min-h-[620px] overflow-hidden text-cream" style={{ background: sky[0] }} aria-label={t('home.street.label')}>
+    <section ref={sceneRef} className="relative h-[100svh] min-h-[620px] overflow-hidden text-cream" style={{ background: sky[0] }} aria-label={t('home.street.label')}>
       <div className="absolute inset-0" style={{ perspective: '1100px', perspectiveOrigin: '50% 60%' }}>
         {/* Mapa (vista aérea) que aparece al buscar la ubicación */}
         <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={mapCam} style={{ transformOrigin: '50% 52%' }}>

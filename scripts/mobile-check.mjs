@@ -3,6 +3,7 @@
 //   node scripts/mobile-check.mjs http://localhost:4100 salida audit      todas las páginas: desbordes, imágenes rotas,
 //                                                                         errores de JavaScript y botones chicos + capturas
 //   node scripts/mobile-check.mjs http://localhost:4100 salida present    cada diapositiva de Panel → Presentación
+//   node scripts/mobile-check.mjs http://localhost:4100 salida scroll     una página (PAGE=/historia) vista a vista al desplazar
 //   node scripts/mobile-check.mjs http://localhost:4100 salida shots      capturas limpias para la presentación
 //                                                                         (frontend/public/presentacion/, ver docs/PRUEBAS.md)
 //   Argumentos opcionales al final: ancho y alto (por defecto 390 844). Navegador: variable CHROME.
@@ -179,6 +180,20 @@ if (MODE === 'audit') {
     if (r.tinyText) flags.push(`texto <11px: ${r.tinyText}`);
     console.log(`${r.name.padEnd(20)} h=${String(r.height).padStart(5)} ${flags.join('  ·  ') || 'OK'}`);
   }
+} else if (MODE === 'scroll') {
+  // Recorre una página desplazando de a 80 % de pantalla y guarda cada vista (animaciones al desplazar)
+  const page = process.env.PAGE || '/historia';
+  errors = [];
+  await go(page, 3500);
+  const total = await evaluate('document.documentElement.scrollHeight');
+  let i = 0;
+  for (let y = 0; y < total - H / 2 && i < 30; y += Math.round(H * 0.8), i++) {
+    await evaluate(`window.scrollTo(0, ${y})`);
+    await sleep(1600);
+    await shot(`scroll-${String(i + 1).padStart(2, '0')}`);
+  }
+  const over = await evaluate('document.documentElement.scrollWidth');
+  console.log(`${page}: ${i} vistas, alto ${total}px`, over > W ? `DESBORDA ${over}>${W}` : 'sin desborde', errors.length ? 'errores: ' + [...new Set(errors)].join(' || ') : 'sin errores');
 } else if (MODE === 'present') {
   // Cada diapositiva de la presentación, en el tamaño de pantalla indicado
   await evaluate(demoLogin);

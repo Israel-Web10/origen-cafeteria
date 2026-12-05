@@ -94,6 +94,9 @@
   .prose-origen ul { @apply list-disc pl-6 mb-4 space-y-1 text-charcoal/80; }
   .prose-origen blockquote { @apply border-l-4 border-gold bg-gold/10 px-4 py-3 rounded-r-lg mb-6 text-sm text-espresso; }
   .prose-origen a { @apply text-gold-dark underline; }
+  .prose-origen figure { @apply my-6; }
+  .prose-origen figure img { @apply w-full rounded-card; }
+  .prose-origen figcaption { @apply text-xs text-charcoal/55 mt-2; }
 }
 
 /* ---------- Escena inmersiva ---------- */
@@ -107,10 +110,24 @@
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
+/* ---------- Nuestra historia (pages/HistoryPage.tsx) ---------- */
+/* Lenis (desplazamiento suave con inercia) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+.text-outline { color: transparent; -webkit-text-stroke: 1.5px rgb(var(--c-gold) / 0.55); }
+@keyframes kenburns { from { transform: scale(1.04) translate3d(0, 0, 0); } to { transform: scale(1.16) translate3d(-2%, -1.5%, 0); } }
+.animate-kenburns { animation: kenburns 24s ease-in-out infinite alternate; }
+@keyframes scroll-cue { 0% { transform: scaleY(0); transform-origin: top; } 45% { transform: scaleY(1); transform-origin: top; } 55% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.animate-scroll-cue { animation: scroll-cue 2.2s ease-in-out infinite; }
+
 /* Modo ligero o movimiento reducido: sin animaciones continuas ni parallax */
 [data-lite='true'] .animate-steam,
 [data-lite='true'] .animate-float,
-[data-lite='true'] .animate-flicker { animation: none !important; }
+[data-lite='true'] .animate-flicker,
+[data-lite='true'] .animate-kenburns,
+[data-lite='true'] .animate-scroll-cue { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

@@ -6,14 +6,12 @@ import { useToast } from '../context/ToastContext';
 import { useCalmMotion, useConfig } from '../context/ConfigContext';
 import { errorMessage } from '../services/api';
 import * as authService from '../services/authService';
-import { LogoMark } from '../components/Brand';
 import { openStatus, parseHours } from '../lib/hours';
 
-// three.js solo se descarga en pantallas grandes y sin "movimiento reducido"
+// three.js se descarga solo sin "movimiento reducido" ni "ahorro de datos" (también en el celular)
 const Cup3D = lazy(() => import('../components/Cup3D'));
 const REMEMBER_KEY = 'origen_last_email';
 const wants3D = () => typeof window !== 'undefined'
-  && window.matchMedia('(min-width: 1024px)').matches
   && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
@@ -57,16 +55,16 @@ export function Login() {
   return (
     <div className="grid lg:grid-cols-[1.05fr_1fr] min-h-[calc(100vh-4rem)]">
       {/* Escena: la taza en 3D y datos reales del local */}
-      <section className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-espresso text-cream px-12 py-12">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-espresso text-cream px-6 pt-4 pb-7 sm:px-10 lg:px-12 lg:py-12">
         <div className="absolute inset-0 grain opacity-60 pointer-events-none" aria-hidden />
         <div className="absolute -right-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-gold/20 blur-3xl pointer-events-none" aria-hidden />
-        <div className="relative h-[24rem] -mx-6">
+        <div className="relative h-[13.5rem] sm:h-[17rem] lg:h-[24rem] -mx-6">
           {show3D && <Suspense fallback={null}><Cup3D className="absolute inset-0" /></Suspense>}
         </div>
         <div className="relative max-w-md">
-          <h2 className="font-display text-4xl leading-tight text-cream">{t('auth.hero.title')}</h2>
-          <p className="mt-3 text-cream/70">{t('auth.hero.text')}</p>
-          <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-cream/20 bg-cream/5 px-4 py-2 text-sm">
+          <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl leading-tight text-cream">{t('auth.hero.title')}</h2>
+          <p className="mt-2 lg:mt-3 text-sm lg:text-base text-cream/70">{t('auth.hero.text')}</p>
+          <p className="mt-4 lg:mt-6 inline-flex items-center gap-2 rounded-full border border-cream/20 bg-cream/5 px-4 py-2 text-sm">
             <span className={`h-2 w-2 rounded-full ${status.open ? 'bg-emerald-400' : 'bg-cream/40'}`} aria-hidden />
             {status.open
               ? t('hours.openNow', { time: status.closesAt })
@@ -76,9 +74,8 @@ export function Login() {
       </section>
 
       {/* Formulario */}
-      <section className="flex items-center justify-center px-4 py-12 sm:px-8">
+      <section className="flex items-center justify-center px-4 py-8 lg:py-12 sm:px-8">
         <div className="w-full max-w-md">
-          <div className="lg:hidden text-center mb-6"><LogoMark className="w-14 h-14 mx-auto" /></div>
           <h1 className="text-3xl mb-1">{t('auth.loginTitle')}</h1>
           <p className="text-charcoal/60 mb-6">{t('auth.hero.subtitle')}</p>
           <form onSubmit={(e) => { e.preventDefault(); enter('form'); }} className="card p-6 space-y-4">

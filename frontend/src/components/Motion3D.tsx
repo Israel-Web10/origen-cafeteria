@@ -3,12 +3,13 @@
 import { createElement, ReactNode, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  motion, MotionValue, useAnimationFrame, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform, useVelocity,
+  motion, MotionValue, useAnimationFrame, useMotionTemplate, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, useVelocity,
 } from 'framer-motion';
 import { useCalmMotion } from '../context/ConfigContext';
 import { CoffeeBean } from './Brand';
 
 const isMouse = (e: React.PointerEvent) => e.pointerType === 'mouse';
+const hoverNone = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches;
 
 /** Inclinación 3D que sigue al ratón, con un reflejo de luz. */
 export function Tilt3D({ children, className = '', max = 9, glare = true }: { children: ReactNode; className?: string; max?: number; glare?: boolean }) {
@@ -22,9 +23,19 @@ export function Tilt3D({ children, className = '', max = 9, glare = true }: { ch
   const gy = useTransform(py, (v) => `${v * 100}%`);
   const light = useMotionTemplate`radial-gradient(circle at ${gx} ${gy}, rgba(255,255,255,0.38), rgba(255,255,255,0) 55%)`;
   const glow = useSpring(0, { stiffness: 200, damping: 25 });
+  // Celular: la inclinación la marca la posición de la tarjeta en la pantalla mientras se desplaza
+  const box = useRef<HTMLDivElement>(null);
+  const [touch] = useState(hoverNone);
+  const { scrollYProgress } = useScroll({ target: box, offset: ['start end', 'end start'] });
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    if (!touch || calm) return;
+    py.set(1 - v);
+    px.set(0.5 + Math.sin(v * Math.PI * 2) * 0.22);
+    glow.set(Math.max(0, 1 - Math.abs(v - 0.5) * 2.6));
+  });
   if (calm) return <div className={className}>{children}</div>;
   return (
-    <div className={className} style={{ perspective: 900 }}>
+    <div ref={box} className={className} style={{ perspective: 900 }}>
       <motion.div
         className="relative h-full"
         style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}

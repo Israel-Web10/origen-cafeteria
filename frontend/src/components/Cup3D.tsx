@@ -67,6 +67,8 @@ export default function Cup3D({ className = '' }: { className?: string }) {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    // El lienzo ocupa su caja: con setSize(..., false) su tamaño CSS quedaba igual al del búfer (hasta 1,75× en celulares)
+    Object.assign(renderer.domElement.style, { display: 'block', width: '100%', height: '100%' });
     renderer.outputColorSpace = SRGBColorSpace;
     el.appendChild(renderer.domElement);
     renderer.domElement.setAttribute('aria-hidden', 'true');

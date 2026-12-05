@@ -26,13 +26,27 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
   capturas en `frontend/public/presentacion/` (273 KB en total). Cifras de la presentación al día (56 pruebas).
 - `npm run check:mobile` (`scripts/mobile-check.mjs`): revisión automática de 32 páginas en tamaño celular.
 
+- **«Nuestra historia» nueva**, contada como un recorrido: pantalla de entrada con el logo, portada con video, índice
+  de capítulos que sigue la lectura (barra de progreso en el celular), títulos que suben palabra por palabra, fotos
+  que se descubren y se mueven a distinta velocidad, tarjetas que entran desde los costados, una frase que se ilumina
+  al desplazar, fondos que alternan y un cierre con video. Desplazamiento suave con inercia (Lenis, MIT) con ratón.
+  Se arma desde *Contenido → Nuestra historia*; el texto nuevo (5 capítulos, es/en/fr) reemplaza al anterior solo si
+  nunca se editó. El editor de contenido acepta fotos: `![texto](/media/... "pie")`.
+- **Animaciones en el celular como en la computadora:** la taza 3D del login aparece también en el teléfono; la
+  fachada y la portada se mueven con el giroscopio (Android), con el dedo o con un vaivén suave; las tarjetas 3D se
+  inclinan y brillan al desplazar; los videos de fondo se ven en el celular salvo con ahorro de datos o 2G/3G.
+
 ### Cambiado
+- El «modo ligero» automático solo se activa en teléfonos de 1 GB de memoria o menos (antes, muchos Android de 3 GB
+  informaban 2 GB y se apagaban todas las animaciones).
 - Celular: la barra de filtros de la carta ocupa 3 filas en vez de 4 y es opaca; los filtros del panel van en dos
   columnas; la portada tiene un degradado detrás del título para leerlo sobre la fachada; enlaces del pie, "Quitar",
   "Vaciar carrito" y otros botones con al menos 24 px de alto.
 - La cámara del modelo 3D de Arquitectura se aleja sola en pantallas angostas para que entren todas las piezas.
 
 ### Corregido
+- Taza 3D y Arquitectura 3D en celulares de alta densidad: el lienzo se dibujaba hasta 1,75 veces más ancho que su
+  espacio (la taza aparecía corrida y recortada).
 - Arquitectura 3D: error de JavaScript en el primer cuadro (marca de tiempo anterior a la anterior → punto fuera
   de la curva); lo mismo se previno en la taza 3D.
 - Panel en el celular: el detalle de un pedido y la página Imágenes se salían de la pantalla.
