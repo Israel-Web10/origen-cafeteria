@@ -26,6 +26,10 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
   capturas en `frontend/public/presentacion/` (273 KB en total). Cifras de la presentación al día (56 pruebas).
 - `npm run check:mobile` (`scripts/mobile-check.mjs`): revisión automática de 32 páginas en tamaño celular.
 
+- **Portada de «Nuestra historia» como en la web de referencia:** queda fija y la leche cae en la taza al desplazar
+  (secuencia de `media/video/carta.mp4`); el título y la presentación se retiran línea por línea y aparece el índice.
+  Las listas de la historia se ven como **pasos unidos por una línea dorada que se dibuja** al bajar. El efecto vive en
+  `components/ScrollSequence.tsx` (lo usan la portada y la historia).
 - **«El ritual de cada taza»** en la portada: la sección queda fija y el latte art se forma cuadro a cuadro al
   desplazar (secuencia de 64 cuadros en computadora y 48 en celular, 0,8 y 0,5 MB, en un canvas), el título se
   enciende línea por línea y aparecen el texto y los botones. Se descarga solo al acercarse; con modo ligero, ahorro

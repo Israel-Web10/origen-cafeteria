@@ -19,6 +19,10 @@ import { PageLoading } from '../components/Loading';
 import { inline, parseImageLine, type MdImage } from '../components/Markdown';
 import { CacaoPod, ChocolateSquare, CoffeeBean, LogoMark } from '../components/Brand';
 import { isTouchDevice } from '../lib/ambientMotion';
+import { ScrollSequence, type SequenceFrames } from '../components/ScrollSequence';
+
+// Portada: la leche cae en la taza (cuadros de media/video/carta.mp4, generados con scripts/video-frames.mjs)
+const POUR: SequenceFrames = { desktop: { n: 64, dir: '/media/secuencia/vertido/d/' }, mobile: { n: 48, dir: '/media/secuencia/vertido/m/' } };
 
 // ---------- Contenido: Markdown → capítulos ----------
 type Card = { title?: string; text: string };
@@ -191,6 +195,50 @@ function ChapterSection({ chapter, index, total, calm }: { chapter: Chapter; ind
   );
 }
 
+const TONE_BG: Record<Tone, string> = { cream: 'bg-cream', espresso: 'bg-espresso', almond: 'bg-almond' };
+
+/**
+ * Pasos unidos por una línea dorada que se dibuja al desplazar (como el "Cómo funciona" de la referencia):
+ * horizontal en la computadora, vertical en el celular.
+ */
+function StepCards({ items, tone, calm, keyBase }: { items: Card[]; tone: Tone; calm: boolean; keyBase: string }) {
+  const th = TONES[tone];
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.55'] });
+  const line = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const cols = items.length >= 3 ? 3 : 2;
+  const inset = cols === 3 ? 'md:left-[16.66%] md:right-[16.66%]' : 'md:left-1/4 md:right-1/4';
+  return (
+    <div ref={ref} className="relative pt-6">
+      {/* Celular: línea vertical a la altura del centro de los círculos */}
+      <span aria-hidden className={`md:hidden absolute left-7 top-[calc(1.5rem+28px)] bottom-16 w-px ${tone === 'espresso' ? 'bg-cream/15' : 'bg-espresso/15'}`} />
+      {!calm && <motion.span aria-hidden style={{ scaleY: line }} className="md:hidden absolute left-7 top-[calc(1.5rem+28px)] bottom-16 w-[2px] -ml-px bg-gold origin-top" />}
+      {/* Computadora: línea horizontal entre el primer y el último círculo */}
+      <span aria-hidden className={`hidden md:block absolute top-[calc(1.5rem+28px)] h-px ${inset} ${tone === 'espresso' ? 'bg-cream/15' : 'bg-espresso/15'}`} />
+      {!calm && <motion.span aria-hidden style={{ scaleX: line }} className={`hidden md:block absolute top-[calc(1.5rem+28px)] h-[2px] -mt-px ${inset} bg-gold origin-left`} />}
+      <ol className={`relative grid gap-8 ${cols === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+        {items.map((c, j) => {
+          const Icon = CARD_ICONS[j % CARD_ICONS.length];
+          return (
+            <li key={j}>
+              <Reveal calm={calm} delay={j * 0.15} className="flex md:flex-col items-start md:items-center gap-5 md:gap-4 md:text-center">
+                <span className={`relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-gold text-gold ${TONE_BG[tone]}`} aria-hidden>
+                  <Icon className="h-6 w-6" />
+                </span>
+                <div className="md:max-w-xs">
+                  <p className={`text-xs font-semibold uppercase tracking-[0.25em] mb-1 ${th.eyebrow}`}>{String(j + 1).padStart(2, '0')}</p>
+                  {c.title && <h3 className={`font-display text-2xl mb-2 ${th.heading}`}>{c.title}</h3>}
+                  <p className={`leading-relaxed ${th.text}`}>{inline(c.text, `${keyBase}${j}`)}</p>
+                </div>
+              </Reveal>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
 function ChapterBlocks({ blocks, tone, calm }: { blocks: Block[]; tone: Tone; calm: boolean }) {
   const th = TONES[tone];
   return (
@@ -204,24 +252,7 @@ function ChapterBlocks({ blocks, tone, calm }: { blocks: Block[]; tone: Tone; ca
           );
         }
         if (b.kind === 'quote') return <ScrollQuote key={i} text={b.text} calm={calm} tone={tone} />;
-        if (b.kind === 'cards') {
-          return (
-            <div key={i} className={`grid gap-4 md:gap-6 ${b.items.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'} pt-4`}>
-              {b.items.map((c, j) => {
-                const Icon = CARD_ICONS[j % CARD_ICONS.length];
-                return (
-                  <Reveal key={j} calm={calm} from={j % 2 ? 'right' : 'left'} delay={j * 0.12} className="h-full">
-                    <article className={`h-full rounded-[1.5rem] p-6 md:p-8 ${th.card}`}>
-                      <span className="inline-grid h-12 w-12 place-items-center rounded-2xl bg-gold/20 text-gold mb-5" aria-hidden><Icon className="h-6 w-6" /></span>
-                      {c.title && <h3 className={`font-display text-2xl mb-2 ${th.cardHeading}`}>{c.title}</h3>}
-                      <p className={`leading-relaxed ${tone === 'almond' ? 'text-cream/80' : th.text}`}>{inline(c.text, `c${i}${j}`)}</p>
-                    </article>
-                  </Reveal>
-                );
-              })}
-            </div>
-          );
-        }
+        if (b.kind === 'cards') return <StepCards key={i} items={b.items} tone={tone} calm={calm} keyBase={`c${i}`} />;
         // Fotos: una sola, ancha; dos o más, escalonadas y a distinta velocidad
         if (b.images.length === 1) return <StoryImage key={i} image={b.images[0]} speed={0.6} calm={calm} className="max-w-4xl" />;
         return (
@@ -359,7 +390,7 @@ export function HistoryPage() {
         </AnimatePresence>,
         document.body,
       )}
-      <Story key={page.locale + page.version} title={page.title} story={story} intro={intro} calm={calm} lenis={lenis} />
+      <Story key={page.locale + page.version} title={page.title} story={story} calm={calm} lenis={lenis} />
     </>
   );
 }
@@ -368,21 +399,14 @@ export function HistoryPage() {
  * El recorrido. Se monta recién con el texto cargado: así la portada y los capítulos existen cuando se crean los
  * detectores de desplazamiento (si no, medían la página entera y el índice aparecía recién al final).
  */
-function Story({ title, story, intro, calm, lenis }: { title: string; story: { intro: string[]; chapters: Chapter[] }; intro: boolean; calm: boolean; lenis: React.MutableRefObject<Lenis | null> }) {
+function Story({ title, story, calm, lenis }: { title: string; story: { intro: string[]; chapters: Chapter[] }; calm: boolean; lenis: React.MutableRefObject<Lenis | null> }) {
   const { t } = useTranslation();
   const ids = useMemo(() => story.chapters.map((c) => c.id), [story]);
   const active = useActiveChapter(ids);
-  const hero = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const video = useStoryVideo(calm);
+  // El índice aparece cuando termina la portada (la secuencia fija del café)
   const [navVisible, setNavVisible] = useState(false);
-
-  // Portada: el texto sube y se desvanece; la imagen se acerca
-  const { scrollYProgress: heroProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] });
-  const heroY = useTransform(heroProgress, [0, 1], [0, -140]);
-  const heroOpacity = useTransform(heroProgress, [0, 0.7], [1, 0]);
-  const heroScale = useTransform(heroProgress, [0, 1], [1, 1.12]);
-  useMotionValueEvent(heroProgress, 'change', (v) => setNavVisible(v > 0.85));
   // Progreso de lectura de los capítulos (barra del celular). Al terminar la historia el índice se oculta para no tapar el pie.
   const { scrollYProgress: readProgress } = useScroll({ target: body, offset: ['start start', 'end end'] });
   const [atEnd, setAtEnd] = useState(false);
@@ -402,35 +426,19 @@ function Story({ title, story, intro, calm, lenis }: { title: string; story: { i
 
   return (
     <div className="bg-espresso">
-      {/* Portada */}
-      <section ref={hero} className="relative h-[100svh] min-h-[560px] overflow-hidden text-cream">
-        <motion.div className="absolute inset-0" style={calm ? undefined : { scale: heroScale }}>
-          {video
-            ? <video className="absolute inset-0 h-full w-full object-cover" src="/media/video/historia.mp4" poster="/media/video/historia-poster.webp" autoPlay muted loop playsInline aria-hidden />
-            : <img className={`absolute inset-0 h-full w-full object-cover ${calm ? '' : 'animate-kenburns'}`} src="/media/video/historia-poster.webp" alt="" />}
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-b from-espresso/60 via-espresso/35 to-espresso/90" aria-hidden />
-        <motion.div className="relative h-full section flex flex-col justify-end pb-20 md:pb-28 pt-[var(--header-h)]" style={calm ? undefined : { y: heroY, opacity: heroOpacity }}>
-          <motion.div initial={calm ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: intro ? 1.2 : 0.1 }}
-            className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-gold-light">
-            <LogoMark className="h-9 w-9" /> {t('content.eyebrow.history')}
-          </motion.div>
-          <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl leading-[0.98] max-w-4xl text-cream text-glow">
-            <RevealWords text={title} calm={calm} delay={intro ? 1.3 : 0.2} />
-          </h1>
-          {story.intro[0] && (
-            <motion.p initial={calm ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: intro ? 1.7 : 0.6 }}
-              className="mt-6 max-w-2xl text-lg md:text-xl text-cream/85">{inline(story.intro[0], 'intro')}</motion.p>
-          )}
-          {chapters[0] && (
-            <motion.button type="button" onClick={() => go(chapters[0].id)} initial={calm ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: intro ? 2 : 0.9 }}
-              className="mt-10 inline-flex w-fit items-center gap-4 text-sm font-semibold uppercase tracking-[0.2em] text-cream/90 hover:text-cream">
-              <span className="relative block h-12 w-px overflow-hidden bg-cream/20" aria-hidden><span className="absolute inset-0 bg-gold animate-scroll-cue" /></span>
-              {t('story.start')}
-            </motion.button>
-          )}
-        </motion.div>
-      </section>
+      {/* Portada: la leche cae en la taza y avanza con el desplazamiento; el título se retira línea por línea */}
+      <ScrollSequence id="historia-titulo" frames={POUR} mode="hero" headingLevel="h1" lines={title.split(' ')}
+        caption={t('home.latte.caption')} onProgress={(p) => setNavVisible(p > 0.97)}
+        eyebrow={<span className="flex items-center gap-3"><LogoMark className="h-9 w-9" /> {t('content.eyebrow.history')}</span>}>
+        {story.intro[0] && <p className="text-lg md:text-xl text-cream/85 leading-relaxed">{inline(story.intro[0], 'intro')}</p>}
+        {chapters[0] && (
+          <button type="button" onClick={() => go(chapters[0].id)}
+            className="mt-8 inline-flex w-fit items-center gap-4 text-sm font-semibold uppercase tracking-[0.2em] text-cream/90 hover:text-cream">
+            <span className="relative block h-12 w-px overflow-hidden bg-cream/20" aria-hidden><span className="absolute inset-0 bg-gold animate-scroll-cue" /></span>
+            {t('story.start')}
+          </button>
+        )}
+      </ScrollSequence>
 
       <div ref={body}>
         {middle.map((c, i) => <ChapterSection key={c.id} chapter={c} index={i} total={chapters.length} calm={calm} />)}
