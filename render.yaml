@@ -1,0 +1,66 @@
+# VISTA PREVIA PÚBLICA en Render (plan gratuito): https://<nombre>.onrender.com
+# Un solo servicio sirve la web y la API; la base es un PostgreSQL gratuito de Render.
+#
+# Qué es y qué NO es:
+#   - Datos de ejemplo (productos, pedidos simulados). El botón "Entrar como gerente (demostración)" del login abre
+#     el panel en SOLO LECTURA: el servidor rechaza cualquier cambio (DEMO_MODE=true).
+#   - No es la instalación del negocio: sin bucket S3 las fotos subidas se pierden al reiniciar, la base gratuita de
+#     Render vence a los 30 días y el servicio se duerme tras unos minutos sin visitas (la primera carga tarda).
+#   - Para el negocio real ver docs/DESPLIEGUE.md (VPS o Render de pago con S3/R2 y DEMO_MODE=false).
+#
+# Uso: en https://dashboard.render.com → New → Blueprint → elegir este repositorio. Render pide ADMIN_EMAIL
+# (opcional: si lo dejas vacío no se crea administrador). La contraseña ADMIN_PASSWORD la genera Render y se ve
+# en Environment del servicio; nunca va en el repositorio.
+services:
+  - type: web
+    name: origen-cafeteria-preview
+    runtime: node
+    plan: free
+    region: virginia   # la región de Render más cercana a Bolivia
+    buildCommand: npm ci --prefix backend --omit=dev && npm ci --prefix frontend --include=dev && npm run build --prefix frontend
+    startCommand: cd backend && node scripts/preview-start.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: origen-preview-db
+          property: connectionString
+      # URL interna de Render (misma red privada, sin salir a internet)
+      - key: DB_SSL
+        value: disable
+      - key: DB_POOL_MAX
+        value: "5"
+      - key: JOBS_DB_POOL_MAX
+        value: "2"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEMO_MODE
+        value: "true"
+      - key: SERVE_FRONTEND
+        value: ../frontend/dist
+      - key: STORAGE_DRIVER
+        value: local
+      - key: ALLOW_EPHEMERAL_STORAGE
+        value: "true"
+      # CLIENT_URL no hace falta: toma la dirección pública del servicio (RENDER_EXTERNAL_URL).
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        generateValue: true
+
+databases:
+  - name: origen-preview-db
+    plan: free
+    region: virginia   # la región de Render más cercana a Bolivia
+    databaseName: origen_preview
+    user: origen_preview
+    ipAllowList: []   # solo accesible desde los servicios de Render (no desde internet)

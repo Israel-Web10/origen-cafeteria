@@ -1,0 +1,28 @@
+# Servicio systemd para la API de ORIGEN (alternativa a Docker en un VPS).
+#   sudo cp deploy/systemd/origen-api.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now origen-api
+#   journalctl -u origen-api -f        # ver logs
+[Unit]
+Description=ORIGEN API
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=origen
+Group=origen
+WorkingDirectory=/opt/origen/backend
+EnvironmentFile=/opt/origen/backend/.env
+# Las migraciones NO se ejecutan al arrancar: el usuario de la app (origen_app) no puede crear tablas.
+# Antes de reiniciar tras una actualización:  sudo -u origen env DB_USER=origen_owner DB_PASSWORD=... npm run migrate
+ExecStart=/usr/bin/node src/cluster.js
+Restart=on-failure
+RestartSec=5
+# Endurecimiento
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/origen/backend/uploads
+
+[Install]
+WantedBy=multi-user.target

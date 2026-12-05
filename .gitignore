@@ -20,5 +20,21 @@ npm-debug.log*
 
 # Editor / OS
 .DS_Store
-.vscode/
+.vscode/*
+!.vscode/tasks.json
+!.vscode/extensions.json
 .idea/
+
+# Respaldos de base de datos (contienen datos personales: nunca al repositorio)
+*.dump
+*.dump.sha256
+backups/
+
+# Variables de producción del despliegue
+deploy/.env
+
+# Caché de TypeScript
+*.tsbuildinfo
+
+# Capturas de npm run check:mobile
+mobile-check/
