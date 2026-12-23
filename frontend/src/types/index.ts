@@ -14,9 +14,11 @@ export interface User {
   orders_count?: number;
   /** Sesión de demostración de solo lectura (vista previa pública) */
   demo?: boolean;
+  /** Doble factor activo (código de 6 dígitos al entrar) */
+  totp_enabled?: boolean;
 }
 
-export type Translations = Partial<Record<'en' | 'fr', { name?: string; description?: string; ingredients?: string }>>;
+export type Translations = Partial<Record<'en' | 'fr', { name?: string; description?: string; ingredients?: string; allergens?: string }>>;
 
 export interface Category {
   id: number;
@@ -57,6 +59,10 @@ export interface Promotion {
   translations: Translations;
 }
 
+export type TaxCategory = 'standard' | 'prepared' | 'zero';
+
+export interface TaxLine { code: string; rate: string; base_cents: number; amount_cents: number }
+
 export interface Product {
   id: number;
   category_id: number;
@@ -87,6 +93,8 @@ export interface Product {
   promotion?: Pick<Promotion, 'id' | 'name' | 'kind' | 'value' | 'ends_at' | 'translations'> | null;
   popularity?: number;
   max_by_ingredients?: number | null;
+  /** standard = gravado · prepared = preparado · zero = tasa 0 % */
+  tax_category?: TaxCategory;
   components?: { id: number; variant_id: number | null; inventory_item_id: number; quantity: string; item_name: string; unit: string }[];
 }
 
@@ -112,9 +120,13 @@ export interface DeliveryZone {
   cost_cents: number;
   estimated_time_minutes: number;
   active: boolean;
+  latitude?: string | number | null;
+  longitude?: string | number | null;
+  province?: string | null;
 }
 
-export type PaymentType = 'qr' | 'card' | 'cash';
+/** 'qr' ya no se ofrece: queda para mostrar pedidos antiguos */
+export type PaymentType = 'qr' | 'card' | 'cash' | 'interac' | 'terminal';
 
 export interface PaymentMethod {
   id: number;
@@ -131,6 +143,8 @@ export interface PaymentMethod {
     bank?: string;
     cash_on_pickup?: boolean;
     cash_on_delivery?: boolean;
+    interac_email?: string;
+    interac_autodeposit?: boolean;
   };
   translations: Translations;
   unavailable_reason?: 'no_provider' | null;
@@ -194,7 +208,13 @@ export interface Order {
   subtotal_cents: number;
   discount_cents: number;
   delivery_fee_cents: number;
+  tax_cents: number;
+  tax_included: boolean;
+  tax_region?: string | null;
+  tax_lines: TaxLine[];
   total_cents: number;
+  /** En efectivo se redondea a 5 centavos */
+  cash_total_cents?: number;
   display_currency?: string | null;
   display_rate?: string | null;
   status: OrderStatus;
@@ -216,7 +236,12 @@ export interface Quote {
   subtotal_cents: number;
   discount_cents: number;
   delivery_fee_cents: number;
+  tax_cents: number;
+  tax_included: boolean;
+  tax_region: string | null;
+  tax_lines: TaxLine[];
   total_cents: number;
+  cash_total_cents: number;
   delivery_zone: { id: number; name: string; estimated_time_minutes: number } | null;
 }
 
@@ -329,6 +354,8 @@ export interface Kpis {
   revenue_cents: number;
   billed_cents: number;
   delivery_cents: number;
+  tax_cents: number;
+  tax_paid_cents: number;
   discounts_cents: number;
   orders: number;
   paid_orders: number;
@@ -413,3 +440,27 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   entregado: [],
   cancelado: [],
 };
+
+// ---------- Chat y buzón ----------
+export type ChatStatus = 'bot' | 'waiting' | 'staff' | 'closed';
+export interface ChatOption { label: string; send?: string; href?: string; action?: 'human' | 'mailbox' }
+export interface ChatMessage { id: number; sender: 'client' | 'bot' | 'staff'; body: string; options: ChatOption[]; created_at: string; staff_name?: string | null }
+export interface ChatState { token: string; chat: { status: ChatStatus; name: string | null; has_contact: boolean }; messages: ChatMessage[] }
+export interface ChatThread {
+  id: number; name: string | null; contact: string | null; locale: Locale; status: ChatStatus; staff_unread: number;
+  last_message_at: string; created_at: string; last_body?: string | null; last_sender?: ChatMessage['sender'] | null;
+}
+export type FeedbackKind = 'sugerencia' | 'queja' | 'felicitacion';
+export type FeedbackStatus = 'nuevo' | 'en_proceso' | 'resuelto';
+export interface Feedback {
+  id: number; kind: FeedbackKind; message: string; name: string | null; contact: string | null; order_number: string | null; locale: Locale;
+  status: FeedbackStatus; staff_note: string | null; handled_by_name: string | null; created_at: string;
+}
+/** Resumen de impuestos del panel (GET /analytics/taxes) */
+export interface TaxSummary {
+  range: { from: string; lastDay: string }; currency: string;
+  lines: { region: string; code: string; rate: string; orders: number; base_cents: number; tax_cents: number }[];
+  net_cents: number; orders: number; untaxed_orders: number; collected_cents: number;
+  four_quarters_cents: number; threshold_cents: number; registered: boolean; tax_id: string | null; province: string;
+}
+export interface Pending { orders: number; payments: number; chats: number; feedback: number; last_order_id: number | null }

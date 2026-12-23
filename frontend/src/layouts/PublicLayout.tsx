@@ -7,9 +7,11 @@ import { CartDrawer } from '../components/CartDrawer';
 import { CookieBanner } from '../components/CookieBanner';
 import { PreviewBanner } from '../components/PreviewBanner';
 import { ScrollProgress } from '../components/ScrollProgress';
+import { PageCurtain } from '../components/PageCurtain';
 import { kindFor, pageVariants, TransitionKind } from '../lib/transitions';
 import { useCalmMotion } from '../context/ConfigContext';
 import { useTranslation } from 'react-i18next';
+import { HelpWidget } from '../components/HelpWidget';
 
 export function PublicLayout() {
   const { t } = useTranslation();
@@ -36,6 +38,7 @@ export function PublicLayout() {
     <div className="min-h-screen flex flex-col overflow-x-clip">
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] btn-primary">{t('a11y.skip')}</a>
       <ScrollProgress />
+      <PageCurtain />
       <Navbar overlay={overlay} />
       <main id="contenido" className={`relative flex-1 outline-none ${overlay ? '' : 'pt-[var(--header-h)]'}`} tabIndex={-1}>
         {/* popLayout: la página nueva se monta de inmediato y la anterior sale superpuesta.
@@ -56,6 +59,7 @@ export function PublicLayout() {
       </main>
       <Footer />
       <CartDrawer />
+      <HelpWidget />
       <CookieBanner />
       <PreviewBanner />
     </div>

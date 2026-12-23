@@ -4,11 +4,12 @@ import { useConfig } from '../context/ConfigContext';
 import { Logo } from './Brand';
 import { DAYS, parseHours } from '../lib/hours';
 import { openCookiePreferences } from './CookieBanner';
+import { openHelp } from '../lib/help';
 
 const safeUrl = (u?: string) => (u && /^https:\/\//.test(u) ? u : undefined);
 
 export function Footer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { settings, liteMode, setLiteMode } = useConfig();
   const hours = parseHours(settings.opening_hours);
   const name = settings.business_name || 'ORIGEN';
@@ -41,6 +42,7 @@ export function Footer() {
               ['/visitanos', 'nav.visit'], ['/seguimiento', 'nav.track'], ['/preguntas-frecuentes', 'nav.faq']].map(([to, key]) => (
               <li key={to}><Link to={to} className="inline-block py-1 hover:text-cream">{t(key)}</Link></li>
             ))}
+            <li><button type="button" onClick={() => openHelp('mailbox')} className="inline-block py-1 hover:text-cream">{t('mailbox.title')}</button></li>
           </ul>
         </nav>
 
@@ -75,7 +77,7 @@ export function Footer() {
         <div className="section py-5 flex flex-col md:flex-row gap-4 md:items-center justify-between text-xs text-cream/50">
           <p>
             © {new Date().getFullYear()} {settings.legal_name || name}
-            {settings.tax_id ? ` · NIT ${settings.tax_id}` : ''}
+            {settings.tax_id ? ` · ${i18n.language === 'fr' ? 'TPS/TVH' : 'GST/HST'} ${settings.tax_id}` : ''}
           </p>
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
             <li><Link to="/legal/privacy" className="inline-block py-1 hover:text-cream">{t('legal.privacy')}</Link></li>

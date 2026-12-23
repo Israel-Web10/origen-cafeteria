@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { DeliveryZone, ImageAsset, PaymentMethod, Settings } from '../../types';
 import * as content from '../../services/contentService';
@@ -12,14 +13,17 @@ import { DAYS, Hours, parseHours } from '../../lib/hours';
 import { Modal } from '../../components/Modal';
 import { Field, PageHeader, Tabs, Toggle } from '../ui';
 
-type Tab = 'business' | 'hours' | 'brand' | 'orders' | 'payments' | 'privacy';
+type Tab = 'business' | 'hours' | 'brand' | 'orders' | 'payments' | 'taxes' | 'privacy';
+const TABS: Tab[] = ['business', 'hours', 'brand', 'orders', 'payments', 'taxes', 'privacy'];
+const PROVINCES = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'YT', 'NT', 'NU'];
 const PALETTES = ['espresso', 'cacao', 'olivo', 'noche'];
 
 export function SettingsPage() {
   const { t } = useTranslation();
   const { notify } = useToast();
   const { config, reload } = useConfig();
-  const [tab, setTab] = useState<Tab>('business');
+  const [url] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => TABS.find((x) => x === url.get('tab')) ?? 'business');
   const [draft, setDraft] = useState<Settings>({});
   const [saving, setSaving] = useState(false);
   const saved = useMemo(() => config?.settings ?? {}, [config]);
@@ -53,14 +57,13 @@ export function SettingsPage() {
   return (
     <div className="max-w-5xl pb-24">
       <PageHeader title={t('admin.nav.settings')} subtitle={t('admin.settings.subtitle')} />
-      <Tabs value={tab} onChange={setTab} tabs={(['business', 'hours', 'brand', 'orders', 'payments', 'privacy'] as Tab[]).map((id) => ({ id, label: t(`admin.settings.tabs.${id}`) }))} />
+      <Tabs value={tab} onChange={setTab} tabs={TABS.map((id) => ({ id, label: t(`admin.settings.tabs.${id}`) }))} />
 
       {tab === 'business' && (
         <div className="card p-6 grid sm:grid-cols-2 gap-4">
           <Field label={t('admin.settings.businessName')}>{input('business_name', { maxLength: 80 })}</Field>
           <Field label={t('admin.settings.slogan')}>{input('slogan', { maxLength: 160 })}</Field>
           <Field label={t('admin.settings.legalName')}>{input('legal_name')}</Field>
-          <Field label={t('admin.settings.taxId')}>{input('tax_id')}</Field>
           <Field label={t('admin.settings.address')}>{input('address')}</Field>
           <Field label={t('admin.settings.city')}>{input('city')}</Field>
           <Field label={t('admin.settings.lat')} hint={t('admin.settings.latHint')}>{input('latitude', { inputMode: 'decimal' })}</Field>
@@ -106,13 +109,28 @@ export function SettingsPage() {
               <input className="input" inputMode="decimal" value={centsToInput(Number(draft.delivery_min_order_cents || 0))}
                 onChange={(e) => { const c = parseMoneyInput(e.target.value || '0'); if (c !== null) set('delivery_min_order_cents')(String(c)); }} />
             </Field>
-            <Toggle checked={draft.prices_include_tax === 'true'} onChange={(v) => set('prices_include_tax')(String(v))} label={t('admin.settings.pricesIncludeTax')} />
           </div>
           <Zones zones={config?.deliveryZones || []} onChanged={reload} />
         </div>
       )}
 
       {tab === 'payments' && <PaymentMethods />}
+
+      {tab === 'taxes' && (
+        <div className="space-y-6">
+          <section className="card p-6 grid sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2"><Toggle checked={draft.tax_enabled === 'true'} onChange={(v) => set('tax_enabled')(String(v))} label={t('admin.settings.tax.enabled')} /><p className="mt-1 text-xs text-charcoal/60">{t('admin.settings.tax.enabledHint')}</p></div>
+            <Field label={t('admin.settings.taxId')} hint={t('admin.settings.tax.numberHint')}>{input('tax_id', { placeholder: '123456789 RT0001' })}</Field>
+            <Field label={t('admin.settings.tax.province')} hint={t('admin.settings.tax.provinceHint')}>
+              <select className="input" value={draft.province || 'ON'} onChange={(e) => set('province')(e.target.value)}>{PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}</select>
+            </Field>
+            {draft.province === 'QC' && <Field label={t('admin.settings.tax.qst')}>{input('qst_number')}</Field>}
+            <div className="self-center"><Toggle checked={draft.prices_include_tax === 'true'} onChange={(v) => set('prices_include_tax')(String(v))} label={t('admin.settings.pricesIncludeTax')} /></div>
+            <div className="sm:col-span-2"><Field label={t('admin.settings.tax.footer')} hint={t('admin.settings.tax.footerHint')}>{input('invoice_footer', { maxLength: 300 })}</Field></div>
+          </section>
+          <p className="card border-l-4 border-l-gold p-4 text-sm text-charcoal/75">{t('admin.settings.tax.advice')}</p>
+        </div>
+      )}
 
       {tab === 'privacy' && (
         <div className="card p-6 grid sm:grid-cols-2 gap-4">
@@ -234,21 +252,21 @@ function Zones({ zones, onChanged }: { zones: DeliveryZone[]; onChanged: () => v
   const { t } = useTranslation();
   const { notify } = useToast();
   const { money } = useConfig();
-  const [editing, setEditing] = useState<{ id?: number; name: string; cost: string; eta: string; active: boolean } | null>(null);
+  const [editing, setEditing] = useState<{ id?: number; name: string; cost: string; eta: string; active: boolean; lat: string; lng: string } | null>(null);
   async function save() {
     if (!editing) return;
     const cost = parseMoneyInput(editing.cost || '0');
     if (!editing.name || cost === null) return;
-    try { await content.saveZone(editing.id ?? null, { name: editing.name, cost_cents: cost, estimated_time_minutes: Number(editing.eta) || 30, active: editing.active }); setEditing(null); onChanged(); }
+    try { await content.saveZone(editing.id ?? null, { name: editing.name, cost_cents: cost, estimated_time_minutes: Number(editing.eta) || 30, active: editing.active, latitude: editing.lat ? Number(editing.lat) : null, longitude: editing.lng ? Number(editing.lng) : null }); setEditing(null); onChanged(); }
     catch (e) { notify(errorMessage(e), 'error'); }
   }
   return (
     <section className="card p-6">
-      <div className="flex justify-between mb-3"><h2 className="text-xl">{t('admin.settings.zones')}</h2><button className="btn-outline btn-sm" onClick={() => setEditing({ name: '', cost: '0', eta: '30', active: true })}>+ {t('admin.settings.newZone')}</button></div>
+      <div className="flex justify-between mb-3"><h2 className="text-xl">{t('admin.settings.zones')}</h2><button className="btn-outline btn-sm" onClick={() => setEditing({ name: '', cost: '0', eta: '30', active: true, lat: '', lng: '' })}>+ {t('admin.settings.newZone')}</button></div>
       <ul className="divide-y divide-espresso/10 text-sm">{zones.map((z) => (
         <li key={z.id} className={`py-2 flex justify-between items-center ${!z.active ? 'opacity-50' : ''}`}>
           <span>{z.name} · {money(z.cost_cents)} · ~{z.estimated_time_minutes} min</span>
-          <button className="btn-ghost btn-sm" onClick={() => setEditing({ id: z.id, name: z.name, cost: centsToInput(z.cost_cents), eta: String(z.estimated_time_minutes), active: z.active })}>{t('common.edit')}</button>
+          <button className="btn-ghost btn-sm" onClick={() => setEditing({ id: z.id, name: z.name, cost: centsToInput(z.cost_cents), eta: String(z.estimated_time_minutes), active: z.active, lat: z.latitude != null ? String(z.latitude) : '', lng: z.longitude != null ? String(z.longitude) : '' })}>{t('common.edit')}</button>
         </li>
       ))}</ul>
       {editing && (
@@ -257,6 +275,10 @@ function Zones({ zones, onChanged }: { zones: DeliveryZone[]; onChanged: () => v
             <Field label={t('admin.fields.name')}><input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></Field>
             <Field label={t('admin.settings.zoneCost')}><input className="input" inputMode="decimal" value={editing.cost} onChange={(e) => setEditing({ ...editing, cost: e.target.value })} /></Field>
             <Field label={t('admin.settings.zoneEta')}><input type="number" className="input" value={editing.eta} onChange={(e) => setEditing({ ...editing, eta: e.target.value })} /></Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={t('admin.settings.lat')} hint={t('admin.settings.zoneMap')}><input className="input" inputMode="decimal" value={editing.lat} onChange={(e) => setEditing({ ...editing, lat: e.target.value })} placeholder="43.6487" /></Field>
+              <Field label={t('admin.settings.lng')}><input className="input" inputMode="decimal" value={editing.lng} onChange={(e) => setEditing({ ...editing, lng: e.target.value })} placeholder="-79.3716" /></Field>
+            </div>
             <Toggle checked={editing.active} onChange={(v) => setEditing({ ...editing, active: v })} label={t('admin.active')} />
           </div>
           <div className="flex justify-end gap-2 mt-6"><button className="btn-ghost" onClick={() => setEditing(null)}>{t('common.cancel')}</button><button className="btn-primary" onClick={save}>{t('common.save')}</button></div>
@@ -288,15 +310,15 @@ function PaymentMethods() {
 
   return (
     <div className="space-y-4">
-      {methods.map((m) => (
+      {methods.filter((m) => m.type !== 'qr' || m.active).map((m) => (
         <section key={m.id} className="card p-6">
           <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
             <h2 className="text-xl">{m.name} <span className="text-xs text-charcoal/50">({t(`payment.type.${m.type}`)})</span></h2>
             <Toggle checked={m.active} onChange={(v) => save(m, { active: v })} label={m.active ? t('admin.active') : t('admin.inactive')} />
           </div>
           {m.type === 'card' && (
-            <p className={`text-sm rounded-lg p-3 ${m.unavailable_reason ? 'bg-rose/10 text-rose' : 'bg-gold/10'}`}>
-              {m.unavailable_reason ? t('admin.settings.cardNoProvider') : t('admin.settings.cardTestMode')}
+            <p className={`text-sm rounded-lg p-3 ${m.unavailable_reason ? 'bg-rose/10 text-rose' : 'bg-gold/10'} mb-4`}>
+              {m.unavailable_reason ? t('admin.settings.cardNoProvider') : m.test_mode ? t('admin.settings.cardTestMode') : t('admin.settings.cardLive')}
             </p>
           )}
           {m.type === 'qr' && (
@@ -327,6 +349,12 @@ function InstructionsEditor({ method, onSave, canRename }: { method: PaymentMeth
   return (
     <div className="grid gap-3">
       {canRename && <Field label={t('admin.fields.name')}><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field>}
+      {method.type === 'interac' && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={t('admin.settings.interacEmail')} hint={t('admin.settings.interacHint')}><input type="email" className="input" value={c.interac_email || ''} onChange={(e) => setC({ ...c, interac_email: e.target.value })} /></Field>
+          <div className="self-center"><Toggle checked={c.interac_autodeposit ?? true} onChange={(v) => setC({ ...c, interac_autodeposit: v })} label={t('admin.settings.interacAuto')} /></div>
+        </div>
+      )}
       {(['instructions', 'instructions_en', 'instructions_fr'] as const).map((k) => (
         <Field key={k} label={`${t('admin.settings.instructions')} (${k === 'instructions' ? 'ES' : k.slice(-2).toUpperCase()})`}>
           <textarea className="input" maxLength={500} value={c[k] || ''} onChange={(e) => setC({ ...c, [k]: e.target.value })} />
@@ -338,7 +366,7 @@ function InstructionsEditor({ method, onSave, canRename }: { method: PaymentMeth
           <Toggle checked={c.cash_on_delivery ?? true} onChange={(v) => setC({ ...c, cash_on_delivery: v })} label={t('admin.settings.cashDelivery')} />
         </div>
       )}
-      <button className="btn-outline btn-sm w-fit" onClick={() => onSave({ instructions: c.instructions, instructions_en: c.instructions_en, instructions_fr: c.instructions_fr, cash_on_pickup: c.cash_on_pickup, cash_on_delivery: c.cash_on_delivery }, canRename ? name : undefined)}>{t('common.save')}</button>
+      <button className="btn-outline btn-sm w-fit" onClick={() => onSave({ instructions: c.instructions, instructions_en: c.instructions_en, instructions_fr: c.instructions_fr, cash_on_pickup: c.cash_on_pickup, cash_on_delivery: c.cash_on_delivery, ...(method.type === 'interac' ? { interac_email: c.interac_email?.trim() || '', interac_autodeposit: c.interac_autodeposit ?? true } : {}) }, canRename ? name : undefined)}>{t('common.save')}</button>
     </div>
   );
 }

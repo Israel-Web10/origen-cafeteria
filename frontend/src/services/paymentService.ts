@@ -23,5 +23,9 @@ export const review = (id: number, payload: { decision: 'verificado' | 'rechazad
 
 export const refund = (id: number, reason: string) => api.post(`/payments/${id}/refund`, { reason });
 
+/** Página segura de Stripe donde se paga con tarjeta, Apple Pay o Google Pay. */
+export const cardSession = (orderId: number, token?: string) =>
+  api.post<{ url: string }>(`/payments/orders/${orderId}/card-session`, { token }).then((r) => r.data.url);
+
 export const cardTest = (orderId: number, outcome: 'approved' | 'declined', token?: string) =>
   api.post<{ status: string; mode: 'test' }>(`/payments/orders/${orderId}/card-test`, { outcome, token }).then((r) => r.data);

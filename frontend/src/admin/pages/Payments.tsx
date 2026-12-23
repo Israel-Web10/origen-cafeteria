@@ -34,7 +34,7 @@ export function Payments() {
           <button key={s || 'all'} className={`chip ${status === s ? 'chip-on' : 'chip-off'}`} onClick={() => { setOffset(0); setStatus(s); }}>{s ? t(`paymentStatus.${s}`) : t('menu.all')}</button>
         ))}
         <select className="input !w-auto !py-1.5 ml-auto" value={method} onChange={(e) => { setOffset(0); setMethod(e.target.value as PaymentType | ''); }}>
-          <option value="">{t('admin.fields.paymentMethod')}</option>{(['qr', 'cash', 'card'] as const).map((m) => <option key={m} value={m}>{t(`payment.type.${m}`)}</option>)}
+          <option value="">{t('admin.fields.paymentMethod')}</option>{(['card', 'interac', 'terminal', 'cash', 'qr'] as const).map((m) => <option key={m} value={m}>{t(`payment.type.${m}`)}</option>)}
         </select>
       </div>
       {!data ? <PageLoading /> : data.payments.length === 0 ? <p className="card p-8 text-center text-charcoal/60">{t('admin.payments.empty')}</p> : (

@@ -82,7 +82,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   }, [reload]);
 
   const settings = config?.settings ?? {};
-  const baseCurrency = config?.currencies.find((c) => c.is_base)?.code ?? 'BOB';
+  const baseCurrency = config?.currencies.find((c) => c.is_base)?.code ?? 'CAD';
 
   // Paleta y favicon definidos por el gerente (solo opciones seguras)
   useEffect(() => {

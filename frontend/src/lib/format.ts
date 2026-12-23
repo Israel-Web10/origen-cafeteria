@@ -1,15 +1,16 @@
 import type { ExchangeRate, Locale, Translations } from '../types';
 
-const LOCALE_TAG: Record<Locale, string> = { es: 'es-BO', en: 'en-US', fr: 'fr-FR' };
-export const localeTag = (l: string) => LOCALE_TAG[(l as Locale)] || 'es-BO';
+const LOCALE_TAG: Record<Locale, string> = { es: 'es-US', en: 'en-CA', fr: 'fr-CA' };
+export const localeTag = (l: string) => LOCALE_TAG[(l as Locale)] || 'en-CA';
 
 const SYMBOLS: Record<string, string> = { BOB: 'Bs', USD: 'US$', EUR: '€', CAD: 'CA$' };
 
 /** Formatea centavos (enteros) en la moneda indicada sin usar aritmética float acumulada. */
-export function formatMoney(cents: number, currency = 'BOB', locale = 'es', symbol?: string): string {
+export function formatMoney(cents: number, currency = 'CAD', locale = 'es', symbol?: string): string {
   const value = new Intl.NumberFormat(localeTag(locale), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
   const sym = symbol || SYMBOLS[currency] || currency;
-  return locale === 'fr' ? `${value} ${sym}` : `${sym} ${value}`;
+  if (locale === 'fr') return `${value} ${currency === 'CAD' ? '$ CA' : sym}`; // "5,25 $ CA", como se escribe en Canadá
+  return currency === 'BOB' ? `${sym} ${value}` : `${sym}${value}`;
 }
 
 /**
@@ -45,11 +46,23 @@ export function formatPercent(n: number | null | undefined, locale = 'es') {
   return new Intl.NumberFormat(localeTag(locale), { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(n);
 }
 
+/** "hace 5 min", "hace 2 h", "hace 3 d" */
+export function timeAgo(iso: string, locale = 'es') {
+  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  const [n, unit]: [number, Intl.RelativeTimeFormatUnit] = min < 60 ? [min, 'minute'] : min < 1440 ? [Math.round(min / 60), 'hour'] : [Math.round(min / 1440), 'day'];
+  return new Intl.RelativeTimeFormat(localeTag(locale), { style: 'narrow', numeric: 'auto' }).format(-n, unit);
+}
+
+/** Nombre del impuesto como aparece en una factura canadiense: en francés HST es TVH, GST es TPS y QST es TVQ. */
+const TAX_FR: Record<string, string> = { HST: 'TVH', GST: 'TPS', QST: 'TVQ', PST: 'TVP', RST: 'TVD' };
+export const taxLabel = (code: string, rate: string, locale = 'es') =>
+  `${locale === 'fr' ? TAX_FR[code] ?? code : code} ${formatNumber(Number(rate), locale, 3)}${locale === 'en' ? '%' : ' %'}`;
+
 /** Texto traducido de una entidad del catálogo con fallback al español. */
 export function tr<T extends { name: string; description?: string | null; translations?: Translations }>(
   entity: T | null | undefined,
   locale: string,
-  field: 'name' | 'description' | 'ingredients' = 'name'
+  field: 'name' | 'description' | 'ingredients' | 'allergens' = 'name'
 ): string {
   if (!entity) return '';
   const t = locale !== 'es' ? entity.translations?.[locale as 'en' | 'fr']?.[field] : undefined;

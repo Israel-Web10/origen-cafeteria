@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import type { Category, ImageAsset, Product, Promotion } from '../types';
 import * as catalog from '../services/catalogService';
 import { listImages } from '../services/contentService';
+import { ChocolateHero } from '../components/ChocolateHero';
+import { WordMarquee } from '../components/WordMarquee';
+import { ExpandingPanels } from '../components/ExpandingPanels';
 import { ImmersiveHero } from '../components/ImmersiveHero';
 import { StreetScene } from '../components/StreetScene';
 import { ProductCard } from '../components/ProductCard';
@@ -15,12 +18,11 @@ import { HowToOrder } from '../components/HowToOrder';
 import { LatteSequence } from '../components/LatteSequence';
 import { Lightbox } from '../components/Lightbox';
 import { FloatingBeans, Magnetic, RevealText, Tilt3D, VelocityMarquee } from '../components/Motion3D';
-import { CacaoPod, CoffeeBean, ChocolateSquare } from '../components/Brand';
+import { CacaoPod, CoffeeBean } from '../components/Brand';
 import { useConfig, useCalmMotion } from '../context/ConfigContext';
 import { assetUrl } from '../services/api';
 import { formatDate, tr } from '../lib/format';
 import { openStatus, parseHours } from '../lib/hours';
-import { staggerContainer, staggerItem } from '../lib/transitions';
 
 function Reveal({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   const calm = useCalmMotion();
@@ -31,11 +33,12 @@ function Reveal({ children, className = '' }: { children: React.ReactNode; class
   );
 }
 
-const CATEGORY_ART = [CoffeeBean, CacaoPod, ChocolateSquare];
-
 export function Home() {
   const { t, i18n } = useTranslation();
   const { settings } = useConfig();
+  const navigate = useNavigate();
+  // null = cargando · [] = la carta no tiene tabletas (se muestra la portada de la cafetería)
+  const [bars, setBars] = useState<Product[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [featured, setFeatured] = useState<Product[] | null>(null);
   const [popular, setPopular] = useState<Product[]>([]);
@@ -60,15 +63,17 @@ export function Home() {
       catalog.listProducts({ sort: 'popular', limit: 8 }),
       catalog.listPromotions(),
       listImages('facility').catch(() => []),
+      catalog.listProducts({ category: 'tabletas', limit: 6 }).catch(() => []),
     ])
-      .then(([cats, feat, pop, pr, imgs]) => {
+      .then(([cats, feat, pop, pr, imgs, choc]) => {
+        setBars(choc);
         setCategories(cats);
         setFeatured(feat);
         setPopular(pop.filter((p) => (p.popularity ?? 0) > 0));
         setPromos(pr);
         setGallery(imgs);
       })
-      .catch(() => { setFailed(true); setFeatured([]); });
+      .catch(() => { setFailed(true); setFeatured([]); setBars([]); });
   }, []);
 
   // Fotos de productos reales para la cinta (destacados + populares, sin repetir)
@@ -80,16 +85,23 @@ export function Home() {
   const hours = parseHours(settings.opening_hours);
   const status = openStatus(hours, settings.timezone);
   const lang = i18n.language;
+  const street = settings.street_scene_enabled !== 'false';
 
   return (
     <div>
-      {settings.street_scene_enabled !== 'false' && !inside ? (
+      {bars === null ? (
+        <div className="h-[100svh] bg-espresso" aria-busy="true" />
+      ) : bars.length > 0 ? (
+        <ChocolateHero bars={bars} />
+      ) : street && !inside ? (
         <StreetScene onEnter={enter} />
       ) : (
         <motion.div initial={inside ? { opacity: 0, scale: 1.08 } : false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}>
           <ImmersiveHero />
         </motion.div>
       )}
+
+      <WordMarquee rows={[t('chocolate.marquee1'), t('chocolate.marquee2'), t('chocolate.marquee3')]} />
 
       {/* Categorías: la puerta a cada espacio de la carta */}
       <section id="explorar" className="section pt-20 pb-10">
@@ -98,27 +110,10 @@ export function Home() {
           <RevealText text={t('home.exploreTitle')} className="text-3xl md:text-5xl mb-8" />
         </Reveal>
         {failed && <p className="text-rose">{t('errors.network_error')}</p>}
-        <motion.ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4" variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}>
-          {categories.map((c, i) => {
-            const Art = CATEGORY_ART[i % CATEGORY_ART.length];
-            return (
-              <motion.li key={c.id} variants={staggerItem}>
-                <Tilt3D>
-                <Link to={`/carta/${c.slug}`} className="group relative block aspect-[4/5] rounded-card overflow-hidden bg-espresso shadow-soft">
-                  {c.image_url
-                    ? <img src={assetUrl(c.image_url)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-110 transition-transform duration-700" loading="lazy" />
-                    : <Art className="absolute -right-4 -bottom-4 w-28 opacity-40 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-700" />}
-                  <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/30 to-transparent" />
-                  <div className="absolute bottom-0 p-4">
-                    <h3 className="text-cream text-xl leading-tight">{tr(c, lang)}</h3>
-                    {c.product_count ? <p className="text-cream/60 text-xs mt-1">{t('home.productCount', { count: c.product_count })}</p> : null}
-                  </div>
-                </Link>
-                </Tilt3D>
-              </motion.li>
-            );
-          })}
-        </motion.ul>
+        <ExpandingPanels items={categories.map((c) => ({
+          id: c.id, to: `/carta/${c.slug}`, title: tr(c, lang), text: tr(c, lang, 'description'), image: assetUrl(c.image_url),
+          note: c.product_count ? t('home.productCount', { count: c.product_count }) : undefined,
+        }))} />
       </section>
 
       {/* Cinta de la carta: se acelera y se inclina con la velocidad del scroll */}
@@ -216,6 +211,9 @@ export function Home() {
           <Lightbox images={gallery.map((g) => ({ src: assetUrl(g.url) ?? '', alt: g.alt_text || '', illustrative: g.is_illustrative }))} index={photo} onClose={() => setPhoto(null)} />
         </section>
       )}
+
+      {/* La calle del local: con la portada de chocolate, la fachada invita a visitarnos */}
+      {street && !!bars?.length && <StreetScene as="h2" onEnter={() => navigate('/la-cafeteria')} />}
 
       {/* Visítanos */}
       <section className="section py-16">

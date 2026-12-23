@@ -54,7 +54,7 @@ export function ProductDetail() {
       </nav>
       <div className="grid md:grid-cols-2 gap-10">
         <div>
-          <motion.div layoutId={`product-${product.id}`} className="aspect-square rounded-card overflow-hidden bg-almond shadow-lift" initial={calm ? false : { scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+          <motion.div data-product-visual layoutId={`product-${product.id}`} className="aspect-square rounded-card overflow-hidden bg-almond shadow-lift" initial={calm ? false : { scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
             {image ? <img src={assetUrl(image)} alt={name} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><LogoMark className="w-24 h-24 opacity-60" /></div>}
           </motion.div>
           {gallery.length > 1 && (
@@ -72,13 +72,13 @@ export function ProductDetail() {
           <h1 className="text-4xl md:text-5xl mt-3 mb-3">{name}</h1>
           {product.description && <p className="text-lg text-charcoal/70">{tr(product, lang, 'description')}</p>}
           <dl className="grid grid-cols-2 gap-3 mt-6 text-sm">
-            {product.prep_time_minutes ? <div className="card p-3"><dt className="label">{t('product.prep')}</dt><dd>{t('product.prepTime', { min: product.prep_time_minutes })}</dd></div> : null}
+            {(product.prep_time_minutes ?? 0) > 1 ? <div className="card p-3"><dt className="label">{t('product.prep')}</dt><dd>{t('product.prepTime', { min: product.prep_time_minutes })}</dd></div> : null}
             {product.stock !== null && <div className="card p-3"><dt className="label">{t('product.availability')}</dt><dd>{product.stock > 0 ? t('product.inStock', { count: product.stock }) : t('product.soldOut')}</dd></div>}
           </dl>
           {(product.ingredients || product.translations?.[lang as 'en' | 'fr']?.ingredients) && (
             <div className="mt-6"><h2 className="label">{t('product.ingredients')}</h2><p className="text-sm text-charcoal/70">{tr(product, lang, 'ingredients')}</p></div>
           )}
-          {product.allergens && <div className="mt-4"><h2 className="label">{t('product.allergens')}</h2><p className="text-sm text-charcoal/70">{product.allergens}</p></div>}
+          {product.allergens && <div className="mt-4"><h2 className="label">{t('product.allergens')}</h2><p className="text-sm text-charcoal/70">{tr(product, lang, 'allergens')}</p></div>}
           <div className="card p-5 mt-6"><AddToCartForm product={product} /></div>
           {product.tags.length > 0 && <p className="text-xs text-charcoal/50 mt-4">{product.tags.map((tag) => `#${tag}`).join(' ')}</p>}
         </div>

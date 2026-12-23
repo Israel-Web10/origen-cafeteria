@@ -20,7 +20,8 @@
     "saving": "Enregistrement…",
     "sending": "Envoi…",
     "view": "Voir",
-    "viewAll": "Tout voir"
+    "viewAll": "Tout voir",
+    "back": "Retour"
   },
   "nav": {
     "home": "Accueil",
@@ -181,7 +182,8 @@
     "allergens": "Allergènes",
     "related": "Vous aimerez aussi",
     "notFound": "Produit introuvable",
-    "viewImage": "Voir l'image"
+    "viewImage": "Voir l'image",
+    "added": "Ajouté"
   },
   "cart": {
     "title": "Votre panier",
@@ -205,7 +207,8 @@
     "view": "Voir",
     "summary": "Récapitulatif",
     "keepShopping": "Continuer mes achats",
-    "serverCalculated": "Prix, remises et total calculés par le système à l'instant."
+    "serverCalculated": "Prix, remises et total calculés par le système à l'instant.",
+    "taxIncluded": "(incluse)"
   },
   "checkout": {
     "title": "Finaliser la commande",
@@ -225,17 +228,17 @@
     "chooseZone": "Choisissez votre zone",
     "address": "Adresse",
     "reference": "Repère",
-    "referencePlaceholder": "Ex. : portail vert, sonnette 2…",
+    "referencePlaceholder": "Ex. : app. 1204, code d’entrée…",
     "payment": "Paiement",
     "noMethods": "Aucun moyen de paiement disponible pour le moment.",
     "methodHint": {
-      "qr": "Payez avec votre application bancaire ; nous vérifions le paiement.",
-      "cash": "Payez au retrait ou à la livraison.",
-      "card": "Paiement par carte."
+      "cash": "Au retrait ou à la livraison.",
+      "card": "Crédit, débit, Apple Pay ou Google Pay.",
+      "interac": "Virement depuis votre appli bancaire.",
+      "terminal": "Interac Débit ou carte au retrait."
     },
     "testMode": "MODE TEST",
     "testModeText": "Simulateur de test : aucun argent réel n'est débité.",
-    "qrAfter": "Après confirmation, vous pourrez indiquer la référence et joindre le justificatif.",
     "chargeCurrency": "Le paiement est effectué en {{currency}}.",
     "observations": "Remarques",
     "observationsPlaceholder": "Ex. : sans sucre, lait d'amande…",
@@ -255,7 +258,9 @@
       "zone": "Choisissez une zone de livraison.",
       "method": "Choisissez un moyen de paiement.",
       "accept": "Vous devez accepter les conditions pour continuer."
-    }
+    },
+    "interacAfter": "Après confirmation, vous verrez le courriel pour le virement et pourrez saisir le numéro de confirmation.",
+    "cashRounded": "En espèces : {{total}}. Au Canada, le total est arrondi à 5 cents."
   },
   "order": {
     "thanks": "Merci pour votre commande !",
@@ -265,11 +270,10 @@
     "autoRefresh": "Cette page se met à jour automatiquement.",
     "limitedView": "Vue réduite : utilisez le lien reçu lors de la commande ou connectez-vous pour voir le détail.",
     "receipt": "Reçu de commande",
-    "notInvoice": "Ceci n'est pas une facture fiscale.",
     "customer": "Client",
     "product": "Produit",
     "qty": "Qté",
-    "displayRate": "Référence : taux appliqué 1 BOB = {{rate}} {{currency}}",
+    "displayRate": "Référence : taux de change appliqué 1 {{base}} = {{rate}} {{currency}}",
     "print": "Imprimer",
     "copyLink": "Copier le lien",
     "linkCopied": "Lien copié.",
@@ -278,13 +282,15 @@
     "cancelText": "Possible uniquement tant qu'elle est en attente. Action irréversible.",
     "cancelled": "Commande annulée.",
     "verifyTitle": "Vérifiez votre commande",
-    "verifyText": "Pour voir la commande {{number}}, saisissez les 4 derniers chiffres du téléphone utilisé."
+    "verifyText": "Pour voir la commande {{number}}, saisissez les 4 derniers chiffres du téléphone utilisé.",
+    "receiptNote": "La facture avec taxes se télécharge ci-dessous en PDF.",
+    "invoice": "Télécharger la facture (PDF)"
   },
   "payment": {
     "title": "Finalisez votre paiement",
     "amount": "Montant à payer",
     "reference": "Référence / n° d'opération",
-    "proof": "Justificatif (image)",
+    "proof": "Preuve (image, facultatif)",
     "chooseFile": "Choisir une image",
     "proofHint": "JPG, PNG ou WEBP, 5 Mo max. Visible uniquement par le personnel autorisé.",
     "send": "Envoyer les données du paiement",
@@ -302,10 +308,23 @@
     "simulateOk": "Simuler un paiement accepté",
     "simulateFail": "Simuler un paiement refusé",
     "type": {
-      "qr": "QR bancaire",
+      "qr": "QR (anciennes commandes)",
       "cash": "Espèces",
-      "card": "Carte"
-    }
+      "card": "Carte",
+      "interac": "Virement Interac",
+      "terminal": "Terminal en boutique"
+    },
+    "interacTo": "Envoyez le virement à",
+    "interacMessage": "Écrivez dans le message",
+    "autodeposit": "Dépôt automatique activé : aucune question de sécurité.",
+    "noAutodeposit": "Si votre banque demande une question de sécurité, donnez-nous la réponse par téléphone, pas dans le message.",
+    "copy": "Copier",
+    "terminalText": "Payez au terminal lors du retrait.",
+    "payCard": "Payer par carte",
+    "cardBack": "Vous êtes revenu sans payer. Votre commande est conservée et vous pouvez réessayer.",
+    "stripeNote": "La page sécurisée de Stripe s’ouvre. Nous ne voyons ni ne conservons les données de votre carte.",
+    "confirming": "Confirmation de votre paiement…",
+    "confirmingText": "Cela prend généralement quelques secondes. La page s’actualise seule."
   },
   "status": {
     "pendiente": "En attente",
@@ -357,9 +376,9 @@
     "acceptPrivacy": "J'ai lu la",
     "registered": "Compte créé !",
     "hero": {
-      "title": "Votre café habituel, en un clic.",
-      "text": "Connectez-vous pour voir vos commandes, recommander votre favori ou, si vous faites partie de l’équipe, ouvrir le panneau.",
-      "subtitle": "Avec votre e-mail et votre mot de passe."
+      "title": "Entrez, le chocolat est prêt.",
+      "text": "Connectez-vous pour voir vos commandes et reprendre votre favori. Membre de l’équipe ? Ouvrez le panneau.",
+      "subtitle": "Avec votre courriel et votre mot de passe."
     },
     "show": "Voir",
     "hide": "Masquer",
@@ -372,6 +391,14 @@
       "title": "Démo du panneau",
       "text": "Découvrez le panneau du gérant avec des données d’exemple. Lecture seule : rien ne peut être modifié.",
       "cta": "Entrer dans la démo"
+    },
+    "totp": {
+      "title": "Encore une étape",
+      "text": "Saisissez le code à 6 chiffres de votre application d’authentification.",
+      "code": "Code",
+      "backup": "Téléphone perdu ? Utilisez un de vos codes de secours.",
+      "back": "Retour",
+      "cta": "Vérifier et entrer"
     }
   },
   "profile": {
@@ -389,7 +416,24 @@
     "delete": "Supprimer mon compte",
     "deleteTitle": "Supprimer votre compte ?",
     "deleteText": "Vos coordonnées seront effacées. Saisissez votre mot de passe pour confirmer.",
-    "deleted": "Votre compte a été supprimé."
+    "deleted": "Votre compte a été supprimé.",
+    "twoFactor": {
+      "title": "Vérification en deux étapes",
+      "active": "Active",
+      "inactive": "Inactive",
+      "text": "Demande un code de votre téléphone en plus du mot de passe.",
+      "staffText": "Recommandée pour qui gère la boutique : même avec votre mot de passe, personne ne peut entrer sans votre téléphone.",
+      "start": "Activer",
+      "scan": "Scannez le code avec Google Authenticator, Microsoft Authenticator ou Authy. Sinon, saisissez cette clé dans l’application :",
+      "qrAlt": "Code pour l’application d’authentification",
+      "confirm": "Confirmer",
+      "backupTitle": "Conservez vos codes de secours",
+      "backupText": "Chacun sert une fois si vous perdez votre téléphone. Ils ne seront plus affichés.",
+      "copied": "Codes copiés.",
+      "disable": "Désactiver",
+      "on": "Vérification en deux étapes activée.",
+      "off": "Vérification en deux étapes désactivée."
+    }
   },
   "cookies": {
     "title": "Votre confidentialité",
@@ -449,8 +493,7 @@
     "directions": "Itinéraire",
     "map": "Carte de localisation",
     "mapPending": "L'emplacement sur la carte n'est pas encore configuré.",
-    "timezone": "Horaires dans le fuseau {{tz}}.",
-    "mapIllustration": "Carte illustrative. La carte réelle avec l'emplacement exact se trouve plus bas."
+    "timezone": "Horaires dans le fuseau {{tz}}."
   },
   "promos": {
     "eyebrow": "Offres",
@@ -557,7 +600,27 @@
     "payload_too_large": "La requête est trop volumineuse.",
     "service_unavailable": "Nous rencontrons un problème momentané. Réessayez dans quelques secondes.",
     "orders_paused": "Nous ne prenons pas de commandes en ligne pour le moment.",
-    "orders_closed": "Nous sommes fermés : les commandes en ligne sont prises pendant les heures d’ouverture."
+    "orders_closed": "Nous sommes fermés : les commandes en ligne sont prises pendant les heures d’ouverture.",
+    "base_currency": "La devise de base ne peut pas être désactivée.",
+    "cannot_cancel_paid": "Vous avez déjà envoyé votre paiement : écrivez-nous pour annuler et être remboursé.",
+    "card_manual": "Les paiements par carte sont confirmés par la passerelle, pas par le personnel.",
+    "cash_unavailable": "Les espèces ne sont pas offertes pour ce mode de livraison.",
+    "chat_closed": "Cette conversation est fermée.",
+    "chat_not_found": "Conversation introuvable.",
+    "demo_disabled": "La démonstration n’est pas active.",
+    "interac_email_required": "Saisissez le courriel qui reçoit les virements Interac avant d’activer ce mode.",
+    "job_expired": "Le fichier n’est plus disponible. Générez le rapport à nouveau.",
+    "job_not_ready": "Le rapport n’est pas encore prêt.",
+    "not_card": "Cette commande ne se paie pas par carte.",
+    "not_transfer": "Cette commande ne se paie pas par virement.",
+    "period_invalid": "Période non valide.",
+    "push_invalid": "Impossible d’activer les alertes dans ce navigateur.",
+    "push_unsupported": "Ce navigateur ne prend pas en charge les alertes.",
+    "tax_id_required": "Pour percevoir la taxe, saisissez d’abord le numéro de TPS/TVH (9 chiffres + RT + 4 chiffres).",
+    "terminal_pickup_only": "Le terminal est réservé aux commandes retirées en boutique.",
+    "totp_already": "La vérification en deux étapes est déjà active.",
+    "totp_invalid": "Le code est incorrect ou a déjà été utilisé.",
+    "totp_required": "Saisissez le code de votre application d’authentification."
   },
   "admin": {
     "title": "Espace de gestion",
@@ -583,7 +646,10 @@
       "users": "Utilisateurs et rôles",
       "audit": "Journal d'audit",
       "presentation": "Présentation",
-      "architecture": "Architecture"
+      "architecture": "Architecture",
+      "messages": "Messages",
+      "mailbox": "Boîte à idées",
+      "taxes": "Taxes"
     },
     "fields": {
       "name": "Nom",
@@ -703,7 +769,9 @@
         "resume": "Reprendre les commandes",
         "pausedNow": "Commandes en ligne en pause. Les clients voient déjà l’avis.",
         "resumedNow": "Commandes en ligne reprises."
-      }
+      },
+      "taxes": "Taxe à verser",
+      "taxesHint": "Des commandes payées. Pas un revenu"
     },
     "orders": {
       "subtitle": "Mise à jour automatique toutes les 30 secondes.",
@@ -725,7 +793,7 @@
       "unpaidWarning": "Attention : le paiement n'est pas encore vérifié."
     },
     "payments": {
-      "subtitle": "Vérifiez les paiements QR et en espèces. Rien n'est confirmé automatiquement.",
+      "subtitle": "Vérifiez les virements Interac, le terminal et les espèces. La carte en ligne est confirmée par Stripe.",
       "empty": "Aucun paiement dans cette catégorie.",
       "noReference": "Sans référence",
       "verifiedBy": "Vérifié par {{name}} le {{date}}",
@@ -739,12 +807,13 @@
       "verifyTitle": "Vérifier le paiement",
       "rejectTitle": "Refuser le paiement",
       "refundTitle": "Enregistrer un remboursement",
-      "verifyQrText": "Confirmez uniquement si votre banque affiche une entrée de {{amount}} avec cette référence.",
       "cashReceived": "Montant reçu",
       "change": "Monnaie à rendre : {{change}}",
       "cashInvalid": "Montant reçu invalide.",
       "reason": "Motif",
-      "refundNote": "Le remboursement se fait hors du système (virement ou espèces) ; il est enregistré ici."
+      "refundNote": "Le remboursement se fait hors du système (virement ou espèces) ; il est enregistré ici.",
+      "verifyTransfer": "Vérifiez auprès de votre banque que {{amount}} est arrivé avant de confirmer.",
+      "verifyTerminal": "Confirmez que le terminal a approuvé {{amount}}."
     },
     "products": {
       "subtitle": "Prix dans la devise de base. Le stock se modifie depuis l'Inventaire.",
@@ -780,7 +849,14 @@
       "recipeHint": "Quantité de chaque ingrédient consommée par UNE unité vendue. Vous pouvez définir des quantités par variante.",
       "noItems": "Créez d'abord des ingrédients dans l'Inventaire.",
       "allVariants": "Toutes les variantes",
-      "addComponent": "Ajouter un ingrédient"
+      "addComponent": "Ajouter un ingrédient",
+      "taxCategory": "Taxe",
+      "taxHint": "À décider avec votre comptable. Le café en grains et le chocolat à cuisson sont généralement détaxés.",
+      "tax": {
+        "standard": "Taxable (chocolats, friandises)",
+        "prepared": "Aliment ou boisson préparé",
+        "zero": "Détaxé (produit de base)"
+      }
     },
     "categories": {
       "new": "Nouvelle catégorie",
@@ -881,7 +957,8 @@
         "refunds": "Remboursements",
         "margins": "Coûts et marges",
         "comparison": "Comparaison de périodes",
-        "audit": "Historique des modifications"
+        "audit": "Historique des modifications",
+        "taxes": "Taxes perçues"
       },
       "desc": {
         "sales": "Commandes et ventes nettes de chaque jour de la période.",
@@ -897,7 +974,8 @@
         "refunds": "Remboursements enregistrés.",
         "margins": "Ventes, coûts et marge estimée par produit.",
         "comparison": "Période actuelle vs précédente et vs l'an dernier.",
-        "audit": "Opérations critiques : qui, quoi et quand."
+        "audit": "Opérations critiques : qui, quoi et quand.",
+        "taxes": "TPS/TVH par province et taux, prêt pour le comptable."
       },
       "queueTitle": "Mes rapports",
       "queueHint": "Ils sont générés en arrière-plan : continuez à utiliser le panneau. Disponibles 24 heures.",
@@ -935,7 +1013,7 @@
       "resetPassword": "Réinitialiser le mot de passe"
     },
     "images": {
-      "subtitle": "Logo, photos du café, bannières et QR. Uniquement des fichiers JPG, PNG ou WEBP vérifiés.",
+      "subtitle": "Logo, photos de la boutique et bannières. JPG, PNG ou WEBP vérifiés seulement.",
       "preview": "Aperçu",
       "rules": "5 Mo max et 8000 px par côté. Le type est vérifié à partir du contenu du fichier.",
       "alt": "Texte alternatif (accessibilité)",
@@ -994,16 +1072,17 @@
         "brand": "Identité visuelle",
         "orders": "Commandes et livraison",
         "payments": "Moyens de paiement",
-        "privacy": "Confidentialité"
+        "privacy": "Confidentialité",
+        "taxes": "Taxes"
       },
       "businessName": "Nom commercial",
       "slogan": "Slogan",
       "legalName": "Raison sociale",
-      "taxId": "N° fiscal (NIT)",
+      "taxId": "Numéro de TPS/TVH",
       "address": "Adresse",
       "city": "Ville",
       "lat": "Latitude",
-      "latHint": "Ex. : -16.5000",
+      "latHint": "Ex. : 43.6487",
       "lng": "Longitude",
       "maps": "Lien Google Maps",
       "timezone": "Fuseau horaire",
@@ -1039,9 +1118,9 @@
       "newZone": "Nouvelle zone",
       "zoneCost": "Frais de livraison",
       "zoneEta": "Délai estimé (min)",
-      "cardNoProvider": "Aucun prestataire de carte n'est configuré ; ce moyen ne peut pas être activé. Voir docs/investigacion/pagos-bolivia.md.",
+      "cardNoProvider": "Stripe n’est pas encore connecté. Cela se fait sur le serveur avec les clés du compte de l’entreprise (voir docs/CANADA.md).",
       "cardTestMode": "Mode test actif (CARD_PROVIDER=test) : aucun argent réel n'est traité et c'est bloqué en production.",
-      "qrHint": "Utilisez le QR officiel généré par votre banque. Vérifiez le montant et le compte.",
+      "qrHint": "Ancien mode. Au Canada, on paie par carte ou Interac.",
       "instructions": "Instructions",
       "cashPickup": "Au retrait",
       "cashDelivery": "À la livraison",
@@ -1066,6 +1145,22 @@
         "withinHours": "Seulement pendant les heures d’ouverture (onglet Horaires)",
         "message": "Message pendant la pause",
         "messageHint": "Facultatif. Ex. : « De retour lundi à 8 h. »"
+      },
+      "cardLive": "Stripe connecté : le client paie sur sa page sécurisée.",
+      "interacEmail": "Courriel qui reçoit les virements Interac",
+      "interacHint": "Ce doit être le courriel inscrit à la banque de l’entreprise.",
+      "interacAuto": "Dépôt automatique activé",
+      "zoneMap": "Pour qu’elle apparaisse sur la carte",
+      "tax": {
+        "enabled": "Percevoir les taxes",
+        "enabledHint": "Activez seulement quand l’entreprise a son numéro de TPS/TVH.",
+        "numberHint": "9 chiffres + RT + 4 chiffres",
+        "province": "Province de la boutique",
+        "provinceHint": "Les livraisons utilisent la province de la zone de livraison.",
+        "qst": "Numéro de TVQ (Québec)",
+        "footer": "Texte au bas de la facture",
+        "footerHint": "Par exemple, la politique de retour.",
+        "advice": "Les taux sont préchargés par province ; faites-les vérifier par votre comptable avant l’ouverture. Chaque commande garde le taux appliqué : s’il change, les anciennes factures restent intactes."
       }
     },
     "currencies": {
@@ -1095,7 +1190,134 @@
       "action": "Action",
       "entity": "Entité"
     },
-    "demoBanner": "Vous êtes dans la démo : vous pouvez tout explorer, mais les modifications sont désactivées."
+    "demoBanner": "Vous êtes dans la démo : vous pouvez tout explorer, mais les modifications sont désactivées.",
+    "groups": {
+      "day": "La journée",
+      "shop": "La boutique",
+      "numbers": "Les chiffres",
+      "site": "Le site"
+    },
+    "collapse": "Réduire le menu",
+    "backToShop": "Voir la boutique",
+    "profileSecurity": "Profil et sécurité",
+    "palette": {
+      "title": "Chercher dans le panneau",
+      "short": "Chercher…",
+      "placeholder": "Page, commande, client ou produit…",
+      "empty": "Aucun résultat."
+    },
+    "alerts": {
+      "open": "En attente : {{count}}",
+      "title": "En attente",
+      "none": "Tout est à jour.",
+      "see": "Voir",
+      "orders_one": "{{count}} nouvelle commande",
+      "orders_other": "{{count}} nouvelles commandes",
+      "payments_one": "{{count}} paiement à vérifier",
+      "payments_other": "{{count}} paiements à vérifier",
+      "chats_one": "{{count}} conversation attend une réponse",
+      "chats_other": "{{count}} conversations attendent une réponse",
+      "feedback_one": "{{count}} message dans la boîte",
+      "feedback_other": "{{count}} messages dans la boîte",
+      "soundOn": "Son activé",
+      "soundOff": "Son coupé",
+      "new": {
+        "order": "Une nouvelle commande est arrivée.",
+        "payment": "Un paiement est à vérifier.",
+        "chat": "Un client veut parler à une personne.",
+        "feedback": "Un message est arrivé dans la boîte."
+      },
+      "push": {
+        "on": "Alertes activées sur cet appareil.",
+        "off": "Alertes désactivées sur cet appareil.",
+        "blocked": "Le navigateur a bloqué les alertes. Autorisez-les dans les paramètres du site.",
+        "unsupported": "Ce navigateur ne permet pas les alertes."
+      },
+      "pushLabel": {
+        "on": "Alertes sur cet appareil : oui",
+        "off": "M’aviser même si le panneau est fermé",
+        "blocked": "Alertes bloquées par le navigateur",
+        "unsupported": "Alertes non offertes dans ce navigateur"
+      }
+    },
+    "board": {
+      "board": "Tableau",
+      "list": "Liste",
+      "subtitle": "Glissez chaque commande vers l’étape suivante ou utilisez son bouton. En rouge, celles qui tardent.",
+      "moved": "{{number}} → {{status}}",
+      "dropDone": "Déposez ici les commandes livrées"
+    },
+    "messages": {
+      "subtitle": "L’assistant répond à l’essentiel. Quand on demande une personne, la conversation apparaît ici et vous êtes avisé.",
+      "list": "Conversations",
+      "conversation": "Conversation",
+      "visitor": "Visiteur {{id}}",
+      "empty": "Aucune conversation ici.",
+      "pick": "Choisissez une conversation pour la lire et répondre.",
+      "bot": "Assistant",
+      "toBot": "Rendre à l’assistant",
+      "close": "Fermer",
+      "write": "Écrivez votre réponse…",
+      "filters": {
+        "open": "Ouvertes",
+        "waiting": "En attente",
+        "staff": "Répondues",
+        "bot": "Assistant",
+        "closed": "Fermées"
+      },
+      "status": {
+        "bot": "Avec l’assistant",
+        "waiting": "Attend une réponse",
+        "staff": "Avec l’équipe",
+        "closed": "Fermée"
+      },
+      "quick": {
+        "hello": "Bonjour ! Je fais partie de l’équipe ORIGEN, comment puis-je aider ?",
+        "checking": "Un instant, je vérifie.",
+        "ready": "Votre commande est prête à être retirée.",
+        "bye": "Merci de nous avoir écrit ! Bonne journée."
+      }
+    },
+    "mailbox": {
+      "subtitle": "Suggestions, plaintes et félicitations des clients.",
+      "empty": "Aucun message avec ce filtre.",
+      "anonymous": "Sans nom",
+      "note": "Note interne",
+      "notePlaceholder": "Ce qui a été fait ou reste à faire",
+      "start": "En cours",
+      "solve": "Résoudre",
+      "by": "Traité par {{name}}",
+      "status": {
+        "nuevo": "Nouveaux",
+        "en_proceso": "En cours",
+        "resuelto": "Résolus"
+      }
+    },
+    "taxes": {
+      "subtitle": "La taxe payée par vos clients n’est pas un revenu : mettez-la de côté et versez-la à l’ARC.",
+      "off": "La boutique ne perçoit pas de taxe. Quand vous aurez le numéro de TPS/TVH, saisissez-le dans Configuration → Taxes et activez la perception.",
+      "net": "Ventes avant taxes",
+      "orders_one": "{{count}} commande payée",
+      "orders_other": "{{count}} commandes payées",
+      "collected": "Taxe perçue",
+      "collectedHint": "Mettez-la de côté : elle ne vous appartient pas",
+      "untaxed": "Commandes sans taxe",
+      "untaxedHint": "Détaxées ou avant l’inscription",
+      "byRate": "Par province et taux",
+      "province": "Province",
+      "base": "Ventes taxables",
+      "empty": "Aucune taxe perçue dans cette période.",
+      "note": "Compte les commandes payées. Les remboursements sont soustraits à la date du remboursement.",
+      "calculator": "Combien verser ?",
+      "itc": "Taxe payée sur les achats (CTI)",
+      "toPay": "À verser",
+      "toGet": "À recevoir",
+      "calculatorNote": "Une estimation pour mettre l’argent de côté. Votre comptable confirme la déclaration.",
+      "threshold": "Seuil de petit fournisseur",
+      "below": "Avec 30 000 $ CA ou moins sur quatre trimestres consécutifs, l’inscription à la TPS/TVH est volontaire.",
+      "mustRegister": "Vous dépassez 30 000 $ CA : l’inscription à la TPS/TVH est obligatoire. Parlez à votre comptable aujourd’hui.",
+      "registered": "La boutique perçoit la taxe sous le numéro {{number}}."
+    }
   },
   "errorBoundary": {
     "text": "Un problème est survenu à l'affichage de cet écran. Votre panier est conservé.",
@@ -1131,5 +1353,103 @@
     "index": "Chapitres de l’histoire",
     "menu": "Voir la carte",
     "visit": "Nous rendre visite"
+  },
+  "map": {
+    "zones": "Zones de livraison",
+    "pickupOnly": "Retrait en boutique uniquement pour l’instant.",
+    "openCard": "Voir l’adresse et les horaires de {{name}}",
+    "illustrative": "Photo illustrative",
+    "unsupported": "Ce navigateur ne peut pas afficher la carte. Utilisez le bouton « Itinéraire ».",
+    "gestureCtrl": "Ctrl + molette pour zoomer",
+    "gestureCmd": "⌘ + molette pour zoomer",
+    "gestureTouch": "Deux doigts pour déplacer la carte",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "north": "Revenir au nord"
+  },
+  "chocolate": {
+    "label": "Nos tablettes de chocolat",
+    "title": "Un chocolat qui commence par le cacao",
+    "choose": "Choisissez une saveur",
+    "prev": "Saveur précédente",
+    "next": "Saveur suivante",
+    "open": "Voir",
+    "cta": "Voir toutes les tablettes",
+    "words": {
+      "cacao": "Cacao",
+      "leche": "Lait",
+      "blanca": "Vanille",
+      "ruby": "Ruby",
+      "maple": "Érable"
+    },
+    "step1": {
+      "eyebrow": "1 · Ouvrir",
+      "title": "Le papier, l’aluminium et ce premier parfum",
+      "text": "L’étui glisse et la tablette apparaît : quinze carrés ornés d’une cabosse en relief."
+    },
+    "step2": {
+      "eyebrow": "2 · Casser",
+      "title": "Une cassure nette",
+      "text": "Un bon tempérage s’entend : le bord est lisse et le chocolat fond lentement."
+    },
+    "step3": {
+      "eyebrow": "3 · Partager",
+      "title": "Quinze carrés à partager",
+      "text": "Ou à garder pour soi. Personne ne demandera."
+    },
+    "marquee1": "Du cacao à la tablette",
+    "marquee2": "Café d’origine",
+    "marquee3": "Fait pour partager"
+  },
+  "mailbox": {
+    "title": "Suggestions et plaintes",
+    "kind": "Type de message",
+    "kinds": {
+      "sugerencia": "Suggestion",
+      "queja": "Plainte",
+      "felicitacion": "Félicitations"
+    },
+    "message": "Votre message",
+    "placeholder": {
+      "sugerencia": "J’aimerais que vous ayez…",
+      "queja": "Dites-nous ce qui s’est passé et quand.",
+      "felicitacion": "Ce que j’ai préféré…"
+    },
+    "order": "N° de commande",
+    "contactHint": "Facultatif. Seulement si vous voulez une réponse.",
+    "send": "Envoyer à l’équipe",
+    "tooShort": "Écrivez un peu plus pour qu’on puisse vous comprendre.",
+    "thanks": "Merci !",
+    "thanksText": "L’équipe a bien reçu votre message.",
+    "thanksContact": "L’équipe a bien reçu votre message et vous répondra.",
+    "another": "Envoyer un autre message"
+  },
+  "help": {
+    "title": "Besoin d’aide ?",
+    "subtitle": "L’assistant répond d’abord ; une personne prend le relais au besoin.",
+    "open": "Ouvrir l’aide",
+    "chat": "Clavardage",
+    "mailbox": "Boîte à idées",
+    "team": "Équipe ORIGEN",
+    "hello": "Bonjour ! Posez-moi vos questions sur la carte, la livraison, les paiements ou votre commande.",
+    "person": "Parler à une personne",
+    "typing": "En train d’écrire…",
+    "humanText": "Nous avisons l’équipe pour qu’elle continue ici même. Laissez un contact au cas où vous quitteriez la page.",
+    "contact": "Courriel ou téléphone",
+    "callPerson": "Aviser l’équipe",
+    "privacy": "Ces données servent uniquement à vous répondre.",
+    "placeholder": "Écrivez votre question…",
+    "send": "Envoyer",
+    "starters": {
+      "menu": "Quels chocolats avez-vous ?",
+      "delivery": "Faites-vous la livraison ?",
+      "payment": "Comment puis-je payer ?",
+      "order": "Où est ma commande ?"
+    },
+    "status": {
+      "waiting": "L’équipe est avisée. Elle vous répondra dans ce clavardage.",
+      "staff": "Vous parlez à une personne de l’équipe.",
+      "closed": "La conversation est terminée. Écrivez pour en commencer une autre."
+    }
   }
 }

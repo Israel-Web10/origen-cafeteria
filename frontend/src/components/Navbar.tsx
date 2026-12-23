@@ -63,7 +63,7 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
           <Logo light={transparent} />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-5 xl:gap-7" aria-label={t('nav.main')}>
+        <nav className="hidden xl:flex items-center gap-6" aria-label={t('nav.main')}>
           {LINKS.map((l) => (
             <NavLink
               key={l.to}
@@ -87,7 +87,7 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
             <LanguageSwitcher light={transparent} />
             <CurrencySwitcher light={transparent} />
           </div>
-          <Link to="/seguimiento" className={`hidden xl:inline-flex whitespace-nowrap text-xs font-semibold px-3 py-2 rounded-full ${transparent ? 'text-cream/85 hover:bg-cream/10' : 'text-espresso/70 hover:bg-espresso/5'}`}>
+          <Link to="/seguimiento" className={`hidden 2xl:inline-flex whitespace-nowrap text-xs font-semibold px-3 py-2 rounded-full ${transparent ? 'text-cream/85 hover:bg-cream/10' : 'text-espresso/70 hover:bg-espresso/5'}`}>
             {t('nav.track')}
           </Link>
           {user ? (
@@ -104,6 +104,7 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
           )}
           <button
             onClick={openDrawer}
+            data-cart-target
             className={`relative w-11 h-11 rounded-full flex items-center justify-center transition ${transparent ? 'text-cream hover:bg-cream/10' : 'text-espresso hover:bg-espresso/5'}`}
             aria-label={t('cart.open', { count: itemCount })}
           >
@@ -121,7 +122,7 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
             </AnimatePresence>
           </button>
           <button
-            className={`lg:hidden w-11 h-11 rounded-full flex items-center justify-center ${transparent ? 'text-cream' : 'text-espresso'}`}
+            className={`xl:hidden w-11 h-11 rounded-full flex items-center justify-center ${transparent ? 'text-cream' : 'text-espresso'}`}
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -137,7 +138,7 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
           <motion.nav
             id="mobile-menu"
             initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-            className="lg:hidden overflow-hidden bg-cream border-t border-espresso/10"
+            className="xl:hidden overflow-hidden bg-cream border-t border-espresso/10"
             aria-label={t('nav.main')}
           >
             <div className="section py-4 flex flex-col gap-1">

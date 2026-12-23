@@ -94,6 +94,8 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2020',
       sourcemap: false,
+      // Las tipografías siempre como archivo: incrustadas como data: las bloquea la CSP (font-src 'self')
+      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
       rollupOptions: {
         output: {
           manualChunks: {

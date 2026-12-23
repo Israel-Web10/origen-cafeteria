@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import * as authService from '../services/authService';
 import { errorMessage } from '../services/api';
 import { ConfirmModal } from '../components/Modal';
+import { TwoFactor } from '../components/TwoFactor';
 
 export function Profile() {
   const { t } = useTranslation();
@@ -60,6 +61,7 @@ export function Profile() {
         <p className="text-xs text-charcoal/50">{t('auth.passwordRules')} {t('profile.passwordSessions')}</p>
         <button className="btn-primary">{t('profile.changePassword')}</button>
       </form>
+      <TwoFactor />
       <section className="card p-6 space-y-3">
         <h2 className="text-xl">{t('profile.privacy')}</h2>
         <p className="text-sm text-charcoal/60">{t('profile.privacyText')}</p>

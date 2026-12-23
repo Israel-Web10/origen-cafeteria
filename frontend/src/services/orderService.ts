@@ -1,4 +1,4 @@
-import api from './api';
+import api, { downloadFile } from './api';
 import type { DeliveryType, Locale, Order, OrderPaymentStatus, OrderStatus, Quote } from '../types';
 
 export interface CreateOrderPayload {
@@ -26,6 +26,9 @@ export const getOrder = (id: number, token?: string) =>
 
 export const track = (orderNumber: string, params: { token?: string; phone4?: string }) =>
   api.get<{ order: Order }>(`/orders/track/${encodeURIComponent(orderNumber)}`, { params }).then((r) => r.data.order);
+
+export const downloadInvoice = (order: Pick<Order, 'id' | 'order_number'>, locale: string, token?: string) =>
+  downloadFile(`/orders/${order.id}/invoice.pdf`, { locale, ...(token ? { token } : {}) }, `${order.order_number}.pdf`);
 
 export const cancelOrder = (id: number, token?: string, reason?: string) =>
   api.post<{ order: Order }>(`/orders/${id}/cancel`, { token, reason }).then((r) => r.data.order);

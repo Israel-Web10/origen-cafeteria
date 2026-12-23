@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import type { Category, InventoryItem, Product, Translations } from '../../types';
+import type { Category, InventoryItem, Product, TaxCategory, Translations } from '../../types';
 import * as catalog from '../../services/catalogService';
 import { listItems } from '../../services/adminService';
 import { uploadImage } from '../../services/contentService';
@@ -16,13 +17,13 @@ interface VariantForm { id?: number; name: string; delta: string; active: boolea
 interface ProductForm {
   id?: number; category_id: number | ''; name: string; description: string; ingredients: string; allergens: string;
   price: string; cost: string; prep: string; is_new: boolean; is_featured: boolean; available: boolean; active: boolean;
-  track_stock: boolean; low_stock_threshold: string; tags: string; translations: Translations; variants: VariantForm[]; image_url: string | null;
+  track_stock: boolean; low_stock_threshold: string; tags: string; tax_category: TaxCategory; translations: Translations; variants: VariantForm[]; image_url: string | null;
 }
 
 const empty = (categoryId: number | ''): ProductForm => ({
   category_id: categoryId, name: '', description: '', ingredients: '', allergens: '', price: '', cost: '', prep: '',
   is_new: false, is_featured: false, available: true, active: true, track_stock: false, low_stock_threshold: '5',
-  tags: '', translations: {}, variants: [], image_url: null,
+  tags: '', tax_category: 'standard', translations: {}, variants: [], image_url: null,
 });
 
 export function Products() {
@@ -34,7 +35,9 @@ export function Products() {
   const [editing, setEditing] = useState<Product | 'new' | null>(null);
   const [recipeFor, setRecipeFor] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState<Product | null>(null);
-  const [search, setSearch] = useState('');
+  const [url] = useSearchParams();
+  const [search, setSearch] = useState(url.get('buscar') || '');
+  useEffect(() => { const q = url.get('buscar'); if (q) setSearch(q); }, [url]);
 
   const load = useCallback(() => {
     catalog.listProducts({ include_inactive: true, limit: 200, sort: 'name' }).then(setProducts).catch((e) => notify(errorMessage(e), 'error'));
@@ -101,7 +104,7 @@ function ProductEditor({ product, categories, onClose, onSaved }: { product: Pro
     id: product.id, category_id: product.category_id, name: product.name, description: product.description || '', ingredients: product.ingredients || '',
     allergens: product.allergens || '', price: centsToInput(product.price_cents), cost: centsToInput(product.cost_cents), prep: product.prep_time_minutes ? String(product.prep_time_minutes) : '',
     is_new: product.is_new, is_featured: product.is_featured, available: product.available, active: product.active, track_stock: product.stock !== null,
-    low_stock_threshold: String(product.low_stock_threshold ?? 5), tags: product.tags.join(', '), translations: product.translations || {},
+    low_stock_threshold: String(product.low_stock_threshold ?? 5), tags: product.tags.join(', '), tax_category: product.tax_category ?? 'standard', translations: product.translations || {},
     variants: product.variants.map((v) => ({ id: v.id, name: v.name, delta: (v.price_delta_cents / 100).toFixed(2), active: v.active })), image_url: product.image_url ?? null,
   } : empty(categories[0]?.id ?? ''));
   const set = <K extends keyof ProductForm>(k: K, v: ProductForm[K]) => setF((s) => ({ ...s, [k]: v }));
@@ -120,7 +123,7 @@ function ProductEditor({ product, categories, onClose, onSaved }: { product: Pro
       category_id: Number(f.category_id), name: f.name.trim(), description: f.description, ingredients: f.ingredients, allergens: f.allergens,
       price_cents: price, cost_cents: cost, prep_time_minutes: f.prep ? Number(f.prep) : null, is_new: f.is_new, is_featured: f.is_featured,
       available: f.available, active: f.active, low_stock_threshold: Number(f.low_stock_threshold) || 0,
-      tags: f.tags.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 10), translations: f.translations, variants, image_url: f.image_url,
+      tags: f.tags.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 10), tax_category: f.tax_category, translations: f.translations, variants, image_url: f.image_url,
     };
     setSaving(true);
     try {
@@ -158,6 +161,9 @@ function ProductEditor({ product, categories, onClose, onSaved }: { product: Pro
           <Field label={t('admin.fields.ingredients')}><textarea className="input" value={f.ingredients} onChange={(e) => set('ingredients', e.target.value)} /></Field>
           <Field label={t('admin.fields.allergens')}><textarea className="input" value={f.allergens} onChange={(e) => set('allergens', e.target.value)} /></Field>
           <Field label={t('admin.fields.prep')}><input type="number" min={0} className="input" value={f.prep} onChange={(e) => set('prep', e.target.value)} /></Field>
+          <Field label={t('admin.products.taxCategory')} hint={t('admin.products.taxHint')}>
+            <select className="input" value={f.tax_category} onChange={(e) => set('tax_category', e.target.value as TaxCategory)}>{(['standard', 'prepared', 'zero'] as const).map((c) => <option key={c} value={c}>{t(`admin.products.tax.${c}`)}</option>)}</select>
+          </Field>
           <Field label={t('admin.fields.tags')} hint={t('admin.products.tagsHint')}><input className="input" value={f.tags} onChange={(e) => set('tags', e.target.value)} /></Field>
           <div className="sm:col-span-2 flex flex-wrap gap-4 pt-2">
             <Toggle checked={f.active} onChange={(v) => set('active', v)} label={t('admin.active')} />
@@ -183,7 +189,7 @@ function ProductEditor({ product, categories, onClose, onSaved }: { product: Pro
           <button className="btn-outline btn-sm" onClick={() => set('variants', [...f.variants, { name: '', delta: '0.00', active: true }])}>+ {t('admin.products.addVariant')}</button>
         </div>
       )}
-      {tab === 'translations' && <TranslationFields value={f.translations} onChange={(v) => set('translations', v)} fields={['name', 'description', 'ingredients']} />}
+      {tab === 'translations' && <TranslationFields value={f.translations} onChange={(v) => set('translations', v)} fields={['name', 'description', 'ingredients', 'allergens']} />}
       {tab === 'image' && (
         <div className="space-y-3">
           {f.image_url ? <img src={assetUrl(f.image_url)} alt="" className="w-48 h-48 object-cover rounded-xl" /> : <div className="w-48 h-48 rounded-xl bg-almond flex items-center justify-center text-xs text-charcoal/50">{t('product.noImage')}</div>}

@@ -12,13 +12,34 @@ import { formatDate, formatMoney, parseMoneyInput } from '../../lib/format';
 import { StatusBadge } from '../../components/StatusBadge';
 import { Modal } from '../../components/Modal';
 import { PageLoading } from '../../components/Loading';
+import { TaxRows } from '../../components/CartDrawer';
 import { PageHeader, Pagination } from '../ui';
+import { OrdersBoard } from '../OrdersBoard';
+import { Icon } from '../icons';
 
 const STATUSES: OrderStatus[] = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'en_camino', 'entregado', 'cancelado'];
 const PAY: OrderPaymentStatus[] = ['pendiente', 'en_verificacion', 'pagado', 'rechazado', 'reembolsado'];
 const LIMIT = 30;
 
+const VIEW = 'origen_orders_view';
+
+/** Pedidos en tablero (para atender el día) o en lista (para buscar y filtrar). */
 export function Orders() {
+  const { t } = useTranslation();
+  const [view, setView] = useState<'board' | 'list'>(() => { try { return localStorage.getItem(VIEW) === 'list' ? 'list' : 'board'; } catch { return 'board'; } });
+  const choose = (v: 'board' | 'list') => { setView(v); try { localStorage.setItem(VIEW, v); } catch { /* sin almacenamiento */ } };
+  return (
+    <div>
+      <PageHeader title={t('admin.nav.orders')} subtitle={t(view === 'board' ? 'admin.board.subtitle' : 'admin.orders.subtitle')} actions={
+        <div className="flex rounded-full border border-espresso/15 bg-white p-1 text-sm" role="tablist">
+          {(['board', 'list'] as const).map((v) => <button key={v} role="tab" aria-selected={view === v} onClick={() => choose(v)} className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 font-semibold transition-colors ${view === v ? 'bg-espresso text-cream' : 'text-charcoal/70'}`}><Icon name={v} className="h-4 w-4" />{t(`admin.board.${v}`)}</button>)}
+        </div>} />
+      {view === 'board' ? <OrdersBoard /> : <OrdersList />}
+    </div>
+  );
+}
+
+function OrdersList() {
   const { t, i18n } = useTranslation();
   const { settings } = useConfig();
   const [filters, setFilters] = useState<{ status?: OrderStatus; payment_status?: OrderPaymentStatus; search?: string; from?: string; to?: string }>({});
@@ -46,7 +67,6 @@ export function Orders() {
 
   return (
     <div>
-      <PageHeader title={t('admin.nav.orders')} subtitle={t('admin.orders.subtitle')} />
       <div className="card p-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <input className="input" name="buscar-pedido" aria-label={t('admin.orders.search')} placeholder={t('admin.orders.search')} onChange={(e) => set({ search: e.target.value || undefined })} />
         <select className="input" name="estado" aria-label={t('admin.orders.allStatus')} onChange={(e) => set({ status: (e.target.value || undefined) as OrderStatus })}>
@@ -106,7 +126,7 @@ export function OrderDetail() {
   return (
     <div className="max-w-5xl">
       <Link to="/admin/pedidos" className="inline-block py-1 text-sm text-charcoal/60 hover:underline">← {t('admin.nav.orders')}</Link>
-      <PageHeader title={order.order_number} subtitle={formatDate(order.created_at, i18n.language, undefined, settings.timezone)} actions={<><StatusBadge status={order.status} /><StatusBadge payment={order.payment_status} /></>} />
+      <PageHeader title={order.order_number} subtitle={formatDate(order.created_at, i18n.language, undefined, settings.timezone)} actions={<><button className="btn-outline btn-sm" onClick={() => orderService.downloadInvoice(order, i18n.language).catch((e) => notify(errorMessage(e), 'error'))}>{t('order.invoice')}</button><StatusBadge status={order.status} /><StatusBadge payment={order.payment_status} /></>} />
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6 min-w-0">
           <section className="card p-5">
@@ -122,6 +142,7 @@ export function OrderDetail() {
               <div className="flex justify-between"><dt>{t('cart.subtotal')}</dt><dd>{money(order.subtotal_cents)}</dd></div>
               {order.discount_cents > 0 && <div className="flex justify-between text-olive"><dt>{t('cart.discount')}</dt><dd>−{money(order.discount_cents)}</dd></div>}
               <div className="flex justify-between"><dt>{t('cart.delivery')}</dt><dd>{money(order.delivery_fee_cents)}</dd></div>
+              <TaxRows lines={order.tax_lines} included={order.tax_included} money={money} />
               <div className="flex justify-between font-semibold text-lg border-t pt-1"><dt>{t('cart.total')}</dt><dd>{money(order.total_cents)}</dd></div>
             </dl>
             {order.observations && <p className="mt-3 text-sm bg-gold/10 rounded-lg p-3">📝 {order.observations}</p>}
@@ -198,6 +219,7 @@ export function PaymentRow({ payment, onChange }: { payment: Payment; onChange: 
     } catch (e) { notify(errorMessage(e), 'error'); }
   }
   const received = parseMoneyInput(cash);
+  const due = payment.method_type === 'cash' ? Math.round(payment.amount_cents / 5) * 5 : payment.amount_cents; // sin monedas de 1 centavo
 
   return (
     <div className="border border-espresso/10 rounded-xl p-4 mb-3 text-sm">
@@ -224,11 +246,11 @@ export function PaymentRow({ payment, onChange }: { payment: Payment; onChange: 
         <p className="text-xs text-charcoal/60 mt-3">{t('admin.payments.proofWarning')}</p>
       </Modal>
       <Modal open={!!dialog} onClose={() => setDialog(null)} title={dialog ? t(`admin.payments.${dialog}Title`) : ''} maxWidth="max-w-md">
-        {dialog === 'verify' && payment.method_type === 'qr' && <p className="text-sm mb-3">{t('admin.payments.verifyQrText', { amount: money(payment.amount_cents) })}</p>}
+        {dialog === 'verify' && ['qr', 'interac', 'terminal'].includes(payment.method_type) && <p className="text-sm mb-3">{t(payment.method_type === 'terminal' ? 'admin.payments.verifyTerminal' : 'admin.payments.verifyTransfer', { amount: money(payment.amount_cents) })}</p>}
         {dialog === 'verify' && payment.method_type === 'cash' && (
           <label className="block mb-3"><span className="label">{t('admin.payments.cashReceived')}</span>
-            <input className="input" inputMode="decimal" value={cash} onChange={(e) => setCash(e.target.value)} placeholder={(payment.amount_cents / 100).toFixed(2)} />
-            {received !== null && received >= payment.amount_cents && <span className="text-sm text-olive mt-1 block">{t('admin.payments.change', { change: money(received - payment.amount_cents) })}</span>}
+            <input className="input" inputMode="decimal" value={cash} onChange={(e) => setCash(e.target.value)} placeholder={(due / 100).toFixed(2)} />
+            {received !== null && received >= due && <span className="text-sm text-olive mt-1 block">{t('admin.payments.change', { change: money(received - due) })}</span>}
           </label>
         )}
         {(dialog === 'reject' || dialog === 'refund') && (

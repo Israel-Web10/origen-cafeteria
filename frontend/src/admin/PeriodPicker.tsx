@@ -7,7 +7,7 @@ import type { PeriodParams } from '../services/adminService';
 
 export const PERIODS = ['daily', 'weekly', 'monthly', 'quarterly', 'semiannual', 'annual', 'custom'] as const;
 
-export function todayLocal(tz = 'America/La_Paz') {
+export function todayLocal(tz = 'America/Toronto') {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 }
 

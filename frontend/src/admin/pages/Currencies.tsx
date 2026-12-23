@@ -8,7 +8,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { convertCents, formatDate, formatMoney } from '../../lib/format';
 import { Field, PageHeader, Toggle } from '../ui';
 
-/** Invierte "1 USD = X BOB" a "1 BOB = 1/X USD" con 8 decimales, sin floats acumulados relevantes. */
+/** Invierte "1 USD = X CAD" a "1 CAD = 1/X USD" con 8 decimales, sin floats acumulados relevantes. */
 function invert(v: string): string | null {
   const n = Number(v.replace(',', '.'));
   if (!Number.isFinite(n) || n <= 0) return null;

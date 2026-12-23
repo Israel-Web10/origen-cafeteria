@@ -11,8 +11,9 @@ import { CartLines, QuoteSummary } from '../components/CartDrawer';
 import { OrderingNotice, useOrdering } from '../components/OrderingNotice';
 import * as paymentService from '../services/paymentService';
 import * as orderService from '../services/orderService';
-import { ApiError, assetUrl, errorMessage } from '../services/api';
+import { ApiError, errorMessage } from '../services/api';
 import type { DeliveryType, Locale, PaymentMethod } from '../types';
+import { PaymentIcon } from '../components/PaymentIcon';
 import { tr } from '../lib/format';
 
 function newKey() {
@@ -66,12 +67,15 @@ export function Checkout() {
 
   useEffect(() => {
     paymentService.listMethods().then((m) => {
-      const usable = m.filter((x) => !x.unavailable_reason);
-      setMethods(usable);
-      if (usable[0]) setMethodId(usable[0].id);
+      setMethods(m.filter((x) => !x.unavailable_reason));
     }).catch(() => setMethods([]));
   }, []);
   useEffect(() => { if (user) setForm((f) => ({ ...f, name: f.name || user.name, email: f.email || user.email, phone: f.phone || user.phone || '' })); }, [user]);
+
+  // El datáfono está en el local: con envío a domicilio ese método no se ofrece
+  const usable = useMemo(() => (methods ?? []).filter((m) => m.type !== 'terminal' || deliveryType === 'pickup'), [methods, deliveryType]);
+  const method = usable.find((m) => m.id === methodId);
+  useEffect(() => { if (methods && !method) setMethodId(usable[0]?.id ?? null); }, [methods, method, usable]);
 
   if (items.length === 0 && !submitting) {
     return (
@@ -82,7 +86,6 @@ export function Checkout() {
     );
   }
 
-  const method = methods?.find((m) => m.id === methodId);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   function validate() {
@@ -118,6 +121,11 @@ export function Checkout() {
       }, idempotency.current);
       if (order.public_token) orderService.rememberOrder({ id: order.id, order_number: order.order_number, token: order.public_token, created_at: order.created_at });
       clear();
+      // Tarjeta: se paga en la página de Stripe. Si no abre, el pedido ya existe y se puede pagar desde su página
+      if (method?.type === 'card' && !method.test_mode) {
+        const url = await paymentService.cardSession(order.id, order.public_token).catch(() => null);
+        if (url) { window.location.assign(url); return; }
+      }
       notify(t('checkout.success'), 'success');
       navigate(`/pedido/${order.order_number}?t=${encodeURIComponent(order.public_token || '')}`, { replace: true, state: { order, fresh: true } });
     } catch (err) {
@@ -152,7 +160,7 @@ export function Checkout() {
               </div>
               <div>
                 <label className="label" htmlFor="c-phone">{t('checkout.phone')} *</label>
-                <input id="c-phone" className={fieldClass('phone')} value={form.phone} onChange={set('phone')} autoComplete="tel" inputMode="tel" placeholder="+591 7…" aria-invalid={!!fieldErrors.phone} aria-describedby="err-phone" required />
+                <input id="c-phone" className={fieldClass('phone')} value={form.phone} onChange={set('phone')} autoComplete="tel" inputMode="tel" placeholder="+1 416 555 0123" aria-invalid={!!fieldErrors.phone} aria-describedby="err-phone" required />
                 {err('phone')}
               </div>
               <div className="sm:col-span-2">
@@ -202,17 +210,18 @@ export function Checkout() {
 
           <section className="card p-6" aria-labelledby="sec-pay">
             <h2 id="sec-pay" className="text-2xl mb-4"><span className="text-gold-dark mr-2">3</span>{t('checkout.payment')}</h2>
-            {methods === null ? <div className="skeleton h-16" /> : methods.length === 0 ? (
+            {methods === null ? <div className="skeleton h-16" /> : usable.length === 0 ? (
               <p className="text-rose">{t('checkout.noMethods')}</p>
             ) : (
               <div className="grid sm:grid-cols-2 gap-3" role="radiogroup" aria-label={t('checkout.payment')}>
-                {methods.map((m) => (
+                {usable.map((m) => (
                   <OptionCard
                     key={m.id}
                     checked={methodId === m.id}
                     onSelect={() => setMethodId(m.id)}
                     title={tr(m, i18n.language)}
                     text={t(`checkout.methodHint.${m.type}`)}
+                    icon={<PaymentIcon type={m.type} />}
                     badge={m.test_mode ? t('checkout.testMode') : undefined}
                   />
                 ))}
@@ -220,15 +229,12 @@ export function Checkout() {
             )}
             {err('method')}
             {method && (
-              <div className="mt-4 rounded-xl bg-almond/40 p-4 text-sm text-charcoal/80 flex gap-4 items-start">
-                {method.type === 'qr' && method.config.qr_image && (
-                  <img src={assetUrl(method.config.qr_image)} alt={t('payment.qrAlt')} className="w-28 h-28 object-contain bg-white rounded-lg border border-espresso/10 shrink-0" />
-                )}
+              <div className="mt-4 rounded-xl bg-almond/40 p-4 text-sm text-charcoal/80">
                 <div>
                   <p>{methodInstructions(method, i18n.language)}</p>
-                  {method.type === 'qr' && <p className="mt-2 text-xs">{t('checkout.qrAfter')}</p>}
+                  {method.type === 'interac' && <p className="mt-2 text-xs">{t('checkout.interacAfter')}</p>}
                   {method.type === 'card' && method.test_mode && <p className="mt-2 text-xs font-semibold text-rose">{t('checkout.testModeText')}</p>}
-                  <p className="mt-2 text-xs text-charcoal/60">{t('checkout.chargeCurrency', { currency: config?.currencies.find((c) => c.is_base)?.code || 'BOB' })}</p>
+                  <p className="mt-2 text-xs text-charcoal/60">{t('checkout.chargeCurrency', { currency: config?.currencies.find((c) => c.is_base)?.code || 'CAD' })}</p>
                 </div>
               </div>
             )}
@@ -245,6 +251,7 @@ export function Checkout() {
             <h2 className="text-xl mb-3">{t('cart.summary')}</h2>
             <div className="max-h-64 overflow-y-auto mb-4"><CartLines editable={false} /></div>
             {quoteError ? <p role="alert" className="text-sm text-rose">{quoteError.message} <Link to="/carrito" className="underline">{t('cart.viewFull')}</Link></p> : <QuoteSummary quote={quote} loading={quoting} deliveryLabel />}
+            {method?.type === 'cash' && quote && quote.cash_total_cents !== quote.total_cents && <p className="text-xs text-charcoal/70 mt-2">{t('checkout.cashRounded', { total: money(quote.cash_total_cents) })}</p>}
             {quote?.delivery_zone && <p className="text-xs text-charcoal/60 mt-2">{t('checkout.eta', { min: quote.delivery_zone.estimated_time_minutes })}</p>}
           </div>
           <label className="flex items-start gap-3 text-sm card p-4 cursor-pointer">
@@ -256,7 +263,7 @@ export function Checkout() {
           {err('accept')}
           <OrderingNotice />
           <button type="submit" className="btn-gold w-full !py-4 text-base" disabled={submitting || quoting || !!quoteError || !methods?.length || !ordering.accepting}>
-            {submitting ? t('checkout.sending') : quote ? t('checkout.confirmWithTotal', { total: money(quote.total_cents) }) : t('checkout.confirm')}
+            {submitting ? t('checkout.sending') : quote ? t('checkout.confirmWithTotal', { total: money(method?.type === 'cash' ? quote.cash_total_cents : quote.total_cents) }) : t('checkout.confirm')}
           </button>
           <p className="text-[11px] text-charcoal/50 text-center">{t('checkout.secureNote')}</p>
         </aside>
@@ -265,7 +272,7 @@ export function Checkout() {
   );
 }
 
-function OptionCard({ checked, onSelect, title, text, badge }: { checked: boolean; onSelect: () => void; title: string; text?: string; badge?: string }) {
+function OptionCard({ checked, onSelect, title, text, badge, icon }: { checked: boolean; onSelect: () => void; title: string; text?: string; badge?: string; icon?: React.ReactNode }) {
   return (
     <button
       type="button"
@@ -275,7 +282,7 @@ function OptionCard({ checked, onSelect, title, text, badge }: { checked: boolea
       className={`text-left rounded-xl border-2 p-4 transition-all ${checked ? 'border-gold bg-gold/10 shadow-soft' : 'border-espresso/10 bg-white/60 hover:border-espresso/30'}`}
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-espresso">{title}</span>
+        <span className="flex items-center gap-2.5 font-semibold text-espresso">{icon}{title}</span>
         <span className={`w-4 h-4 rounded-full border-2 ${checked ? 'border-gold bg-gold' : 'border-espresso/30'}`} aria-hidden />
       </span>
       {badge && <span className="badge bg-rose text-cream mt-2">{badge}</span>}

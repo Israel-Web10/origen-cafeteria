@@ -4,7 +4,7 @@
 // - Navegación network-first: con conexión siempre se recibe la última versión;
 //   sin conexión se muestra el último index.html guardado.
 // Se sirve con Cache-Control: no-cache para que cada despliegue lo actualice.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `origen-shell-${VERSION}`;
 // "/" y no "/index.html": algunos hostings redirigen /index.html → / y el navegador rechaza una respuesta
 // redirigida al usarla para una navegación (la página sin conexión fallaba hasta la segunda visita).
@@ -41,6 +41,29 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(staleWhileRevalidate(request));
   }
   // El resto (videos, manifest, íconos, sw.js) va directo a la red.
+});
+
+// Avisos al personal (pedido nuevo, pago por revisar, chat o mensaje del buzón). El servidor envía {title, body, url, tag}.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data.json(); } catch { /* aviso sin contenido */ }
+  event.waitUntil(self.registration.showNotification(data.title || 'ORIGEN', {
+    body: data.body || '', tag: data.tag, renotify: !!data.tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: data.url || '/admin' },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  // Solo rutas de esta web
+  const target = new URL(event.notification.data?.url || '/admin', self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil((async () => {
+    const tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const tab = tabs.find((c) => new URL(c.url).pathname.startsWith('/admin')) || tabs[0];
+    if (!tab) return self.clients.openWindow(target.href);
+    await tab.focus();
+    return tab.navigate(target.href).catch(() => self.clients.openWindow(target.href));
+  })());
 });
 
 async function networkFirst(request) {

@@ -21,7 +21,7 @@ function nowIn(timeZone: string) {
   return { day, time: `${hour}:${get('minute')}` };
 }
 
-export function openStatus(hours: Hours | null, timeZone = 'America/La_Paz'): { open: boolean; closesAt?: string; opensAt?: string; opensDay?: Day } {
+export function openStatus(hours: Hours | null, timeZone = 'America/Toronto'): { open: boolean; closesAt?: string; opensAt?: string; opensDay?: Day } {
   if (!hours) return { open: false };
   const { day, time } = nowIn(timeZone);
   const today = hours[day] || [];
@@ -50,7 +50,7 @@ export function orderingState(settings: Record<string, string | undefined>): Ord
   if (settings.orders_within_hours === 'true') {
     const hours = parseHours(settings.opening_hours);
     if (hours) {
-      const status = openStatus(hours, settings.timezone || 'America/La_Paz');
+      const status = openStatus(hours, settings.timezone || 'America/Toronto');
       if (!status.open) return { accepting: false, reason: 'closed', opensAt: status.opensAt, opensDay: status.opensDay };
     }
   }

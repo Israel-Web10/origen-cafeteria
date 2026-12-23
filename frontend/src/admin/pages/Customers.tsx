@@ -48,7 +48,7 @@ export function Customers() {
                 <li key={o.id} className="py-2 flex justify-between items-center gap-2">
                   <Link to={`/admin/pedidos/${o.id}`} className="font-mono underline">{o.order_number}</Link>
                   <StatusBadge status={o.status} />
-                  <span className="font-mono">{formatMoney(o.total_cents, 'BOB', i18n.language)}</span>
+                  <span className="font-mono">{formatMoney(o.total_cents, o.currency_code, i18n.language)}</span>
                 </li>
               ))}
             </ul>

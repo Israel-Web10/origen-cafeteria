@@ -58,6 +58,12 @@ export function CityMap({ className = '', pinLabel = 'ORIGEN' }: { className?: s
   );
 }
 
+/** Torres del horizonte: x, ancho y alto. */
+const SKYLINE: [number, number, number][] = [
+  [0, 70, 150], [78, 52, 220], [138, 74, 180], [220, 46, 290], [274, 66, 240], [348, 54, 330], [410, 48, 260], [556, 60, 310], [624, 70, 380], [702, 48, 300], [758, 64, 410],
+  [830, 56, 340], [894, 72, 280], [974, 50, 350], [1032, 66, 250], [1106, 54, 300], [1168, 74, 210], [1250, 50, 260], [1308, 68, 190], [1384, 56, 230], [1448, 72, 160], [1528, 72, 190],
+];
+
 function Facade({ name, isOpen, openLabel, interior }: { name: string; isOpen: boolean; openLabel: string; interior?: string }) {
   // Ventanas que muestran el interior real (fotograma del video) con luz cálida
   const windowImg = (x: number, y: number, w: number, h: number, id: string) => (
@@ -126,7 +132,7 @@ function Facade({ name, isOpen, openLabel, interior }: { name: string; isOpen: b
   );
 }
 
-export function StreetScene({ onEnter }: { onEnter: () => void }) {
+export function StreetScene({ onEnter, as: Title = 'h1' }: { onEnter: () => void; as?: 'h1' | 'h2' }) {
   const { t } = useTranslation();
   const { settings } = useConfig();
   const calm = useCalmMotion();
@@ -134,7 +140,7 @@ export function StreetScene({ onEnter }: { onEnter: () => void }) {
   const camera = useAnimationControls();
   const mapCam = useAnimationControls();
   const [mode, setMode] = useState<'idle' | 'entering' | 'locating'>('idle');
-  const tz = settings.timezone || 'America/La_Paz';
+  const tz = settings.timezone || 'America/Toronto';
   const night = useMemo(() => { const h = hourIn(tz); return h < 6 || h >= 19; }, [tz]);
   const status = openStatus(parseHours(settings.opening_hours), tz);
   const name = settings.business_name || 'ORIGEN';
@@ -200,17 +206,25 @@ export function StreetScene({ onEnter }: { onEnter: () => void }) {
             {night && Array.from({ length: 60 }).map((_, i) => (
               <circle key={i} cx={(i * 263) % 1600} cy={(i * 97) % 380} r={i % 7 === 0 ? 1.8 : 1} fill="#fff" opacity={0.4 + (i % 5) * 0.1} />
             ))}
-            {/* Illimani (capa lejana) */}
-            <motion.g style={calm ? undefined : far}>
-              <path d="M0 520 L220 360 L330 420 L520 250 L610 300 L700 210 L820 320 L960 280 L1120 380 L1300 330 L1600 470 L1600 620 L0 620 Z" fill={night ? '#3b3f66' : '#8fa3bf'} />
-              <path d="M470 290 L520 250 L560 280 L540 290 L520 278 L500 296 Z M660 240 L700 210 L745 250 L720 256 L700 236 L684 258 Z M920 296 L960 280 L1000 304 L975 304 L960 294 L945 306 Z" fill="#f6f4f0" opacity="0.9" />
+            {/* Horizonte de Toronto (capa lejana): torres y la torre CN */}
+            <motion.g style={calm ? undefined : far} fill={night ? '#343a63' : '#93a8c0'}>
+              {SKYLINE.map(([x, w, h], i) => <rect key={i} x={x} y={620 - h} width={w} height={h + 20} rx={i % 4 === 0 ? 10 : 2} />)}
+              <path d="M474 620 L486 300 L484 262 L494 262 L497 120 L500 60 L503 120 L506 262 L516 262 L514 300 L526 620 Z" />
+              <path d="M466 262 q34 -26 68 0 l-8 20 h-52 z" />
+              {night && SKYLINE.flatMap(([x, w, h], i) => Array.from({ length: 7 }).map((_, k) => (
+                <rect key={`${i}-${k}`} x={x + 8 + ((k * 23 + i * 7) % Math.max(10, w - 18))} y={620 - h + 16 + ((k * 41 + i * 13) % Math.max(20, h - 40))} width="5" height="7" fill="#ffd98a" opacity={0.35 + (k % 3) * 0.2} />
+              )))}
             </motion.g>
-            {/* Ciudad en las laderas */}
+            {/* Barrio (capa media): casas de ladrillo con tejado a dos aguas */}
             <motion.g style={calm ? undefined : mid}>
-              <path d="M0 600 C 300 520, 500 560, 800 540 S 1300 520, 1600 580 L1600 760 L0 760 Z" fill={night ? '#2b2342' : '#b9a88f'} />
-              {Array.from({ length: 140 }).map((_, i) => {
-                const x = (i * 113) % 1600; const y = 560 + ((i * 37) % 160);
-                return <rect key={i} x={x} y={y} width="10" height="7" fill={night ? '#ffcf7a' : '#e9dcc6'} opacity={night ? 0.25 + (i % 4) * 0.15 : 0.6} />;
+              {Array.from({ length: 17 }).map((_, i) => {
+                const x = i * 100 - 40; const h = 150 + ((i * 53) % 70);
+                return (
+                  <g key={i} fill={night ? ['#2b2342', '#33283f', '#2a2036'][i % 3] : ['#b98d76', '#a87c68', '#c7a08a'][i % 3]}>
+                    <path d={`M${x} 780 V${780 - h} L${x + 50} ${740 - h} L${x + 100} ${780 - h} V780 Z`} />
+                    {[0, 1].map((r) => [22, 60].map((dx) => <rect key={`${r}${dx}`} x={x + dx} y={800 - h + r * 48} width="18" height="26" rx="2" fill={night ? '#ffcf7a' : '#f0e6d6'} opacity={night ? 0.25 + ((i + r + dx) % 4) * 0.18 : 0.75} />))}
+                  </g>
+                );
               })}
             </motion.g>
             {/* Edificio de ORIGEN (o foto real de la fachada) */}
@@ -249,7 +263,7 @@ export function StreetScene({ onEnter }: { onEnter: () => void }) {
         transition={{ duration: 0.4 }}
       >
         <p className="eyebrow !text-gold-light mb-2">{settings.slogan || t('home.eyebrow')}</p>
-        <h1 className="text-4xl sm:text-6xl text-cream text-glow max-w-xl mb-6">{t('home.street.title', { name })}</h1>
+        <Title className="text-4xl sm:text-6xl text-cream text-glow max-w-xl mb-6">{t('home.street.title', { name })}</Title>
         <div className="flex flex-wrap gap-3">
           <button className="btn-gold text-base !px-8 !py-4" onClick={enter} disabled={mode !== 'idle'}>{t('home.street.enter')} <span aria-hidden>→</span></button>
           <button className="btn-glass" onClick={locate} disabled={mode !== 'idle'}>📍 {t('home.street.locate')}</button>

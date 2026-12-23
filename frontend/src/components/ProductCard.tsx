@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
@@ -8,6 +8,7 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { useConfig, useCalmMotion } from '../context/ConfigContext';
 import { tr } from '../lib/format';
+import { flyToCart } from '../lib/flyToCart';
 import { Modal } from './Modal';
 import { LogoMark } from './Brand';
 import { Tilt3D } from './Motion3D';
@@ -55,9 +56,14 @@ export function ProductCard({ product }: { product: Product }) {
   const needsVariant = product.variants.some((v) => v.active);
   const lowStock = product.stock !== null && product.stock > 0 && product.stock <= 5;
 
+  const visual = useRef<HTMLButtonElement>(null);
+  const [added, flash] = useFlash();
+
   function quickAdd() {
     if (needsVariant) { setQuick(true); return; }
     add(product, null, 1);
+    if (visual.current) flyToCart(visual.current, assetUrl(product.image_url), calm);
+    flash();
     notify(t('cart.added', { name }), 'success', { label: t('cart.view'), onClick: openDrawer });
   }
 
@@ -67,9 +73,9 @@ export function ProductCard({ product }: { product: Product }) {
       <motion.article
         whileHover={calm ? undefined : { y: -6 }}
         transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-        className="card overflow-hidden group flex flex-col h-full"
+        className="card product-card overflow-hidden group flex flex-col h-full"
       >
-        <button onClick={() => setQuick(true)} className="relative aspect-[4/3] bg-almond overflow-hidden text-left" aria-label={t('product.quickView', { name })}>
+        <button ref={visual} onClick={() => setQuick(true)} className="relative aspect-[4/3] bg-almond overflow-hidden text-left" aria-label={t('product.quickView', { name })}>
           {product.image_url ? (
             <img src={assetUrl(product.image_url)} alt={name} loading="lazy" decoding="async"
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
@@ -79,6 +85,7 @@ export function ProductCard({ product }: { product: Product }) {
               <span className="text-xs text-espresso/50">{t('product.noImage')}</span>
             </div>
           )}
+          <Melt />
           <div className="absolute top-3 left-3"><ProductBadges product={product} /></div>
           {!product.purchasable && (
             <div className="absolute inset-0 bg-espresso/60 flex items-center justify-center">
@@ -92,13 +99,13 @@ export function ProductCard({ product }: { product: Product }) {
           </h3>
           {product.description && <p className="text-sm text-charcoal/60 line-clamp-2 mt-1">{tr(product, i18n.language, 'description')}</p>}
           <div className="flex flex-wrap gap-x-3 text-[11px] text-charcoal/50 mt-1">
-            {product.prep_time_minutes ? <span>⏱ {t('product.prepTime', { min: product.prep_time_minutes })}</span> : null}
+            {(product.prep_time_minutes ?? 0) > 1 ? <span>⏱ {t('product.prepTime', { min: product.prep_time_minutes })}</span> : null}
             {lowStock && <span className="text-rose font-medium">{t('product.lowStock', { count: product.stock ?? 0 })}</span>}
           </div>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mt-auto pt-3 gap-2">
             <PriceTag product={product} />
-            <button className="btn-primary btn-sm w-full sm:w-auto" disabled={!product.purchasable} onClick={quickAdd}>
-              {needsVariant ? t('product.choose') : t('product.add')}
+            <button className={`btn-sm w-full sm:w-auto transition-colors ${added ? 'btn-gold' : 'btn-primary'}`} disabled={!product.purchasable} onClick={quickAdd}>
+              {added ? <AddedMark /> : needsVariant ? t('product.choose') : t('product.add')}
             </button>
           </div>
         </div>
@@ -109,13 +116,43 @@ export function ProductCard({ product }: { product: Product }) {
   );
 }
 
+/** true durante un momento después de agregar, para enseñar la marca de "listo". */
+function useFlash(ms = 1300): [boolean, () => void] {
+  const [on, setOn] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return [on, () => { setOn(true); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setOn(false), ms); }];
+}
+
+function AddedMark() {
+  const { t } = useTranslation();
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <motion.path d="M4 13l5 5L20 6" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.3 }} />
+      </svg>
+      {t('product.added')}
+    </span>
+  );
+}
+
+/** Chocolate que se derrama sobre la foto al pasar el ratón. */
+function Melt() {
+  return (
+    <svg className="melt" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#4a2414" d="M0 0H400V26C386 26 384 54 370 54S356 30 342 30 328 72 312 72 298 34 284 34 270 50 256 50 242 28 228 28 214 86 196 86 180 32 166 32 152 58 138 58 124 26 110 26 96 68 80 68 66 32 52 32 40 48 26 48 14 26 0 26Z" />
+      <path fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="3" strokeLinecap="round" d="M190 20v44M306 20v32M74 18v30" />
+    </svg>
+  );
+}
+
 export function ProductQuickView({ product, open, onClose }: { product: Product; open: boolean; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const name = tr(product, i18n.language);
   return (
     <Modal open={open} onClose={onClose} title={name} maxWidth="max-w-2xl">
       <div className="grid sm:grid-cols-2 gap-6">
-        <div className="aspect-square rounded-xl bg-almond overflow-hidden">
+        <div data-product-visual className="aspect-square rounded-xl bg-almond overflow-hidden">
           {product.image_url
             ? <img src={assetUrl(product.image_url)} alt={name} className="w-full h-full object-cover" />
             : <div className="w-full h-full flex items-center justify-center"><LogoMark className="w-16 h-16 opacity-60" /></div>}
@@ -142,8 +179,15 @@ export function AddToCartForm({ product, onAdded }: { product: Product; onAdded?
   const variant = variants.find((v) => v.id === variantId) ?? null;
   const max = product.stock !== null ? Math.min(50, product.stock) : 50;
 
+  const button = useRef<HTMLButtonElement>(null);
+  const calm = useCalmMotion();
+  const [added, flash] = useFlash();
+
   function submit() {
     add(product, variant, qty);
+    const from = document.querySelector('[role="dialog"] [data-product-visual]') ?? document.querySelector('[data-product-visual]') ?? button.current;
+    if (from) flyToCart(from, assetUrl(product.image_url), calm);
+    flash();
     notify(t('cart.added', { name: tr(product, i18n.language) }), 'success', { label: t('cart.view'), onClick: openDrawer });
     onAdded?.();
   }
@@ -170,8 +214,8 @@ export function AddToCartForm({ product, onAdded }: { product: Product; onAdded?
           <span className="w-8 text-center tabular-nums" aria-live="polite">{qty}</span>
           <button className="w-10 h-10 rounded-full hover:bg-espresso/5" onClick={() => setQty((q) => Math.min(max, q + 1))} aria-label={t('cart.increase', { name: '' })}>+</button>
         </div>
-        <button className="btn-gold flex-1" disabled={!product.purchasable} onClick={submit}>
-          {product.purchasable ? t('product.addToCart') : t('product.unavailable')}
+        <button ref={button} className="btn-gold flex-1" disabled={!product.purchasable} onClick={submit}>
+          {added ? <AddedMark /> : product.purchasable ? t('product.addToCart') : t('product.unavailable')}
         </button>
       </div>
     </div>

@@ -12,7 +12,7 @@ interface AuthContextValue {
   loading: boolean;
   isStaff: boolean;
   isAdmin: boolean;
-  login: (email: string, password: string) => Promise<User>;
+  login: (email: string, password: string, code?: string) => Promise<User>;
   loginDemo: () => Promise<User>;
   register: (payload: { name: string; email: string; password: string; phone?: string }) => Promise<User>;
   logout: () => void;
@@ -51,8 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('origen:session-expired', onExpired);
   }, [refresh]);
 
-  async function login(email: string, password: string) {
-    const { user: u, token } = await authService.login(email, password);
+  async function login(email: string, password: string, code?: string) {
+    const { user: u, token } = await authService.login(email, password, code);
     localStorage.setItem(TOKEN_KEY, token);
     setUser(u);
     authChanged();

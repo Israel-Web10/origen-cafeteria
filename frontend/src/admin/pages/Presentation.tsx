@@ -251,7 +251,7 @@ function Visual({ slide, archNodes, full, shots }: { slide: Slide; archNodes: { 
             className="w-full max-w-md rounded-2xl bg-cream text-espresso p-4 shadow-2xl" style={{ transformPerspective: 1000 }}>
             <div className="rounded-xl bg-espresso text-cream p-3">
               <p className="text-[10px] text-cream/60">{t('admin.dash.hero.revenue')}</p>
-              <p className="font-display text-2xl">Bs 10.553</p>
+              <p className="font-display text-2xl">CA$3,933</p>
               <svg viewBox="0 0 200 40" className="w-full h-10 mt-1" aria-hidden><path d="M0,32 L20,26 L40,30 L60,18 L80,22 L100,10 L120,16 L140,8 L160,14 L180,6 L200,12" fill="none" stroke="rgb(var(--c-gold-light))" strokeWidth="2" /></svg>
             </div>
             <div className="grid grid-cols-12 gap-[3px] mt-3" aria-hidden>

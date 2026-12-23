@@ -1,8 +1,25 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { animate } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { Translations } from '../types';
 import { formatPercent } from '../lib/format';
+import { useCalmMotion } from '../context/ConfigContext';
 import { Sparkline } from './dashboardViz';
+
+/** Número que sube hasta su valor. Con movimiento reducido aparece directo. */
+export function CountUp({ value, format }: { value: number; format: (n: number) => string }) {
+  const calm = useCalmMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const from = useRef(0);
+  const fmt = useRef(format);
+  fmt.current = format;
+  useEffect(() => {
+    if (calm || document.visibilityState !== 'visible') { from.current = value; if (ref.current) ref.current.textContent = fmt.current(value); return; }
+    const run = animate(from.current, value, { duration: 0.9, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => { from.current = v; if (ref.current) ref.current.textContent = fmt.current(Math.round(v)); } });
+    return () => run.stop();
+  }, [value, calm]);
+  return <span ref={ref} aria-label={format(value)}>{format(value)}</span>;
+}
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
@@ -13,15 +30,15 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
-export function KpiCard({ label, value, change, hint, tone = 'default', spark }: {
-  label: string; value: string; change?: number | null; hint?: string; tone?: 'default' | 'warn'; spark?: number[];
+export function KpiCard({ label, value, amount, format, change, hint, tone = 'default', spark }: {
+  label: string; value: string; amount?: number; format?: (n: number) => string; change?: number | null; hint?: string; tone?: 'default' | 'warn'; spark?: number[];
 }) {
   const { i18n, t } = useTranslation();
   return (
-    <div className={`card p-4 relative overflow-hidden ${tone === 'warn' ? 'border-l-4 border-l-rose' : ''}`}>
+    <div className={`card p-4 relative overflow-hidden transition-transform duration-300 hover:-translate-y-0.5 ${tone === 'warn' ? 'border-l-4 border-l-rose' : ''}`}>
       <p className="text-xs text-charcoal/60 font-semibold">{label}</p>
-      <p className="font-display text-2xl text-espresso mt-1 tabular-nums">{value}</p>
-      {spark && <Sparkline values={spark} className="absolute right-3 top-4 h-8 w-24 opacity-80" />}
+      <p className="font-display text-2xl text-espresso mt-1 tabular-nums">{amount !== undefined && format ? <CountUp value={amount} format={format} /> : value}</p>
+      {spark && <Sparkline values={spark} className="absolute right-3 top-3 hidden h-7 w-20 opacity-70 2xl:block" />}
       {change !== undefined && (
         <p className={`text-xs mt-1 ${change === null ? 'text-charcoal/40' : change >= 0 ? 'text-olive' : 'text-rose'}`}>
           {change === null ? t('admin.dash.noComparison') : `${formatPercent(change, i18n.language)} ${t('admin.dash.vsPrevious')}`}
@@ -66,7 +83,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
     <div className="flex gap-1 border-b border-espresso/10 mb-6 overflow-x-auto no-scrollbar" role="tablist">
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
-          className={`px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 -mb-px ${value === t.id ? 'border-gold text-espresso' : 'border-transparent text-charcoal/60 hover:text-espresso'}`}>
+          className={`px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition-colors ${value === t.id ? 'border-gold text-espresso' : 'border-transparent text-charcoal/60 hover:text-espresso'}`}>
           {t.label}
         </button>
       ))}
@@ -76,7 +93,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
 
 /** Edición de nombre/descripción en inglés y francés (el español es el campo principal). */
 export function TranslationFields({ value, onChange, fields = ['name', 'description'] }: {
-  value: Translations; onChange: (v: Translations) => void; fields?: ('name' | 'description' | 'ingredients')[];
+  value: Translations; onChange: (v: Translations) => void; fields?: ('name' | 'description' | 'ingredients' | 'allergens')[];
 }) {
   const { t } = useTranslation();
   const [lang, setLang] = useState<'en' | 'fr'>('en');

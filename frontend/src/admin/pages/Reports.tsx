@@ -9,7 +9,7 @@ import { PeriodPicker, todayLocal } from '../PeriodPicker';
 import { PageHeader } from '../ui';
 import { formatDate } from '../../lib/format';
 
-const TYPES = ['sales', 'orders', 'products', 'categories', 'top_products', 'bottom_products', 'payment_methods', 'inventory', 'movements',
+const TYPES = ['taxes', 'sales', 'orders', 'products', 'categories', 'top_products', 'bottom_products', 'payment_methods', 'inventory', 'movements',
   'cancellations', 'refunds', 'margins', 'comparison', 'audit'] as const;
 const POLL_MS = 1500;
 const active = (j: ReportJob) => j.status === 'queued' || j.status === 'running';

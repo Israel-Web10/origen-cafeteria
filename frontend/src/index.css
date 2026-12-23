@@ -1,4 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Tipografías propias (sin Google Fonts): cargan antes y no comparten la visita con terceros */
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
 
 @tailwind base;
 @tailwind components;
@@ -144,6 +147,73 @@ html.lenis, html.lenis body { height: auto; }
   padding: 4px 10px; border-radius: 10px; white-space: nowrap;
   background: rgb(var(--c-espresso) / 0.82); color: rgb(var(--c-cream));
   border: 1px solid rgb(var(--c-gold) / 0.35); backdrop-filter: blur(4px);
-  font: 600 12px/1.2 Inter, system-ui, sans-serif;
+  font: 600 12px/1.2 'Inter Variable', system-ui, sans-serif;
 }
 .arch-label span { font-weight: 400; font-size: 10.5px; color: rgb(var(--c-cream) / 0.7); }
+
+/* ---------- Mapa de la marca (components/BrandMap.tsx) ---------- */
+.maplibregl-map { font-family: 'Inter Variable', system-ui, sans-serif; }
+.map-pin { width: 76px; height: 92px; padding: 0; background: none; border: 0; cursor: pointer; }
+.map-pin::after { /* sombra en el suelo: crece mientras el marcador cae */
+  content: ''; position: absolute; left: 50%; bottom: -5px; width: 44px; height: 12px; margin-left: -22px; border-radius: 50%;
+  background: rgb(var(--c-espresso) / 0.45); filter: blur(4px); animation: pin-shadow 1s ease-out both;
+}
+.map-pin__drop {
+  position: relative; z-index: 1; display: block; width: 76px; height: 76px; border-radius: 50%; padding: 4px;
+  background: linear-gradient(145deg, rgb(var(--c-gold-light)), rgb(var(--c-gold-dark))); box-shadow: 0 10px 24px -6px rgb(var(--c-espresso) / 0.7);
+  transform-origin: 50% 100%; animation: pin-drop 1s both;
+}
+.map-pin__drop::after { content: ''; position: absolute; left: 50%; bottom: -13px; margin-left: -10px; border: 10px solid transparent; border-bottom: 0; border-top: 15px solid rgb(var(--c-gold-dark)); }
+.map-pin__drop img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid rgb(var(--c-cream)); transition: transform 0.3s; }
+.map-pin:hover .map-pin__drop img { transform: scale(1.06); }
+@keyframes pin-drop {
+  0% { transform: translateY(-420px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); opacity: 0; }
+  12% { opacity: 1; }
+  46% { transform: translateY(0) scale(1.14, 0.82); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  64% { transform: translateY(-58px) scale(0.97, 1.04); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  80% { transform: translateY(0) scale(1.07, 0.92); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  90% { transform: translateY(-13px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  100% { transform: none; }
+}
+@keyframes pin-shadow { 0% { transform: scale(0.2); opacity: 0; } 46%, 80%, 100% { transform: scale(1); opacity: 1; } 64% { transform: scale(0.6); opacity: 0.55; } }
+.map-card .maplibregl-popup-content { padding: 0; border-radius: 1rem; background: none; box-shadow: 0 22px 50px -18px rgb(var(--c-espresso) / 0.75); animation: card-in 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; transform-origin: 50% 100%; }
+.map-card .maplibregl-popup-tip { border-top-color: rgb(var(--c-cream)); }
+.map-card.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-top-color: transparent; border-right-color: rgb(var(--c-cream)); }
+@keyframes card-in { from { opacity: 0; transform: translateY(16px) scale(0.92); } }
+.map-zone { min-width: 14px; height: 14px; border-radius: 999px; background: rgb(var(--c-gold)); border: 3px solid rgb(var(--c-cream)); box-shadow: 0 2px 8px rgb(var(--c-espresso) / 0.5); }
+.map-zone--on { height: auto; padding: 6px 12px; font-size: 12px; font-weight: 600; color: rgb(var(--c-cream)); background: rgb(var(--c-espresso)); border-width: 2px; border-color: rgb(var(--c-gold)); white-space: nowrap; }
+/* Créditos siempre legibles (obligatorios por la licencia de OpenStreetMap) */
+.maplibregl-ctrl-attrib { background: rgb(var(--c-cream) / 0.92) !important; }
+.maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib a { color: rgb(var(--c-espresso)) !important; font-size: 11px; }
+.maplibregl-ctrl-top-right { top: calc(var(--header-h) + 0.25rem) !important; right: 0.5rem !important; } /* bajo el encabezado fijo */
+.maplibregl-ctrl-group { border-radius: 999px !important; overflow: hidden; background: rgb(var(--c-cream)) !important; }
+.maplibregl-cooperative-gesture-screen { background: rgb(var(--c-espresso) / 0.62) !important; font-family: 'Fraunces Variable', serif; }
+
+/* ---------- Portada de chocolate ---------- */
+.text-outline { color: transparent; -webkit-text-stroke: 1.5px rgb(var(--c-cream) / 0.75); }
+@media (min-width: 768px) { .panel { transition: flex-grow 0.65s cubic-bezier(0.22, 0.8, 0.2, 1); } }
+
+/* ---------- Acceso: el mundo de chocolate ---------- */
+.glass-dark { background: rgb(28 14 8 / 0.58); border: 1px solid rgb(var(--c-gold) / 0.28); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.08); }
+.glass-dark .label { color: rgb(var(--c-cream) / 0.72); }
+.glass-dark .input { background: rgb(255 255 255 / 0.07); border-color: rgb(var(--c-cream) / 0.22); color: rgb(var(--c-cream)); }
+.glass-dark .input:focus { background: rgb(255 255 255 / 0.12); border-color: rgb(var(--c-gold-light)); }
+.glass-dark .input:-webkit-autofill { -webkit-text-fill-color: rgb(var(--c-cream)); transition: background-color 9999s; }
+/* Chocolate que gotea desde el borde superior de la tarjeta */
+.drip path { transform-origin: 50% 0; animation: drip 5.5s ease-in-out infinite alternate; }
+@keyframes drip { from { transform: scaleY(0.72); } to { transform: scaleY(1.12); } }
+[data-lite='true'] .drip path { animation: none; }
+
+/* ---------- Tarjetas de producto ---------- */
+.product-card { position: relative; transition: box-shadow 0.4s; }
+.product-card:hover { box-shadow: 0 24px 50px -22px rgb(var(--c-espresso) / 0.6); }
+.product-card::after { /* brillo que cruza la tarjeta */
+  content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.4) 50%, transparent 65%);
+}
+.product-card .melt { position: absolute; inset: 0 0 auto; width: 100%; height: 38%; transform: translateY(-101%); transition: transform 0.7s cubic-bezier(0.3, 0.9, 0.3, 1); }
+@media (hover: hover) {
+  .product-card:hover::after { transform: translateX(120%); transition: transform 0.9s ease; }
+  .product-card:hover .melt, .product-card:focus-within .melt { transform: none; }
+}
+[data-lite='true'] .product-card .melt, [data-lite='true'] .product-card::after { display: none; }

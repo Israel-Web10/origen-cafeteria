@@ -20,7 +20,7 @@ export function Audit() {
       <PageHeader title={t('admin.nav.audit')} subtitle={t('admin.audit.subtitle')} />
       <select className="input !w-auto mb-4" value={entity} onChange={(e) => { setOffset(0); setEntity(e.target.value); }}>
         <option value="">{t('menu.all')}</option>
-        {['order', 'payment', 'product', 'category', 'settings', 'exchange_rate', 'currency', 'user', 'inventory_item', 'page', 'image', 'report', 'promotion', 'payment_method'].map((e) => <option key={e} value={e}>{e}</option>)}
+        {['order', 'payment', 'product', 'category', 'settings', 'exchange_rate', 'currency', 'user', 'inventory_item', 'page', 'image', 'report', 'promotion', 'payment_method', 'chat', 'feedback'].map((e) => <option key={e} value={e}>{e}</option>)}
       </select>
       <div className="card overflow-x-auto">
         <table className="table-base">

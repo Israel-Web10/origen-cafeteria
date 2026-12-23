@@ -1,5 +1,5 @@
 import api from './api';
-import type { AnalyticsSummary, AuditEntry, InventoryItem, Order, Role, StockMovement, Supplier, User } from '../types';
+import type { AnalyticsSummary, AuditEntry, InventoryItem, Order, Role, StockMovement, Supplier, TaxSummary, User } from '../types';
 
 export interface PeriodParams {
   period: string;
@@ -13,6 +13,8 @@ export interface PeriodParams {
 }
 
 export const analytics = (params: PeriodParams) => api.get<AnalyticsSummary>('/analytics/summary', { params }).then((r) => r.data);
+
+export const taxes = (params: PeriodParams) => api.get<TaxSummary>('/analytics/taxes', { params }).then((r) => r.data);
 
 // Cola de reportes: el servidor genera el archivo en segundo plano y el panel lo descarga cuando está listo
 export type ReportFormat = 'pdf' | 'xlsx';

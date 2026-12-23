@@ -6,8 +6,8 @@ import { useConfig } from '../context/ConfigContext';
 import { useQuote } from '../hooks/useQuote';
 import { Drawer } from './Modal';
 import { assetUrl } from '../services/api';
-import { tr } from '../lib/format';
-import type { CartLine, Quote } from '../types';
+import { taxLabel, tr } from '../lib/format';
+import type { CartLine, Quote, TaxLine } from '../types';
 import { LogoMark } from './Brand';
 import { OrderingNotice, useOrdering } from './OrderingNotice';
 
@@ -26,7 +26,7 @@ export function CartLines({ editable = true }: { editable?: boolean }) {
             <div className="flex-1 min-w-0">
               <Link to={`/producto/${l.slug}`} className="font-medium text-espresso leading-tight hover:underline">{tr({ name: l.name, translations: l.translations }, i18n.language)}</Link>
               {l.variant_name && <p className="text-xs text-charcoal/60">{l.variant_name}</p>}
-              <p className="text-xs text-charcoal/60 mt-0.5">{displayMoney(l.unit_price_cents)} · {t('cart.each')}</p>
+              <p className="text-xs text-charcoal/60 mt-0.5">{!editable && <strong className="font-semibold text-espresso">{l.quantity} × </strong>}{displayMoney(l.unit_price_cents)}{editable && <> · {t('cart.each')}</>}</p>
               {editable && (
                 <div className="flex items-center gap-2 mt-2">
                   <div className="inline-flex items-center rounded-full border border-espresso/15 bg-white">
@@ -45,6 +45,20 @@ export function CartLines({ editable = true }: { editable?: boolean }) {
   );
 }
 
+/** Una fila por impuesto (HST, o GST + PST/QST según la provincia). */
+export function TaxRows({ lines, included, money }: { lines?: TaxLine[]; included?: boolean; money: (c: number) => string }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <>
+      {(lines ?? []).map((l) => (
+        <div key={l.code} className="flex justify-between text-charcoal/70">
+          <dt>{taxLabel(l.code, l.rate, i18n.language)}{included ? ` ${t('cart.taxIncluded')}` : ''}</dt><dd className="font-mono">{money(l.amount_cents)}</dd>
+        </div>
+      ))}
+    </>
+  );
+}
+
 export function QuoteSummary({ quote, loading, deliveryLabel }: { quote: Quote | null; loading?: boolean; deliveryLabel?: boolean }) {
   const { t } = useTranslation();
   const { money, displayMoney, activeRate } = useConfig();
@@ -58,8 +72,9 @@ export function QuoteSummary({ quote, loading, deliveryLabel }: { quote: Quote |
       {deliveryLabel && (
         <div className="flex justify-between text-charcoal/70"><dt>{t('cart.delivery')}</dt><dd className="font-mono">{quote.delivery_fee_cents ? money(quote.delivery_fee_cents) : t('cart.free')}</dd></div>
       )}
+      <TaxRows lines={quote.tax_lines} included={quote.tax_included} money={money} />
       <div className="flex justify-between text-espresso font-semibold text-lg pt-2 border-t border-espresso/10 mt-2">
-        <dt>{t('cart.total')}</dt><dd className="font-mono">{money(quote.total_cents)}</dd>
+        <dt>{t('cart.total')}</dt><dd className="font-mono"><motion.span key={quote.total_cents} className="inline-block" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{money(quote.total_cents)}</motion.span></dd>
       </div>
       {activeRate && <p className="text-xs text-charcoal/60 text-right">{displayMoney(quote.total_cents)} · {t('currency.reference')}</p>}
       <p className="text-[11px] text-charcoal/50">{t('cart.serverCalculated')}</p>

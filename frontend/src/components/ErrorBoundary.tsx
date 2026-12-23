@@ -6,7 +6,7 @@ import i18n from '../i18n';
  * opción de recargar en lugar de dejar la página en blanco. El carrito se
  * conserva porque vive en el almacenamiento del navegador.
  */
-export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+export class ErrorBoundary extends Component<{ children: ReactNode; fallback?: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -20,6 +20,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
 
   render() {
     if (!this.state.failed) return this.props.children;
+    if (this.props.fallback) return this.props.fallback; // una parte de la página puede fallar sin tapar el resto
     return (
       <div className="min-h-screen flex items-center justify-center bg-cream px-6 text-center">
         <div className="max-w-md">

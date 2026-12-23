@@ -9,7 +9,7 @@ import { useConfig } from '../../context/ConfigContext';
 import { useToast } from '../../context/ToastContext';
 import { formatDate, formatMoney, formatNumber, formatPercent } from '../../lib/format';
 import { PeriodPicker, todayLocal } from '../PeriodPicker';
-import { KpiCard, PageHeader } from '../ui';
+import { CountUp, KpiCard, PageHeader } from '../ui';
 import { BarChart, LineChart } from '../charts';
 import { Donut, Heatmap, LiveNow, Ring, Sparkline } from '../dashboardViz';
 import { PageLoading } from '../../components/Loading';
@@ -36,9 +36,9 @@ export function Dashboard() {
     return () => { current = false; };
   }, [params]);
 
-  const money = (c: number) => formatMoney(c, data?.currency || 'BOB', lang);
+  const money = (c: number) => formatMoney(c, data?.currency || 'CAD', lang);
   const compact = (c: number) => formatNumber(c / 100, lang, 0);
-  const compactMoney = (c: number) => formatMoney(Math.round(c / 100) * 100, data?.currency || 'BOB', lang).replace(/[.,]00$/, '');
+  const compactMoney = (c: number) => formatMoney(Math.round(c / 100) * 100, data?.currency || 'CAD', lang).replace(/[.,]00$/, '');
 
   // Los reportes se generan en la cola del servidor; la página de Reportes muestra el avance y descarga
   async function exportReport(type: string, format: 'pdf' | 'xlsx') {
@@ -90,7 +90,7 @@ export function Dashboard() {
               <div className="relative flex flex-wrap items-start justify-between gap-6">
                 <div className="min-w-0">
                   <p id="hero-revenue" className="text-sm text-cream/70">{t('admin.dash.hero.revenue')}</p>
-                  <p className="font-display text-4xl sm:text-5xl tabular-nums mt-1">{money(k.revenue_cents)}</p>
+                  <p className="font-display text-4xl sm:text-5xl tabular-nums mt-1"><CountUp value={k.revenue_cents} format={money} /></p>
                   <p className={`text-sm mt-2 ${data.comparison.previous.revenue_change === null ? 'text-cream/50' : data.comparison.previous.revenue_change >= 0 ? 'text-gold-light' : 'text-rose-200'}`}>
                     {data.comparison.previous.revenue_change === null ? t('admin.dash.noComparison')
                       : t('admin.dash.hero.vsPrev', { pct: formatPercent(data.comparison.previous.revenue_change, lang) })}
@@ -112,10 +112,11 @@ export function Dashboard() {
             <LiveNow />
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <KpiCard label={t('admin.dash.orders')} value={formatNumber(k.orders, lang)} change={data.comparison.previous.orders_change} spark={data.series.map((s) => s.orders)} />
-            <KpiCard label={t('admin.dash.avgTicket')} value={money(k.avg_ticket_cents)} spark={data.series.map((s) => (s.orders ? s.revenue_cents / s.orders : 0))} />
-            <KpiCard label={t('admin.dash.units')} value={formatNumber(k.units, lang)} />
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+            <KpiCard label={t('admin.dash.orders')} value={formatNumber(k.orders, lang)} amount={k.orders} format={(n) => formatNumber(n, lang)} change={data.comparison.previous.orders_change} spark={data.series.map((s) => s.orders)} />
+            <KpiCard label={t('admin.dash.avgTicket')} value={money(k.avg_ticket_cents)} amount={k.avg_ticket_cents} format={money} spark={data.series.map((s) => (s.orders ? s.revenue_cents / s.orders : 0))} />
+            <KpiCard label={t('admin.dash.units')} value={formatNumber(k.units, lang)} amount={k.units} format={(n) => formatNumber(n, lang)} />
+            <Link to="/admin/impuestos" className="block"><KpiCard label={t('admin.dash.taxes')} value={money(k.tax_paid_cents)} amount={k.tax_paid_cents} format={money} hint={t('admin.dash.taxesHint')} /></Link>
             <KpiCard
               label={t('admin.dash.margin')}
               value={k.margin.cents === null ? '—' : money(k.margin.cents)}
@@ -199,7 +200,7 @@ export function Dashboard() {
             </section>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-6 mb-6">
+          <div className="grid lg:grid-cols-2 gap-6 mb-6 [&>*]:min-w-0">
             <section className="card p-5">
               <h2 className="text-xl mb-3">{t('admin.dash.byMethod')}</h2>
               <BarChart horizontal title={t('admin.dash.byMethod')} data={data.payment_methods.map((m) => ({ label: `${m.name} (${m.orders})`, value: m.total_cents }))} format={money} />
@@ -217,7 +218,7 @@ export function Dashboard() {
             </section>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-6">
+          <div className="grid lg:grid-cols-2 gap-6 [&>*]:min-w-0">
             <ProductTable title={t('admin.dash.top')} rows={data.products.top} money={money} />
             <ProductTable title={t('admin.dash.bottom')} rows={data.products.bottom} money={money} />
           </div>

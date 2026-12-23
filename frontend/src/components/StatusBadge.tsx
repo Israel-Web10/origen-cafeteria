@@ -22,6 +22,6 @@ const PAY: Record<string, string> = {
 export function StatusBadge({ status, payment }: { status?: OrderStatus; payment?: OrderPaymentStatus | PaymentStatus }) {
   const { t } = useTranslation();
   if (status) return <span className={`badge ${ORDER[status]}`}>{t(`status.${status}`)}</span>;
-  if (payment) return <span className={`badge ${PAY[payment]}`}>💳 {t(`paymentStatus.${payment}`)}</span>;
+  if (payment) return <span className={`badge whitespace-nowrap ${PAY[payment]}`}>{t(`paymentStatus.${payment}`)}</span>;
   return null;
 }

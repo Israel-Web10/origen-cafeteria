@@ -3,8 +3,13 @@ import type { Locale, Order, User } from '../types';
 
 export interface AuthResponse { user: User; token: string }
 
-export const login = (email: string, password: string) =>
-  api.post<AuthResponse>('/auth/login', { email, password }).then((r) => r.data);
+export const login = (email: string, password: string, code?: string) =>
+  api.post<AuthResponse>('/auth/login', { email, password, ...(code ? { code } : {}) }).then((r) => r.data);
+
+// Doble factor (aplicación de códigos de 6 dígitos)
+export const totpStart = () => api.post<{ secret: string; uri: string }>('/auth/me/2fa/start').then((r) => r.data);
+export const totpEnable = (code: string) => api.post<{ backup_codes: string[] }>('/auth/me/2fa/enable', { code }).then((r) => r.data.backup_codes);
+export const totpDisable = (password: string) => api.post('/auth/me/2fa/disable', { password });
 
 export const register = (payload: { name: string; email: string; password: string; phone?: string; preferred_locale?: Locale }) =>
   api.post<AuthResponse>('/auth/register', payload).then((r) => r.data);
