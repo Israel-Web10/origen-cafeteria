@@ -24,11 +24,13 @@ if (!CHROME) { console.error('No encontré Chrome ni Edge. Indica la ruta con la
 if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) { console.error('Solo se ejecuta contra localhost (crea pedidos de prueba).'); process.exit(1); }
 const demoCheck = await fetch(`${BASE}/api/v1/settings`).then((r) => r.json()).catch(() => null);
 if (!demoCheck?.demo) { console.error('La instalación no es de demostración (DEMO_MODE=true). Usa npm run preview con una base de prueba.'); process.exit(1); }
-const PORT = 9333;
+// Para correr varias revisiones a la vez: CDP_PORT distinto en cada una. IDIOMA=en|fr cambia el idioma de la web.
+const PORT = Number(process.env.CDP_PORT || 9333);
+const LOCALE = process.env.IDIOMA || 'es';
 fs.mkdirSync(OUT, { recursive: true });
 
-const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${path.join(os.tmpdir(), 'origen-mobile-check')}`,
-  '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--force-color-profile=srgb', '--lang=es-BO', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${path.join(os.tmpdir(), `origen-mobile-check-${PORT}`)}`,
+  '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--force-color-profile=srgb', `--lang=${LOCALE}-CA`, `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let target;
@@ -71,7 +73,7 @@ await send('Log.enable');
 const dpr = MODE === 'shots' ? 3 : 1;
 await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: dpr, mobile: true });
 await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', acceptLanguage: 'es-BO,es' });
+await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', acceptLanguage: `${LOCALE}-CA,${LOCALE}` });
 
 async function go(url, wait = 2500) {
   const loaded = new Promise((r) => { const l = (m) => { if (m.method === 'Page.loadEventFired') { listeners.delete(l); r(); } }; listeners.add(l); });
@@ -121,6 +123,7 @@ const prep = await evaluate(`(async () => {
   const s = (await (await fetch('/api/v1/settings')).json()).settings;
   localStorage.setItem('origen_cookie_consent', JSON.stringify({ id: 'cdp', analytics: false, marketing: false, version: s.policy_version || '1', at: new Date().toISOString() }));
   sessionStorage.setItem('origen_preview_banner_closed', '1');
+  localStorage.setItem('origen_locale', '${LOCALE}');
   const products = (await (await fetch('/api/v1/products?limit=40')).json());
   const list = products.products || products.items || products;
   const pick = list.filter((p) => !p.variants?.length && (p.stock === null || p.stock > 5)).slice(0, 3);
@@ -129,7 +132,7 @@ const prep = await evaluate(`(async () => {
   const methods = (await (await fetch('/api/v1/payments/methods')).json()).paymentMethods;
   const cash = methods.find((m) => m.type === 'cash');
   const r = await fetch('/api/v1/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'cdp-' + Date.now() },
-    body: JSON.stringify({ customerName: 'Lucía Mamani', customerPhone: '+591 70123456', deliveryType: 'pickup', paymentMethodId: cash.id,
+    body: JSON.stringify({ customerName: 'Ana Prueba', customerPhone: '+1 416 555 0100', deliveryType: 'pickup', paymentMethodId: cash.id,
       items: cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity })), acceptTerms: true }) });
   const o = await r.json();
   return { slug: pick[0]?.slug, order: o.order ? { number: o.order.order_number, token: o.order.public_token, id: o.order.id } : o };
@@ -143,7 +146,7 @@ const PUBLIC = [
   ['seguimiento', '/seguimiento'], ['login', '/login'], ['registro', '/registro'], ['no-existe', '/pagina-que-no-existe'],
 ];
 const ADMIN = [
-  ['admin-panel', '/admin'], ['admin-pedidos', '/admin/pedidos'], ['admin-pedido', `/admin/pedidos/${prep.order?.id}`], ['admin-pagos', '/admin/pagos'],
+  ['admin-panel', '/admin'], ['admin-pedidos', '/admin/pedidos'], ['admin-mensajes', '/admin/mensajes'], ['admin-buzon', '/admin/buzon'], ['admin-impuestos', '/admin/impuestos'], ['admin-pedido', `/admin/pedidos/${prep.order?.id}`], ['admin-pagos', '/admin/pagos'],
   ['admin-productos', '/admin/productos'], ['admin-categorias', '/admin/categorias'], ['admin-promos', '/admin/promociones'], ['admin-inventario', '/admin/inventario'],
   ['admin-reportes', '/admin/reportes'], ['admin-clientes', '/admin/clientes'], ['admin-imagenes', '/admin/imagenes'], ['admin-contenido', '/admin/contenido'],
   ['admin-monedas', '/admin/monedas'], ['admin-config', '/admin/configuracion'], ['admin-presentacion', '/admin/presentacion'], ['admin-arquitectura', '/admin/arquitectura'],

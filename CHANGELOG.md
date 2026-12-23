@@ -10,6 +10,35 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
 
 ## [Sin publicar]
 
+## [3.0.0] — 2026-12-23
+
+La tienda pasa a operar en **Canadá**, en dólares canadienses. Guía de impuestos, reglas y filial: `docs/CANADA.md`.
+
+### Añadido
+- **Impuestos de venta** (GST/HST/QST/PST) según la provincia de entrega, calculados en el servidor y guardados en cada
+  pedido. Página **Impuestos** en el panel y reporte para el contador. No se activan sin número de GST/HST.
+- **Factura en PDF** en tres idiomas, con impuesto desglosado, número fiscal y estado del pago.
+- **Tarjeta con Stripe Checkout** (`CARD_PROVIDER=stripe`), **Interac e-Transfer** y datáfono. El QR queda solo para
+  pedidos antiguos.
+- **Chat de ayuda**: responde con los datos reales de la tienda y pasa la conversación a una persona. **Buzón** de
+  sugerencias, quejas y felicitaciones. Los dos llegan al panel.
+- **Panel nuevo**: menú por grupos con pendientes, campana con sonido y avisos en el celular, buscador (Ctrl+K),
+  tablero de pedidos que se arrastran y respuestas rápidas.
+- **Mapa propio** con MapLibre y OpenFreeMap (sin clave), en los colores de la marca, y nueve zonas de Toronto.
+- **Portada e inicio de sesión con chocolate en 3D**, producto que vuela al carrito y efectos en las tarjetas.
+- **Verificación en dos pasos** con app de códigos y códigos de respaldo.
+- **Publicación en Vercel** (`vercel.json`, `api/index.js`, `scripts/vercel-build.mjs`) y tarea diaria con clave.
+
+### Cambiado
+- Precios, reportes y reembolsos en CAD. `npm run canada` convierte una base existente y se niega si tiene pedidos reales.
+- Tipografías servidas desde la propia web, sin pedirlas a Google.
+- i18next 26, react-i18next 17, axios 1.23, React Router 7.18.8; `unzipper` fijado a una versión corregida.
+
+### Corregido
+- Una tipografía incrustada en el CSS quedaba bloqueada por la política de seguridad en la web publicada.
+
+Lo que sigue ya estaba hecho después de la 2.7.0 y sale por primera vez en esta versión.
+
 ### Añadido
 - `robots.txt` y `sitemap.xml` generados al compilar con `VITE_SITE_URL`: Google ve las páginas públicas y no el
   panel, el carrito, los pedidos ni las cuentas. Pasos para aparecer en Google en `docs/DESPLIEGUE.md` §10.

@@ -281,6 +281,37 @@ Buscando el nombre completo y la ciudad, la web suele aparecer en días o semana
 La **vista previa** (`DEMO_MODE=true`) responde a Google que **no** la indexe (`robots.txt` con `Disallow: /` y
 la cabecera `X-Robots-Tag: noindex`): sus datos son de ejemplo y no deben confundirse con la cafetería real.
 
+## 11. Publicar en Vercel
+
+La web va como archivos estáticos y la API como una función (`api/index.js`), con la base en Neon. Sirve para la
+vista previa en el plan gratuito. **Para vender hace falta Vercel Pro** (≈ USD 20 al mes): el plan Hobby no permite uso
+comercial. La opción B de esta guía sigue siendo la más económica para el negocio real.
+
+| Variable en Vercel | Vista previa | Negocio real |
+|---|---|---|
+| `DATABASE_URL` | la pone la integración de Neon | igual |
+| `JWT_SECRET`, `CRON_SECRET`, `DATA_ENCRYPTION_KEY` | aleatorias | aleatorias y distintas |
+| `DEMO_MODE` | `true` | no ponerla |
+| `CARD_PROVIDER` | `test` | `stripe` + `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` |
+| `CLIENT_URL` | no hace falta | el dominio, con `https://` |
+
+Publicar: `npx vercel deploy --prod`. `scripts/vercel-build.mjs` compila la web, crea o actualiza las tablas y, solo en
+la vista previa, carga datos de ejemplo. Las fotos subidas se guardan en la base (`STORAGE_DRIVER=db`). Cada día una
+tarea borra lo vencido (`/api/v1/cron/daily`, protegida con `CRON_SECRET`).
+
+## 12. ¿Y GoDaddy?
+
+| A favor | En contra |
+|---|---|
+| Dominio, correo y soporte telefónico en un solo lugar | Su base de datos incluida es MySQL; esta web usa PostgreSQL |
+| Ya ofrece Node.js 22 en sus planes de hosting | Habría que contratar la base aparte o un VPS y administrarlo |
+| Fácil para una web informativa o WordPress | El precio de renovación suele ser mayor que el del primer año |
+
+**Conclusión:** sirve para comprar el dominio y el correo. Para esta web conviene Render + Cloudflare o Vercel Pro.
+Fuentes: [Node.js en GoDaddy](https://www.godaddy.com/en-ca/hosting/nodejs),
+[preguntas frecuentes](https://www.godaddy.com/en-ca/help/godaddy-nodejs-hosting-faq-42915),
+[condiciones de Vercel](https://vercel.com/legal/terms), [precios de Vercel](https://vercel.com/pricing) (2026-12-22).
+
 ## Fuentes (consultadas el 2026-11-15)
 
 - Render: [precios](https://render.com/pricing.md), [costos para pequeños negocios](https://render.com/articles/how-much-does-cloud-application-hosting-cost-for-small-businesses),

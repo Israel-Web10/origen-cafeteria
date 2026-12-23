@@ -51,8 +51,15 @@ cifrado del disco del proveedor y respaldos con permisos restringidos.
 | 26 | Vista previa pública con datos reales o cambios de extraños | `DEMO_MODE` exige además la marca `demo_instance` en la base (solo la pone `seed-dev --preview`); la sesión de demostración es de solo lectura en el **servidor** (403 a todo lo que no sea GET, salvo encolar reportes), dura 2 h, no ve comprobantes de pago y no sirve si se apaga `DEMO_MODE`. Sin contraseñas en el repositorio: Render genera `JWT_SECRET` y `ADMIN_PASSWORD` | `middleware/auth.js`, `userService.demoLogin`, `render.yaml` | Bajo. Nunca activar `DEMO_MODE` en la instalación del negocio |
 | 27 | Reportes de otros usuarios o con datos de más | La cola solo muestra y descarga los trabajos del propio usuario; el de auditoría es solo del administrador; los archivos van a almacenamiento **privado** y se borran a las 24 h | `jobService.js`, `storageService.js` | Bajo |
 | 28 | Respaldo restaurado sin permisos o dañado | La suma SHA-256 (formato `sha256sum`, válida en Linux y Windows) se comprueba antes de restaurar; al restaurar se reponen los permisos de `origen_app` y `origen_backup` | `scripts/restore.*`, `database/grants-after-restore.sql` | Bajo (probado: respaldo → restauración → lectura y escritura con `origen_app`) |
+| 29 | Contraseña robada del personal | Verificación en dos pasos (TOTP) con códigos de un solo uso y respaldo; el secreto se guarda cifrado (AES-256-GCM) | `totpService`, `TwoFactor.tsx` | Bajo si el personal la activa |
+| 30 | Aviso de pago falso | Solo se acepta el aviso firmado por Stripe, una vez y por el importe exacto; la tarjeta nunca pasa por este servidor | `stripeWebhook`, `stripeService` | Bajo |
+| 31 | Abuso del chat y el buzón | Conversación protegida por un token que no viaja en la dirección; límites por persona e IP; campo trampa para robots; contacto oculto en la demostración | `chatService`, `feedbackService` | Bajo |
+| 32 | Uso del servidor para llamar a otras direcciones (avisos push) | Solo se envía a los servicios de avisos de los navegadores | `pushService` | Bajo |
+| 33 | Tarea diaria llamada por extraños | Exige `CRON_SECRET`, comparada en tiempo constante; sin la clave la ruta no existe | `cronRoutes` | Bajo |
 
-## Dependencias (npm audit, revisado el 2026-10-29)
+## Dependencias (npm audit, revisado el 2026-10-29 y el 2026-12-23)
+
+El 23-12 los dos proyectos quedaron en **0 vulnerabilidades** en lo que se publica (`npm audit --omit=dev`).
 
 El CI ejecuta `npm audit --omit=dev --audit-level=high` en cada cambio. El 29-10 detectó tres avisos nuevos
 (body-parser, multer, zod) y se corrigieron el mismo día (ver CHANGELOG 2.3.1).
@@ -69,8 +76,7 @@ no urgente.
 
 ## Riesgos residuales que requieren decisión del negocio
 
-1. **Verificación manual de pagos QR**: depende de que el personal contraste con el banco. Integrar un QR
-   dinámico con notificación (BCP API, OpenBCB o pasarela) eliminaría el riesgo ([pagos-bolivia.md](investigacion/pagos-bolivia.md)).
+1. **Verificación manual de Interac**: el personal compara cada transferencia con el banco. La tarjeta se confirma sola.
 2. **Rate limiting en memoria**: con varias instancias de la API, cada una cuenta por separado. Suficiente para
    una cafetería; si se escala horizontalmente, considerar un almacén compartido.
 3. **Correo transaccional**: no hay envío de correos (recuperación de contraseña por correo no implementada);

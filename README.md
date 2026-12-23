@@ -1,19 +1,19 @@
 # ORIGEN — Plataforma de pedidos para cafetería
 
 Web de pedidos con experiencia inmersiva, panel de gestión, inventario con recetas,
-analítica, reportes PDF/Excel, monedas de referencia y pagos verificados (QR / efectivo;
-tarjeta preparada en modo de pruebas). Español, inglés y francés.
+analítica, impuestos de Canadá, factura en PDF, pagos con tarjeta (Stripe), Interac y efectivo, chat de ayuda y buzón.
+Precios en dólares canadienses. Español, inglés y francés. Guía para vender en Canadá: [docs/CANADA.md](docs/CANADA.md).
 
 > **Estado:** listo para un piloto controlado. Antes de operar con clientes reales revisa
 > la [lista de producción](docs/INFORME-FINAL.md#lista-de-comprobación-para-producción):
-> hay puntos que dependen del negocio (textos legales revisados, QR oficial, dominio, hosting).
+> hay puntos que dependen del negocio (textos legales revisados, número de GST/HST, cuenta de Stripe, dominio, hosting).
 
 ## Qué incluye
 
 | Área | Resumen |
 |---|---|
 | Cliente | Portada con escena 3D (perspectiva CSS + video + parallax), carta con búsqueda/filtros/orden, detalle con variantes, carrito lateral, checkout con totales calculados por el servidor, seguimiento seguro, historial, perfil con descarga/eliminación de datos |
-| Pagos | QR oficial del negocio con referencia y comprobante privado → verificación manual auditada; efectivo con importe recibido y cambio; tarjeta: solo simulador de pruebas (bloqueado en producción) |
+| Pagos | Tarjeta con Stripe confirmada por aviso firmado; Interac e-Transfer con referencia y verificación del personal; datáfono y efectivo (redondeo a 5 centavos). Simulador de tarjeta solo en pruebas y vista previa |
 | Panel | Dashboard profesional (franja de ventas con meta y comparación, actividad en vivo, mapa de calor día×hora, mezcla de pagos, indicadores con mini-gráficos; periodos diario→anual, comparación hasta la fecha, media móvil, anomalías, ABC, proyección marcada como estimación), pedidos, pagos, productos/variantes/recetas, categorías, promociones, inventario (insumos, movimientos inmutables, alertas, proveedores), reportes PDF/Excel, clientes, imágenes, contenido editable con borrador y publicación, monedas y tipos de cambio manuales, configuración, usuarios/roles, auditoría; **Presentación** del proyecto (diapositivas a pantalla completa) y **Arquitectura** con modelo 3D interactivo y diagramas UML |
 | Rendimiento | Cola de trabajos para reportes pesados (proceso aparte), peticiones duplicadas compartidas, micro-caché, multiproceso; probado con 1000 usuarios a la vez |
 | Seguridad | Roles CLIENTE / GERENTE / ADMINISTRADOR verificados en backend, JWT revocable, bloqueo por intentos, rate limiting, validación estricta (zod), subida de archivos validada por firma binaria, comprobantes privados, Helmet/CSP, idempotencia, SQL parametrizado |

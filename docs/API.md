@@ -113,6 +113,23 @@ Estados del pago (separados): `pendiente`, `en_verificacion`, `pagado`, `rechaza
 | GET | `/reports/jobs/:id/download` | Descarga del archivo cuando `status=done` (se borra a las 24 h) |
 | GET | `/reports/:type/:format` | Descarga **inmediata**, solo para reportes chicos: más de 2000 filas → 413 `report_too_large` (usar la cola). `type`: sales, orders, products, categories, top_products, bottom_products, payment_methods, inventory, movements, cancellations, refunds, margins, comparison, audit · `format`: pdf, xlsx · mismos filtros + `locale` |
 
+## Chat, buzón, impuestos y avisos
+
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| POST | `/chat/messages` · `/chat/human` · `/chat/sync` | público | Escribir, pedir una persona y leer lo nuevo. El `token` de la conversación va en el cuerpo |
+| GET/POST/PUT | `/chat` · `/chat/:id` · `/chat/:id/reply` · `/chat/:id/status` | personal | Lista, conversación, respuesta y cierre |
+| POST | `/feedback` | público | `{kind: sugerencia|queja|felicitacion, message, name?, contact?, order_number?}` |
+| GET/PUT | `/feedback[/:id]` | personal | Buzón; `{status, staff_note}` |
+| GET | `/staff/pending` | personal | Pendientes para la campana |
+| GET/POST | `/staff/push` · `/staff/push/remove` | personal | Avisos en el dispositivo |
+| GET | `/analytics/taxes` | personal | Ventas, impuesto cobrado por provincia y tasa, y límite de CA$30.000 |
+| GET | `/orders/:id/invoice.pdf` | dueño, personal o `?token=` | Factura; `?locale=es|en|fr` |
+| POST | `/payments/orders/:orderId/card-session` | dueño o `token` | Dirección de pago de Stripe |
+| POST | `/webhooks/stripe` | Stripe (firma) | Confirma el pago |
+| POST | `/auth/me/2fa/start` · `/enable` · `/disable` | sesión | Verificación en dos pasos |
+| GET | `/cron/daily` | `Bearer CRON_SECRET` | Limpieza diaria |
+
 ## Usuarios y auditoría
 
 | Método | Ruta | Acceso |
