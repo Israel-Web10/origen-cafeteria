@@ -101,8 +101,8 @@ function load() {
     if (!internal && env.DB_SSL === 'disable') fail(`La base (${dbHost}) está en otra máquina: usa DB_SSL=require o verify-full.`);
     // Render y otras plataformas borran el disco en cada despliegue: los archivos subidos se perderían
     // (La vista previa pública, con datos de ejemplo, puede aceptar perderlos: ALLOW_EPHEMERAL_STORAGE=true.)
-    if (process.env.RENDER && (process.env.STORAGE_DRIVER || 'local') !== 's3' && process.env.ALLOW_EPHEMERAL_STORAGE !== 'true') {
-      fail('En Render usa STORAGE_DRIVER=s3 (el disco se borra en cada despliegue).');
+    if (process.env.RENDER && !['s3', 'db'].includes(process.env.STORAGE_DRIVER) && process.env.ALLOW_EPHEMERAL_STORAGE !== 'true') {
+      fail('En Render usa STORAGE_DRIVER=s3 o db (el disco se borra en cada despliegue).');
     }
     if (env.DEMO_MODE) console.warn('[config] DEMO_MODE activo: solo para la vista previa pública, nunca para el negocio real.');
   }

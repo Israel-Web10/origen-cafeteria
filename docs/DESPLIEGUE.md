@@ -71,7 +71,7 @@ Plantilla: `deploy/.env.production.example`. Se cargan en el panel del proveedor
 | `DATABASE_URL` o `DB_*` | Usuario `origen_app`, no el dueño |
 | `DB_SSL` | `require` o `verify-full` en bases administradas |
 | `TRUST_PROXY` | `1` detrás de Nginx o Render; `2` si además pasa por el proxy de Cloudflare. Así los límites cuentan por la IP real |
-| `STORAGE_DRIVER` | `local` en VPS; `s3` en Render (+ `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BASE_URL`). En Render la API **no arranca** con `local` (el disco se borra) |
+| `STORAGE_DRIVER` | `local` en VPS; `s3` en Render (+ `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BASE_URL`). En Render la API **no arranca** con `local` (el disco se borra); `db` guarda las fotos en la base y sirve para empezar |
 | `S3_PRIVATE_BUCKET` | Bucket **sin acceso público** para comprobantes de pago y reportes. Si falta, se usa `S3_BUCKET` y la API avisa en el log: no lo dejes así |
 | `CARD_PROVIDER` | `none` (el modo `test` está bloqueado en producción) |
 | `WEB_CONCURRENCY` / `DB_POOL_MAX` | 1 y 10 en Render Starter; en planes con pocas conexiones, `DB_POOL_MAX=5` |
@@ -226,8 +226,8 @@ Para **mostrar** la web antes de contratar nada: una copia con datos de ejemplo,
 
 **Qué incluye `render.yaml`** (raíz del repositorio):
 
-- Un servicio web gratuito que compila la web y la sirve **desde la propia API** (`SERVE_FRONTEND`), y una base
-  PostgreSQL gratuita en la red privada de Render.
+- Un servicio web gratuito que compila la web y la sirve **desde la propia API** (`SERVE_FRONTEND`). La base es la
+  gratuita de Neon (`origen-bd`): no vence, mientras que la gratuita de Render se borra.
 - Al arrancar (`backend/scripts/preview-start.js`): migraciones, datos de referencia, catálogo y ~60 días de
   pedidos **simulados**, fechas puestas al día, y el administrador si diste `ADMIN_EMAIL`.
 - `DEMO_MODE=true`: el login muestra **"Entrar como gerente (demostración)"**, una sesión de 2 horas de **solo
@@ -240,7 +240,8 @@ Para **mostrar** la web antes de contratar nada: una copia con datos de ejemplo,
 
 1. Sube el repositorio a GitHub.
 2. En [dashboard.render.com](https://dashboard.render.com): *New → Blueprint* → elige el repositorio. Render lee
-   `render.yaml` y pide `ADMIN_EMAIL` (puede quedar vacío).
+   `render.yaml` y pide `DATABASE_URL` (la conexión **directa** de Neon, sin `-pooler`) y `ADMIN_EMAIL` (puede quedar
+   vacío).
 3. Espera el primer build (unos minutos). La dirección aparece arriba del servicio.
 
 Las **actualizaciones automáticas** (cada `git push` a la rama publica sola) solo funcionan si la cuenta de Render
@@ -248,8 +249,9 @@ tiene conectado GitHub (*Account Settings → Git providers*). Si el Blueprint s
 repositorio sin esa conexión, Render no se entera de los cambios: publica con *Manual Deploy → Deploy latest commit*.
 
 **Límites del plan gratuito** (política de Render; revísala antes, cambia): el servicio **se duerme** tras unos
-minutos sin visitas y la primera carga siguiente tarda cerca de un minuto; la base gratuita **vence a los
-30 días**; las fotos subidas se pierden en cada reinicio (`ALLOW_EPHEMERAL_STORAGE=true`). Para el negocio real:
+minutos sin visitas y la primera carga siguiente tarda cerca de un minuto. Las fotos subidas se guardan en la base
+(`STORAGE_DRIVER=db`). Una base gratuita **de Render** vence a los 30 días y 14 días después se borra
+([límites](https://render.com/docs/free)); por eso se usa Neon. Para el negocio real:
 opción B o C con `DEMO_MODE=false`.
 
 **Probarla en tu PC antes** (misma configuración, con una base vacía `origen_preview` ya creada):
