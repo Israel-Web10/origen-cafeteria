@@ -1,9 +1,9 @@
 // Pagos. Reglas clave:
-//  - Ningún pago real se confirma automáticamente: QR y efectivo los verifica
-//    una persona autorizada (gerente/admin) y queda registrado quién y cuándo.
+//  - Interac e-Transfer, datáfono, efectivo y QR los verifica una persona autorizada
+//    (gerente/admin) y queda registrado quién y cuándo.
 //  - Subir un comprobante solo pasa el pago a "en_verificacion".
-//  - Tarjeta: solo existe el proveedor de PRUEBAS (CARD_PROVIDER=test), que
-//    jamás procesa dinero real y está prohibido en producción (ver config/env.js).
+//  - Tarjeta en línea: la confirma Stripe con un aviso firmado (services/stripeService.js).
+//    CARD_PROVIDER=test es un simulador prohibido en producción (ver config/env.js).
 //  - No se guardan números de tarjeta, CVV ni PIN en ningún caso.
 const { query, one, withTransaction } = require('../config/db');
 const env = require('../config/env');
@@ -11,13 +11,18 @@ const { badRequest, notFound, conflict } = require('../utils/errors');
 const storage = require('./storageService');
 const audit = require('./auditService');
 const { localDayRange } = require('./dayRange');
+const { cashAmount } = require('./taxService');
+const stripe = require('./stripeService');
+
+// Métodos en los que la persona transfiere por su cuenta y avisa con una referencia o un comprobante
+const PROOF_TYPES = ['qr', 'interac'];
 
 async function latestPayment(client, orderId) {
   return one('SELECT * FROM payments WHERE order_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1 FOR UPDATE', [orderId], client);
 }
 
-/** El cliente informa su pago QR: referencia y/o comprobante (imagen privada). */
-async function submitQrProof(orderId, { file, reference }, { userId, ip }) {
+/** El cliente informa su transferencia (Interac e-Transfer o QR): referencia y/o comprobante (imagen privada). */
+async function submitProof(orderId, { file, reference }, { userId, ip }) {
   if (!file && !reference) throw badRequest('proof_required', 'Adjunta el comprobante o indica la referencia de la operación.');
   const saved = file ? await storage.saveImage(file, 'private') : null;
   let replacedKey = null;
@@ -27,7 +32,7 @@ async function submitQrProof(orderId, { file, reference }, { userId, ip }) {
       if (!order) throw notFound('order_not_found', 'Pedido no encontrado.');
       if (order.status === 'cancelado') throw conflict('order_cancelled', 'El pedido está cancelado.');
       let payment = await latestPayment(client, orderId);
-      if (!payment || payment.method_type !== 'qr') throw badRequest('not_qr', 'Este pedido no se paga con QR.');
+      if (!payment || !PROOF_TYPES.includes(payment.method_type)) throw badRequest('not_transfer', 'Este pedido no se paga con transferencia.');
       if (payment.status === 'verificado') throw conflict('already_paid', 'Este pago ya fue verificado.');
       // Un pago reembolsado no se reabre con otro comprobante (se contaría dos veces)
       if (!['pendiente', 'en_verificacion', 'rechazado'].includes(payment.status)) throw conflict('payment_closed', `El pago ya está "${payment.status}".`);
@@ -35,8 +40,8 @@ async function submitQrProof(orderId, { file, reference }, { userId, ip }) {
         // Reintento tras rechazo: nuevo registro, el anterior queda como historial.
         payment = await one(
           `INSERT INTO payments (order_id, payment_method_id, method_type, amount_cents, currency_code, status)
-           VALUES ($1,$2,'qr',$3,$4,'pendiente') RETURNING *`,
-          [orderId, payment.payment_method_id, order.total_cents, order.currency_code],
+           VALUES ($1,$2,$5,$3,$4,'pendiente') RETURNING *`,
+          [orderId, payment.payment_method_id, order.total_cents, order.currency_code, payment.method_type],
           client
         );
       }
@@ -80,14 +85,15 @@ async function review(paymentId, { decision, reason, cash_received_cents }, req)
     if (!['pendiente', 'en_verificacion'].includes(payment.status)) {
       throw conflict('payment_closed', `El pago ya está "${payment.status}".`);
     }
-    if (payment.method_type === 'card') throw badRequest('card_manual', 'Los pagos con tarjeta los confirma la pasarela, no el personal.');
+    if (payment.method_type === 'card' && payment.status !== 'en_verificacion') throw badRequest('card_manual', 'Los pagos con tarjeta los confirma la pasarela, no el personal.');
     if (order.status === 'cancelado' && decision === 'verificado') throw conflict('order_cancelled', 'El pedido está cancelado.');
 
     let change = null;
     if (decision === 'verificado' && payment.method_type === 'cash') {
       if (cash_received_cents == null) throw badRequest('cash_required', 'Registra el importe recibido en efectivo.');
-      if (cash_received_cents < payment.amount_cents) throw badRequest('cash_insufficient', 'El importe recibido es menor al total.');
-      change = cash_received_cents - payment.amount_cents;
+      const due = cashAmount(payment.amount_cents, payment.currency_code); // en efectivo se redondea a 5 centavos
+      if (cash_received_cents < due) throw badRequest('cash_insufficient', 'El importe recibido es menor al total.');
+      change = cash_received_cents - due;
     }
     if (decision === 'rechazado' && !reason) throw badRequest('reason_required', 'Indica el motivo del rechazo.');
 
@@ -100,7 +106,7 @@ async function review(paymentId, { decision, reason, cash_received_cents }, req)
       client
     );
     await client.query('UPDATE orders SET payment_status = $2 WHERE id = $1', [order.id, decision === 'verificado' ? 'pagado' : 'rechazado']);
-    // Un pago QR verificado confirma automáticamente un pedido pendiente.
+    // Un pago verificado confirma automáticamente un pedido pendiente.
     if (decision === 'verificado' && order.status === 'pendiente') {
       await client.query(`UPDATE orders SET status = 'confirmado' WHERE id = $1`, [order.id]);
       await client.query(
@@ -115,11 +121,16 @@ async function review(paymentId, { decision, reason, cash_received_cents }, req)
   });
 }
 
-/** Registra un reembolso realizado fuera del sistema (transferencia/efectivo). */
+/**
+ * Reembolso. Con Stripe el dinero vuelve a la tarjeta desde aquí; en los demás métodos se registra una
+ * devolución ya hecha por fuera (transferencia/efectivo). La fila queda bloqueada mientras Stripe responde y la
+ * clave de idempotencia es el pago: dos clics nunca devuelven el dinero dos veces.
+ */
 async function refund(paymentId, { reason }, req) {
   return withTransaction(async (client) => {
     const { payment } = await lockPaymentAndOrder(client, paymentId);
     if (payment.status !== 'verificado') throw conflict('not_refundable', 'Solo se puede reembolsar un pago verificado.');
+    if (payment.gateway === 'stripe') await stripe.refund(payment);
     await client.query(`UPDATE payments SET status = 'reembolsado', rejection_reason = $2 WHERE id = $1`, [paymentId, reason]);
     await client.query(`UPDATE orders SET payment_status = 'reembolsado' WHERE id = $1`, [payment.order_id]);
     await audit.record({ req, action: 'payment.refund', entity: 'payment', entityId: paymentId, before: { status: 'verificado' }, after: { status: 'reembolsado', reason } }, client);
@@ -158,6 +169,75 @@ async function testCardOutcome(orderId, outcome, { userId, ip }) {
   });
 }
 
+/** Abre la página de pago de Stripe para un pedido pendiente. Devuelve { url }. */
+async function startCardPayment(orderId, { token, userId, ip }) {
+  if (env.CARD_PROVIDER !== 'stripe') throw badRequest('card_unavailable', 'El pago con tarjeta en línea no está habilitado.');
+  const { order, payment } = await withTransaction(async (client) => {
+    const ord = await one('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [orderId], client);
+    if (!ord) throw notFound('order_not_found', 'Pedido no encontrado.');
+    if (ord.status === 'cancelado') throw conflict('order_cancelled', 'El pedido está cancelado.');
+    let pay = await latestPayment(client, orderId);
+    if (!pay || pay.method_type !== 'card') throw badRequest('not_card', 'Este pedido no se paga con tarjeta.');
+    if (!['pendiente', 'rechazado'].includes(pay.status)) throw conflict('payment_closed', 'El pago ya fue procesado.');
+    if (pay.status === 'rechazado') {
+      pay = await one(
+        `INSERT INTO payments (order_id, payment_method_id, method_type, amount_cents, currency_code, status, gateway, gateway_mode)
+         VALUES ($1,$2,'card',$3,$4,'pendiente','stripe',$5) RETURNING *`,
+        [orderId, pay.payment_method_id, ord.total_cents, ord.currency_code, stripe.mode()], client);
+      await client.query(`UPDATE orders SET payment_status = 'pendiente' WHERE id = $1`, [orderId]);
+    }
+    return { order: ord, payment: pay };
+  });
+  const session = await stripe.createCheckout({ order, payment, token });
+  await query(`UPDATE payments SET gateway = 'stripe', gateway_mode = $2, gateway_reference = $3 WHERE id = $1 AND status = 'pendiente'`,
+    [payment.id, stripe.mode(), session.id]);
+  await audit.record({ userId, req: { ip }, action: 'payment.card_started', entity: 'payment', entityId: payment.id });
+  return { url: session.url };
+}
+
+/**
+ * Aviso de Stripe ya verificado con su firma. Se procesa una sola vez (gateway_events) y nunca se confía en el
+ * importe: si no coincide con el del pedido, el pago queda en verificación para que lo mire una persona.
+ */
+async function handleGatewayEvent(event) {
+  const session = event.data.object;
+  const outcome = {
+    'checkout.session.completed': session.payment_status === 'paid' ? 'paid' : null,
+    'checkout.session.async_payment_succeeded': 'paid',
+    'checkout.session.async_payment_failed': 'failed',
+  }[event.type];
+  return withTransaction(async (client) => {
+    const fresh = await client.query('INSERT INTO gateway_events (id, type) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING', [event.id, event.type]);
+    if (!fresh.rowCount || !outcome) return { handled: false };
+    const paymentId = Number(session.metadata?.payment_id);
+    if (!Number.isInteger(paymentId)) return { handled: false };
+    const { order, payment } = await lockPaymentAndOrder(client, paymentId);
+    if (payment.gateway !== 'stripe' || payment.status === 'verificado' || payment.status === 'reembolsado') return { handled: false };
+    const amountOk = session.amount_total === payment.amount_cents && String(session.currency).toUpperCase() === payment.currency_code;
+    const reference = session.payment_intent || session.id;
+
+    if (outcome === 'failed') {
+      await client.query(`UPDATE payments SET status = 'rechazado', rejection_reason = 'La tarjeta fue rechazada', gateway_reference = $2 WHERE id = $1`, [paymentId, reference]);
+      await client.query(`UPDATE orders SET payment_status = 'rechazado' WHERE id = $1`, [order.id]);
+    } else if (!amountOk || order.status === 'cancelado') {
+      // Llegó dinero que no corresponde tal cual: lo resuelve una persona (devolver o aceptar)
+      await client.query(`UPDATE payments SET status = 'en_verificacion', gateway_reference = $2, reference = $3 WHERE id = $1`,
+        [paymentId, reference, amountOk ? 'Pagado después de cancelar' : `Importe distinto: ${session.amount_total}`]);
+      await client.query(`UPDATE orders SET payment_status = 'en_verificacion' WHERE id = $1`, [order.id]);
+    } else {
+      await client.query(`UPDATE payments SET status = 'verificado', verified_at = now(), gateway_reference = $2, rejection_reason = NULL WHERE id = $1`, [paymentId, reference]);
+      await client.query(`UPDATE orders SET payment_status = 'pagado', status = CASE WHEN status = 'pendiente' THEN 'confirmado' ELSE status END WHERE id = $1`, [order.id]);
+      if (order.status === 'pendiente') {
+        await client.query(
+          `INSERT INTO order_status_history (order_id, from_status, to_status, note) VALUES ($1,'pendiente','confirmado','Pago con tarjeta confirmado')`, [order.id]);
+      }
+    }
+    await audit.record({ action: `payment.card_${outcome}`, entity: 'payment', entityId: paymentId, after: { event: event.id, amount_ok: amountOk } }, client);
+    const review = outcome === 'paid' && (!amountOk || order.status === 'cancelado');
+    return { handled: true, orderId: order.id, outcome: review ? 'review' : outcome };
+  });
+}
+
 async function list({ status, method, from: fromDay, to: toDay, limit = 50, offset = 0 }) {
   const { from, to } = await localDayRange(fromDay, toDay);
   const rows = await query(
@@ -192,7 +272,7 @@ async function readProof(paymentId) {
 // ---------- Métodos de pago ----------
 
 // Solo campos públicos permitidos en config (nunca credenciales).
-const CONFIG_KEYS = ['instructions', 'instructions_en', 'instructions_fr', 'qr_image', 'account_holder', 'bank', 'cash_on_pickup', 'cash_on_delivery'];
+const CONFIG_KEYS = ['instructions', 'instructions_en', 'instructions_fr', 'qr_image', 'account_holder', 'bank', 'cash_on_pickup', 'cash_on_delivery', 'interac_email', 'interac_autodeposit'];
 
 function cleanConfig(config = {}) {
   const out = {};
@@ -215,6 +295,9 @@ async function saveMethod(id, data, req) {
       throw badRequest('card_unavailable', 'No hay un proveedor de tarjeta configurado; no se puede activar este método.');
     }
     const config = data.config !== undefined ? cleanConfig({ ...(before?.config || {}), ...data.config }) : before?.config ?? {};
+    if (active && type === 'interac' && !config.interac_email) {
+      throw badRequest('interac_email_required', 'Escribe el correo que recibe las transferencias Interac antes de activar este método.');
+    }
     if (active && type === 'qr' && !config.qr_image) {
       throw badRequest('qr_image_required', 'Sube la imagen del QR oficial antes de activar este método.');
     }
@@ -231,4 +314,4 @@ async function saveMethod(id, data, req) {
   });
 }
 
-module.exports = { submitQrProof, review, refund, testCardOutcome, list, readProof, listMethods, saveMethod };
+module.exports = { submitProof, startCardPayment, handleGatewayEvent, review, refund, testCardOutcome, list, readProof, listMethods, saveMethod };

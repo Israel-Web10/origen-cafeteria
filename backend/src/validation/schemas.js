@@ -1,5 +1,6 @@
 const { z } = require('zod');
 const { isOwnPublicUrl } = require('../services/storageService');
+const { PROVINCE_CODES } = require('../services/taxService');
 
 const id = z.coerce.number().int().positive().max(2147483647);
 const cents = z.coerce.number().int().min(0).max(100_000_000);
@@ -15,6 +16,7 @@ const translationEntry = z.object({
   name: z.string().trim().max(150).optional(),
   description: z.string().trim().max(2000).optional(),
   ingredients: z.string().trim().max(2000).optional(),
+  allergens: z.string().trim().max(500).optional(),
 }).strict();
 const translations = z.object({ en: translationEntry.optional(), fr: translationEntry.optional() }).strict();
 const pagination = {
@@ -28,13 +30,20 @@ const idParam = z.object({ id });
 const register = z.object({
   name: z.string().trim().min(2).max(150),
   email: z.string().trim().email().max(150),
-  password,
+  password: password.refine((v) => !/^(?:password|contrase[nñ]a|qwerty|abc|admin)\d{1,6}$/i.test(v), 'Es una contraseña muy común: elige otra'),
   phone: phone.optional(),
   preferred_locale: locale.optional(),
 }).strict();
-const login = z.object({ email: z.string().trim().email().max(150), password: z.string().min(1).max(128) }).strict();
+// Contraseñas que aparecen en todas las listas de ataques: cumplen "letras y números" pero se adivinan al instante
+const COMMON = /^(?:password|contrase[nñ]a|qwerty|abc|admin|origen|chocolate|canada|toronto|bolivia|welcome|iloveyou|letmein)\W?\d{1,6}\W?$/i;
+const newPassword = password.refine((v) => !COMMON.test(v), 'Es una contraseña muy común: elige otra');
+const login = z.object({
+  email: z.string().trim().email().max(150), password: z.string().min(1).max(128),
+  code: z.string().trim().regex(/^(?:\d{6}|[a-f0-9]{5}-?[a-f0-9]{5})$/i, 'Código inválido').optional(),
+}).strict();
+const totpEnable = z.object({ code: z.string().trim().regex(/^\d{6}$/, 'Código inválido') }).strict();
 const profile = z.object({ name: z.string().trim().min(2).max(150).optional(), phone: phone.optional(), preferred_locale: locale.optional() }).strict();
-const changePassword = z.object({ current_password: z.string().min(1).max(128), new_password: password }).strict();
+const changePassword = z.object({ current_password: z.string().min(1).max(128), new_password: newPassword }).strict();
 const deleteAccount = z.object({ password: z.string().min(1).max(128) }).strict();
 const adminUserUpdate = z.object({ role: z.enum(['client', 'manager', 'admin']).optional(), active: z.boolean().optional() }).strict();
 const createStaff = z.object({ name: z.string().trim().min(2).max(150), email: z.string().trim().email().max(150), role: z.enum(['manager', 'admin']) }).strict();
@@ -76,6 +85,7 @@ const productBase = {
   available: z.boolean().optional(),
   active: z.boolean().optional(),
   tags: z.array(z.string().trim().min(1).max(30)).max(10).optional(),
+  tax_category: z.enum(['standard', 'prepared', 'zero']).optional(),
   translations: translations.optional(),
   variants: z.array(variant).max(20).optional(),
 };
@@ -166,6 +176,7 @@ const orderNumberParam = z.object({ orderNumber: z.string().regex(/^ORD-\d{4}-\d
 const customerCancel = z.object({ token: z.string().max(64).optional(), reason: optionalText(300) }).strict();
 
 // ---------- Pagos ----------
+const PAYMENT_TYPES = ['qr', 'cash', 'card', 'interac', 'terminal'];
 const proofBody = z.object({ reference: optionalText(120), token: z.string().max(64).optional() });
 const paymentReview = z.object({
   decision: z.enum(['verificado', 'rechazado']),
@@ -175,13 +186,13 @@ const paymentReview = z.object({
 const refund = z.object({ reason: z.string().trim().min(3).max(300) }).strict();
 const paymentsQuery = z.object({
   status: z.enum(['pendiente', 'en_verificacion', 'verificado', 'rechazado', 'reembolsado']).optional(),
-  method: z.enum(['qr', 'cash', 'card']).optional(),
+  method: z.enum(PAYMENT_TYPES).optional(),
   from: date.optional(),
   to: date.optional(),
   ...pagination,
 });
 const paymentMethod = z.object({
-  type: z.enum(['qr', 'cash', 'card']).optional(),
+  type: z.enum(PAYMENT_TYPES).optional(),
   name: z.string().trim().min(1).max(100).optional(),
   active: z.boolean().optional(),
   display_order: z.coerce.number().int().min(0).max(100).optional(),
@@ -195,9 +206,12 @@ const paymentMethod = z.object({
     bank: z.string().max(150).optional(),
     cash_on_pickup: z.boolean().optional(),
     cash_on_delivery: z.boolean().optional(),
+    interac_email: z.string().trim().max(150).refine((v) => v === '' || z.string().email().safeParse(v).success, 'Correo inválido').optional(),
+    interac_autodeposit: z.boolean().optional(),
   }).strict().optional(),
   translations: z.object({ en: z.object({ name: z.string().max(100) }).partial().optional(), fr: z.object({ name: z.string().max(100) }).partial().optional() }).optional(),
 }).strict();
+const cardSession = z.object({ token: z.string().max(64).optional() }).strict();
 const cardTest = z.object({ outcome: z.enum(['approved', 'declined']), token: z.string().max(64).optional() }).strict();
 
 // ---------- Monedas ----------
@@ -218,6 +232,9 @@ const zone = z.object({
   cost_cents: cents,
   estimated_time_minutes: z.coerce.number().int().min(1).max(600).default(30),
   active: z.boolean().optional(),
+  latitude: z.coerce.number().min(-90).max(90).optional().nullable(),
+  longitude: z.coerce.number().min(-180).max(180).optional().nullable(),
+  province: z.enum(PROVINCE_CODES).optional().nullable(),
 }).strict();
 
 // ---------- Inventario ----------
@@ -267,7 +284,7 @@ const analyticsQuery = z.object({
 });
 const reportParams = z.object({
   type: z.enum(['sales', 'orders', 'products', 'categories', 'inventory', 'movements', 'top_products', 'bottom_products',
-    'payment_methods', 'cancellations', 'refunds', 'margins', 'audit', 'comparison']),
+    'payment_methods', 'cancellations', 'refunds', 'margins', 'audit', 'comparison', 'taxes']),
   format: z.enum(['pdf', 'xlsx']),
 });
 // Reporte en la cola de trabajos: mismos tipos, formatos y filtros que la generación directa
@@ -306,7 +323,38 @@ const consent = z.object({
 }).strict();
 const auditQuery = z.object({ entity: z.string().max(40).optional(), user_id: id.optional(), from: date.optional(), to: date.optional(), ...pagination });
 
+// ---------- Chat y buzón ----------
+const chatToken = z.string().regex(/^[A-Za-z0-9_-]{32}$/);
+const after = z.coerce.number().int().min(0).default(0);
+// Campo trampa: está oculto en la página, así que solo lo rellena un robot
+const trap = z.string().max(0, 'Solicitud inválida').optional();
+const chatSend = z.object({ token: chatToken.optional(), message: z.string().trim().min(1).max(1000), locale: locale.optional(), after, website: trap }).strict();
+const chatSync = z.object({ token: chatToken, after }).strict();
+const chatHuman = z.object({ token: chatToken.optional(), name: optionalText(100), contact: optionalText(150), locale: locale.optional(), after, website: trap }).strict();
+const chatList = z.object({ status: z.enum(['open', 'bot', 'waiting', 'staff', 'closed']).optional(), ...pagination });
+const chatOpen = z.object({ after });
+const chatReply = z.object({ message: z.string().trim().min(1).max(2000) }).strict();
+const chatStatus = z.object({ status: z.enum(['bot', 'closed']) }).strict();
+const feedbackCreate = z.object({
+  kind: z.enum(['sugerencia', 'queja', 'felicitacion']),
+  message: z.string().trim().min(5).max(2000),
+  name: optionalText(100), contact: optionalText(150),
+  order_number: z.string().trim().regex(/^ORD-\d{4}-\d{4,8}$/i, 'Número de pedido inválido').transform((v) => v.toUpperCase()).optional().or(z.literal('').transform(() => undefined)),
+  locale: locale.optional(), website: trap,
+}).strict();
+const feedbackList = z.object({ kind: z.enum(['sugerencia', 'queja', 'felicitacion']).optional(), status: z.enum(['nuevo', 'en_proceso', 'resuelto']).optional(), ...pagination });
+const feedbackUpdate = z.object({ status: z.enum(['nuevo', 'en_proceso', 'resuelto']).optional(), staff_note: z.string().trim().max(1000).optional() }).strict();
+const pushSubscribe = z.object({
+  endpoint: z.string().url().max(1000),
+  keys: z.object({ p256dh: z.string().regex(/^[A-Za-z0-9_-]{40,200}={0,2}$/), auth: z.string().regex(/^[A-Za-z0-9_-]{10,100}={0,2}$/) }).strict(),
+  label: optionalText(80),
+}).strict();
+const pushUnsubscribe = z.object({ endpoint: z.string().max(1000) }).strict();
+const invoiceQuery = z.object({ token: z.string().max(64).optional(), locale: locale.optional() });
+
 module.exports = {
+  totpEnable, cardSession, chatSend, chatSync, chatHuman, chatList, chatOpen, chatReply, chatStatus,
+  feedbackCreate, feedbackList, feedbackUpdate, pushSubscribe, pushUnsubscribe, invoiceQuery,
   id, idParam, register, login, profile, changePassword, deleteAccount, adminUserUpdate, createStaff, usersQuery,
   category, productCreate, productUpdate, productsQuery, components, promotion,
   orderCreate, orderQuote, ordersQuery, orderStatus, trackQuery, orderNumberParam, customerCancel,

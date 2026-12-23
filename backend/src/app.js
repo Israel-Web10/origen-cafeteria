@@ -12,7 +12,7 @@ const { isStaff } = require('./middleware/auth');
 // Rutas cuyos cambios se ven en la web pública: solo ellas vacían la micro-caché
 const PUBLIC_DATA = /^\/(categories|products|promotions|settings|currencies|pages|uploads|payments\/methods)(\/|$)/;
 const { version } = require('../package.json');
-const { DIRS, driverName } = require('./services/storageService');
+const { DIRS, driverName, read: readFile } = require('./services/storageService');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 
 const authRoutes = require('./routes/authRoutes');
@@ -23,6 +23,9 @@ const settingsRoutes = require('./routes/settingsRoutes');
 const userRoutes = require('./routes/userRoutes');
 const contentRoutes = require('./routes/contentRoutes');
 const backoffice = require('./routes/backofficeRoutes');
+const messages = require('./routes/messageRoutes');
+const stripeWebhook = require('./routes/stripeWebhook');
+const cronRoutes = require('./routes/cronRoutes');
 
 const app = express();
 app.disable('x-powered-by');
@@ -34,7 +37,9 @@ app.use(helmet({
   contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } },
   crossOriginResourcePolicy: { policy: 'same-site' },
   hsts: env.NODE_ENV === 'production' ? { maxAge: 31536000, includeSubDomains: true } : false,
+  referrerPolicy: { policy: 'no-referrer' },
 }));
+app.use((req, res, next) => { res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()'); next(); });
 app.use(cors({
   origin(origin, cb) {
     // Peticiones sin Origin (curl, health checks, mismo origen) se permiten; los navegadores siempre lo envían.
@@ -46,6 +51,8 @@ app.use(cors({
   maxAge: 600,
 }));
 app.use(compression());
+// Avisos de Stripe: la firma se comprueba sobre el cuerpo EXACTO, así que va antes de interpretar el JSON
+if (env.CARD_PROVIDER === 'stripe') app.post(['/api/v1/webhooks/stripe', '/api/webhooks/stripe'], express.raw({ type: 'application/json', limit: '500kb' }), stripeWebhook);
 app.use(express.json({ limit: '200kb' }));
 
 // Registro de peticiones SIN query string (puede contener tokens de seguimiento)
@@ -60,6 +67,16 @@ app.use((req, res, next) => {
 });
 
 // Archivos públicos subidos (nunca los privados). Con STORAGE_DRIVER=s3 se sirven desde el bucket.
+if (driverName === 'db') app.get('/uploads/public/:month/:file', async (req, res, next) => {
+  try {
+    const file = await readFile('public', `${req.params.month}/${req.params.file}`);
+    if (!file) return res.status(404).type('text/plain').send('Not found');
+    res.set({
+      'Content-Type': file.mime, 'Cache-Control': 'public, max-age=2592000, immutable', 'Cross-Origin-Resource-Policy': 'cross-origin',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox", 'X-Content-Type-Options': 'nosniff',
+    }).send(file.buffer);
+  } catch (err) { next(err); }
+});
 if (driverName === 'local') app.use('/uploads/public', express.static(DIRS.public, {
   maxAge: '30d',
   immutable: true,
@@ -110,6 +127,9 @@ api.use('/payments', paymentRoutes);
 api.use('/settings', settingsRoutes.settings);
 api.use('/currencies', settingsRoutes.currencies);
 api.use('/uploads', contentRoutes.images);
+api.use('/chat', messages.chat);
+api.use('/feedback', messages.feedback);
+api.use('/staff', messages.staff);
 api.use('/pages', contentRoutes.pages);
 api.use('/consent', contentRoutes.consent);
 api.use('/users', userRoutes.users);
@@ -117,6 +137,7 @@ api.use('/audit', userRoutes.audit);
 api.use('/inventory', backoffice.inventory);
 api.use('/analytics', backoffice.analytics);
 api.use('/reports', backoffice.reports);
+api.use('/cron', cronRoutes);
 // 404 dentro del router: /api/v1/ruta-inexistente no vuelve a pasar por el alias /api
 api.use(notFound);
 

@@ -4,6 +4,7 @@
 const { z } = require('zod');
 const { query, pool } = require('../config/db');
 const { badRequest } = require('../utils/errors');
+const { PROVINCE_CODES } = require('./taxService');
 
 const url = z.string().trim().max(500).refine(
   (v) => v === '' || /^https:\/\/[^\s"'<>]+$/.test(v) || /^\/uploads\/public\/[\w./-]+$/.test(v) || /^\/media\/(?:[\w-]+\/)*[\w-]+\.[a-z0-9]+$/i.test(v),
@@ -18,11 +19,18 @@ const hoursSchema = z.object(
 );
 
 const PALETTES = ['espresso', 'cacao', 'olivo', 'noche'];
+// Número de GST/HST de la CRA: 9 dígitos + RT + 4 dígitos (se aceptan espacios)
+const GST_NUMBER = /^\d{3} ?\d{3} ?\d{3} ?RT ?\d{4}$/i;
 
 const DEFINITIONS = {
   business_name: text(80).min(1),
   legal_name: text(150),
   tax_id: text(40),
+  // Impuestos de Canadá (services/taxService.js). qst_number solo si vende en Quebec.
+  tax_enabled: bool,
+  province: z.enum(PROVINCE_CODES),
+  qst_number: text(40),
+  invoice_footer: text(300),
   slogan: text(160),
   logo_url: url,
   favicon_url: url,
@@ -78,6 +86,10 @@ const DEFAULTS = {
   business_name: 'ORIGEN',
   legal_name: '',
   tax_id: '',
+  tax_enabled: 'false',
+  province: 'ON',
+  qst_number: '',
+  invoice_footer: '',
   slogan: 'Chocolates y Cafés de origen',
   logo_url: '',
   favicon_url: '',
@@ -91,7 +103,7 @@ const DEFAULTS = {
   story_poster_url: '/media/cafe-fireplace-poster.webp',
   brand_palette: 'espresso',
   address: '',
-  city: 'La Paz, Bolivia',
+  city: 'Toronto, Ontario',
   latitude: '',
   longitude: '',
   gmaps_link: '',
@@ -105,13 +117,13 @@ const DEFAULTS = {
     mon: [['07:00', '20:00']], tue: [['07:00', '20:00']], wed: [['07:00', '20:00']],
     thu: [['07:00', '20:00']], fri: [['07:00', '20:00']], sat: [['08:00', '20:00']], sun: [['08:00', '14:00']],
   }),
-  timezone: 'America/La_Paz',
+  timezone: 'America/Toronto',
   orders_enabled: 'true',
   orders_within_hours: 'false',
   pickup_enabled: 'true',
   delivery_enabled: 'false',
   delivery_min_order_cents: '0',
-  prices_include_tax: 'true',
+  prices_include_tax: 'false', // en Canadá el precio se muestra sin impuesto y se suma al cobrar
   currency_display_enabled: 'false',
   display_rounding: 'none',
   policy_version: '2026-10',
@@ -167,6 +179,11 @@ async function setMany(entries, userId, client = pool) {
   if (errors.length) throw badRequest('validation_error', `${errors[0].field}: ${errors[0].message}`, { fields: errors });
 
   const current = await getAll({ fresh: true, client });
+  // Cobrar GST/HST sin estar registrado es una infracción: sin número no se puede activar
+  const next = { ...current, ...clean };
+  if (next.tax_enabled === 'true' && !GST_NUMBER.test(next.tax_id)) {
+    throw badRequest('tax_id_required', 'Para cobrar impuestos escribe antes el número de GST/HST (9 dígitos + RT + 4 dígitos).');
+  }
   const before = {};
   const after = {};
   for (const [key, value] of Object.entries(clean)) {

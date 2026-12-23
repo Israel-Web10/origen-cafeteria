@@ -26,6 +26,7 @@ const run = (file, args = [], { optional = false } = {}) => {
 
 run('migrate.js');
 run('seed-reference.js');
+run('switch-canada.js'); // no hace nada si la base ya trabaja en dólares canadienses
 run('seed-dev.js', ['--preview', '--with-history']);
 run('demo-refresh.js');
 if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {

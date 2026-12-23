@@ -11,9 +11,9 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 
-const FALLBACK_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-  "font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; " +
-  "frame-src https://www.openstreetmap.org; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+const FALLBACK_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; " +
+  "img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://tiles.openfreemap.org; " +
+  "worker-src 'self' blob:; frame-src 'none'; object-src 'none'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
 /** Lee la CSP del bloque "/*" de _headers (ya completada por el build). */
 function cspFromHeaders(dist) {

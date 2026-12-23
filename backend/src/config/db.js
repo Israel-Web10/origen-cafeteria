@@ -20,13 +20,15 @@ function buildConfig() {
         password: env.DB_PASSWORD,
         database: env.DB_NAME,
       };
+  // El repartidor de conexiones de Neon/PgBouncer ("-pooler" en el servidor) rechaza statement_timeout al conectar
+  const pooled = /-pooler\./.test(env.DATABASE_URL || '');
   return {
     ...base,
     ssl,
     max: env.DB_POOL_MAX,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000,
-    statement_timeout: env.DB_STATEMENT_TIMEOUT_MS,
+    ...(pooled ? {} : { statement_timeout: env.DB_STATEMENT_TIMEOUT_MS }),
     application_name: 'origen-api',
   };
 }

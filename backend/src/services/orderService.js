@@ -10,6 +10,7 @@ const audit = require('./auditService');
 const { localDayRange } = require('./dayRange');
 const { ACTIVE_PROMO } = require('./catalogService');
 const { assertAcceptingOrders } = require('./orderingStatus');
+const tax = require('./taxService');
 
 const STATUSES = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'en_camino', 'entregado', 'cancelado'];
 
@@ -23,6 +24,9 @@ const TRANSITIONS = {
   entregado: [],
   cancelado: [],
 };
+
+/** Modo de la pasarela: 'live' solo con una clave real de Stripe. */
+const cardMode = () => (env.CARD_PROVIDER === 'stripe' && /_live_/.test(env.STRIPE_SECRET_KEY) ? 'live' : 'test');
 
 function err(code, message) {
   return badRequest(code, message);
@@ -54,6 +58,7 @@ async function createOrder(input, { user, idempotencyKey, ip }) {
   const method = await one('SELECT * FROM payment_methods WHERE id = $1 AND active', [input.paymentMethodId]);
   if (!method) throw err('payment_method_invalid', 'El método de pago no está disponible.');
   if (method.type === 'card' && env.CARD_PROVIDER === 'none') throw err('card_unavailable', 'El pago con tarjeta no está habilitado.');
+  if (method.type === 'terminal' && input.deliveryType === 'delivery') throw err('terminal_pickup_only', 'El pago en el datáfono es solo para pedidos que se recogen en el local.');
   // Los interruptores "efectivo al recoger" y "efectivo contra entrega" del panel se respetan aquí
   if (method.type === 'cash' && method.config?.[input.deliveryType === 'delivery' ? 'cash_on_delivery' : 'cash_on_pickup'] === false) {
     throw err('cash_unavailable', input.deliveryType === 'delivery' ? 'El pago en efectivo no está disponible para entregas a domicilio.' : 'El pago en efectivo no está disponible al recoger en el local.');
@@ -66,15 +71,15 @@ async function createOrder(input, { user, idempotencyKey, ip }) {
   // al pool mientras se tienen filas bloqueadas podía agotar el pool con muchos pedidos a la vez.
   const displayRate = input.displayCurrency && settings.currency_display_enabled === 'true'
     ? (await currencyService.currentRates()).find((r) => r.quote_code === input.displayCurrency) : null;
-  // El año del número de pedido es el del negocio (La Paz), no el del servidor
-  const year = new Intl.DateTimeFormat('en-CA', { timeZone: settings.timezone || 'America/La_Paz', year: 'numeric' }).format(new Date());
+  // El año del número de pedido es el del negocio, no el del servidor
+  const year = new Intl.DateTimeFormat('en-CA', { timeZone: settings.timezone || 'America/Toronto', year: 'numeric' }).format(new Date());
 
   try {
     return await withTransaction(async (client) => {
       const base = await currencyService.baseCurrency(client);
 
       const priced = await priceOrder(client, items, input, { lock: true, settings });
-      const { resolved, subtotal, discount, deliveryFee, total } = priced;
+      const { resolved, subtotal, discount, deliveryFee, total, taxes } = priced;
       let deliveryAddressId = null;
       if (input.deliveryType === 'delivery') {
         const a = input.deliveryAddress;
@@ -100,21 +105,23 @@ async function createOrder(input, { user, idempotencyKey, ip }) {
       const order = await one(
         `INSERT INTO orders (order_number, public_token, idempotency_key, user_id, customer_name, customer_phone, customer_email,
             locale, delivery_type, delivery_address_id, payment_method_id, currency_code,
-            subtotal_cents, discount_cents, delivery_fee_cents, total_cents, display_currency, display_rate, display_rate_id, observations)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) RETURNING id`,
+            subtotal_cents, discount_cents, delivery_fee_cents, total_cents, display_currency, display_rate, display_rate_id, observations,
+            tax_cents, tax_included, tax_region, tax_lines)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24) RETURNING id`,
         [orderNumber, publicToken, idempotencyKey ?? null, user?.id ?? null, input.customerName, input.customerPhone,
           input.customerEmail ?? null, input.locale || 'es', input.deliveryType, deliveryAddressId, method.id, base.code,
-          subtotal, discount, deliveryFee, total, display.code, display.rate, display.id, input.observations ?? null],
+          subtotal, discount, deliveryFee, total, display.code, display.rate, display.id, input.observations ?? null,
+          taxes.tax_cents, taxes.included, taxes.region, JSON.stringify(taxes.lines)],
         client
       );
 
       for (const r of resolved) {
         await client.query(
           `INSERT INTO order_items (order_id, product_id, variant_id, category_id, product_name, variant_name,
-              unit_price_cents, unit_cost_cents, quantity, discount_cents, subtotal_cents)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+              unit_price_cents, unit_cost_cents, quantity, discount_cents, subtotal_cents, tax_category)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
           [order.id, r.product.id, r.variant?.id ?? null, r.product.category_id, r.product.name, r.variant?.name ?? null,
-            r.unit, r.product.cost_cents, r.quantity, r.lineDiscount, r.lineSubtotal]
+            r.unit, r.product.cost_cents, r.quantity, r.lineDiscount, r.lineSubtotal, r.product.tax_category]
         );
       }
 
@@ -129,9 +136,9 @@ async function createOrder(input, { user, idempotencyKey, ip }) {
         `INSERT INTO payments (order_id, payment_method_id, method_type, amount_cents, currency_code, status, gateway, gateway_mode)
          VALUES ($1,$2,$3,$4,$5,'pendiente',$6,$7)`,
         [order.id, method.id, method.type, total, base.code,
-          method.type === 'card' ? env.CARD_PROVIDER : null, method.type === 'card' ? 'test' : null]
+          method.type === 'card' ? env.CARD_PROVIDER : null, method.type === 'card' ? cardMode() : null]
       );
-      await client.query('INSERT INTO tickets (order_id, ticket_number) VALUES ($1, $2)', [order.id, orderNumber.replace('ORD', 'TCK')]);
+      await client.query('INSERT INTO tickets (order_id, ticket_number) VALUES ($1, $2)', [order.id, orderNumber.replace('ORD', 'INV')]);
       await audit.record({ userId: user?.id ?? null, req: { ip }, action: 'order.create', entity: 'order', entityId: order.id,
         after: { order_number: orderNumber, total_cents: total } }, client);
 
@@ -218,7 +225,14 @@ async function priceOrder(client, items, input, { lock, settings }) {
     const min = Number(settings.delivery_min_order_cents || 0);
     if (min > 0 && subtotal - discount < min) throw err('below_minimum', 'El pedido no alcanza el mínimo para entrega a domicilio.');
   }
-  return { resolved, subtotal, discount, deliveryFee, total: subtotal - discount + deliveryFee, zone };
+  const taxes = tax.compute({
+    lines: resolved.map((r) => ({ tax_category: r.product.tax_category, amount_cents: r.lineSubtotal })),
+    deliveryFeeCents: deliveryFee,
+    settings,
+    region: zone?.province || settings.province,
+  });
+  const total = subtotal - discount + deliveryFee + (taxes.included ? 0 : taxes.tax_cents);
+  return { resolved, subtotal, discount, deliveryFee, taxes, total, zone };
 }
 
 /** Cotización de solo lectura para el checkout (no crea nada ni bloquea filas). */
@@ -241,7 +255,12 @@ async function quoteOrder(input) {
       subtotal_cents: q.subtotal,
       discount_cents: q.discount,
       delivery_fee_cents: q.deliveryFee,
+      tax_cents: q.taxes.tax_cents,
+      tax_included: q.taxes.included,
+      tax_region: q.taxes.region,
+      tax_lines: q.taxes.lines,
       total_cents: q.total,
+      cash_total_cents: tax.cashAmount(q.total, base.code),
       delivery_zone: q.zone ? { id: q.zone.id, name: q.zone.name, estimated_time_minutes: q.zone.estimated_time_minutes } : null,
     };
   } catch (e) {
@@ -284,6 +303,7 @@ async function findById(id, client) {
     [id],
     client
   );
+  order.cash_total_cents = tax.cashAmount(order.total_cents, order.currency_code);
   delete order.public_token;
   delete order.idempotency_key;
   return order;

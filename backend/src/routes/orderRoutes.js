@@ -6,6 +6,9 @@ const limits = require('../middleware/rateLimits');
 const s = require('../validation/schemas');
 const orders = require('../services/orderService');
 const { badRequest } = require('../utils/errors');
+const invoices = require('../services/invoiceService');
+const push = require('../services/pushService');
+const env = require('../config/env');
 
 const router = express.Router();
 
@@ -14,6 +17,10 @@ router.post('/', limits.ordersPerIp, limits.orders, optionalAuth, validate({ bod
   const key = req.get('Idempotency-Key');
   if (key && !/^[A-Za-z0-9_-]{16,80}$/.test(key)) throw badRequest('idempotency_key_invalid', 'Idempotency-Key inválida.');
   const order = await orders.createOrder(req.body, { user: req.user, idempotencyKey: key, ip: req.ip });
+  if (!order.replayed) {
+    await push.notifyStaff({ title: `Pedido nuevo · CA$${(order.total_cents / 100).toFixed(2)}`, body: `${order.customer_name}: ${order.items.map((i) => `${i.quantity} × ${i.product_name}`).join(', ')}`,
+      url: `/admin/pedidos/${order.id}`, tag: `pedido-${order.id}` });
+  }
   res.status(order.replayed ? 200 : 201).json({ order });
 }));
 
@@ -41,6 +48,14 @@ router.get('/:id', optionalAuth, validate({ params: s.idParam }), h(async (req, 
   await orders.verifyAccess(req.params.id, { user: req.user, token: req.query.token });
   res.set('Cache-Control', 'no-store');
   res.json({ order: await orders.findById(req.params.id) });
+}));
+
+// Factura en PDF: el personal, el dueño del pedido o quien tenga su enlace secreto
+router.get('/:id/invoice.pdf', limits.proofsPerIp, optionalAuth, validate({ params: s.idParam, query: s.invoiceQuery }), h(async (req, res) => {
+  await orders.verifyAccess(req.params.id, { user: req.user, token: req.query.token });
+  const order = await orders.findById(req.params.id);
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${order.ticket_number}.pdf"`, 'Cache-Control': 'private, no-store' });
+  await invoices.render(order, res, { locale: req.query.locale || order.locale, demo: env.DEMO_MODE });
 }));
 
 router.put('/:id/status', requireStaff, validate({ params: s.idParam, body: s.orderStatus }), h(async (req, res) => {

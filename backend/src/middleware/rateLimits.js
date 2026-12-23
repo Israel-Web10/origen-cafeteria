@@ -5,7 +5,7 @@ const env = require('../config/env');
 // el tope global lo pone Nginx (limit_req), que ve todo el tráfico.
 //
 // Una IP pública NO es una persona: todos los clientes conectados al Wi-Fi del local salen por la misma IP,
-// y en Bolivia muchas redes móviles la comparten (CGNAT). La prueba de carga lo comprobó
+// y muchas redes móviles la comparten (CGNAT). La prueba de carga lo comprobó
 // (npm run test:load, fase "wifi"): con 25 clientes pidiendo desde las mesas, los límites anteriores, solo
 // por IP, bloqueaban casi la mitad de las peticiones y 22 de cada 28 pedidos. Por eso:
 //  - el presupuesto por IP alcanza para un local lleno;
@@ -52,6 +52,12 @@ module.exports = {
   // Cotización del carrito (cada cambio de cantidad) y registro de la elección de cookies
   quote: make(10 * MIN, 300, 'rate_limited', TOO_MANY),
   consent: make(10 * MIN, 120, 'rate_limited', TOO_MANY),
+
+  // Chat: 40 mensajes por persona (IP + conversación) y un tope por IP; el buzón admite pocos envíos seguidos
+  chat: make(10 * MIN, 40, 'rate_limited', TOO_MANY, { keyGenerator: (req) => `${req.ip}|${String(req.body?.token || '').slice(0, 40)}` }),
+  chatPerIp: make(10 * MIN, 300, 'rate_limited', TOO_MANY),
+  chatSync: make(10 * MIN, 1500, 'rate_limited', TOO_MANY),
+  feedback: make(60 * MIN, 8, 'rate_limited', TOO_MANY),
 
   uploads: make(10 * MIN, 30, 'rate_limited_uploads', 'Demasiadas subidas de archivos. Espera unos minutos.'),
   // Comprobante del cliente: 10 por pedido (IP + pedido) y un tope por IP que alcanza para un local lleno

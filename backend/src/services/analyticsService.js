@@ -36,6 +36,8 @@ async function kpis(range, tz, f) {
   const totals = await one(
     `SELECT COALESCE(SUM(o.total_cents),0)::bigint AS billed_cents,
             COALESCE(SUM(o.delivery_fee_cents),0)::bigint AS delivery_cents,
+            COALESCE(SUM(o.tax_cents),0)::bigint AS tax_cents,
+            COALESCE(SUM(o.tax_cents) FILTER (WHERE o.payment_status = 'pagado'),0)::bigint AS tax_paid_cents,
             COUNT(*) FILTER (WHERE o.payment_status = 'pagado')::int AS paid_orders
        FROM orders o
       WHERE o.status <> 'cancelado' AND ${RANGE(1, 2, 3)}
@@ -61,6 +63,8 @@ async function kpis(range, tz, f) {
     revenue_cents: row.revenue_cents,
     billed_cents: totals.billed_cents,
     delivery_cents: totals.delivery_cents,
+    tax_cents: totals.tax_cents, // impuesto cobrado: no es ingreso del negocio, se entrega a la CRA
+    tax_paid_cents: totals.tax_paid_cents,
     discounts_cents: row.discounts_cents,
     orders: row.orders,
     paid_orders: totals.paid_orders,
@@ -400,4 +404,45 @@ async function computeSummary(params) {
   return result;
 }
 
-module.exports = { summary, insights, dailySeries, kpis, byCategory, productRanking, byPaymentMethod, inventoryHealth, movingAverage, anomalies };
+/**
+ * Impuesto cobrado por provincia y tasa en los pedidos pagados: la base para declarar el GST/HST.
+ * Las devoluciones van en negativo, en la fecha en que se devolvió el dinero.
+ */
+function taxLines(range, tz) {
+  return query(
+    `WITH mov AS (
+       SELECT o.tax_region, o.tax_lines, 1 AS sign FROM orders o
+        WHERE o.payment_status IN ('pagado','reembolsado') AND ${RANGE(1, 2, 3)}
+       UNION ALL
+       SELECT o.tax_region, o.tax_lines, -1 FROM orders o JOIN payments p ON p.order_id = o.id AND p.status = 'reembolsado'
+        WHERE p.updated_at >= ($1::date::timestamp AT TIME ZONE $3) AND p.updated_at < ($2::date::timestamp AT TIME ZONE $3))
+     SELECT m.tax_region AS region, x.code, x.rate, COUNT(*) FILTER (WHERE sign = 1)::int AS orders,
+            SUM(sign * x.base_cents)::bigint AS base_cents, SUM(sign * x.amount_cents)::bigint AS tax_cents
+       FROM mov m, jsonb_to_recordset(m.tax_lines) AS x(code text, rate text, base_cents int, amount_cents int)
+      GROUP BY 1, 2, 3 ORDER BY 1, 2, 3`, [range.from, range.to, tz]);
+}
+
+// Con más de CA$30.000 de ventas en cuatro trimestres seguidos el registro de GST/HST pasa a ser obligatorio
+const SMALL_SUPPLIER_CENTS = 3000000;
+
+/** Página de impuestos del panel: qué se cobró en el periodo y cuánto falta para el límite de "pequeño proveedor". */
+async function taxes(params) {
+  const settings = await settingsService.getAll();
+  const tz = settings.timezone;
+  const range = periods.resolve({ ...params, timezone: tz });
+  const [lines, sales, year] = await Promise.all([
+    taxLines(range, tz),
+    one(`SELECT COALESCE(SUM(o.total_cents - o.tax_cents), 0)::bigint AS net_cents, COUNT(*)::int AS orders, COUNT(*) FILTER (WHERE o.tax_cents = 0)::int AS untaxed
+           FROM orders o WHERE o.payment_status = 'pagado' AND ${RANGE(1, 2, 3)}`, [range.from, range.to, tz]),
+    one(`SELECT COALESCE(SUM(total_cents - tax_cents), 0)::bigint AS cents FROM orders
+          WHERE payment_status = 'pagado' AND created_at >= (date_trunc('quarter', now() AT TIME ZONE $1) - interval '9 months') AT TIME ZONE $1`, [tz]),
+  ]);
+  return {
+    range: { from: range.from, lastDay: range.lastDay }, currency: (await one('SELECT code FROM currencies WHERE is_base')).code, lines, net_cents: sales.net_cents, orders: sales.orders, untaxed_orders: sales.untaxed,
+    collected_cents: lines.reduce((sum, l) => sum + l.tax_cents, 0),
+    four_quarters_cents: year.cents, threshold_cents: SMALL_SUPPLIER_CENTS,
+    registered: settings.tax_enabled === 'true', tax_id: settings.tax_id || null, province: settings.province,
+  };
+}
+
+module.exports = { taxes, taxLines, summary, insights, dailySeries, kpis, byCategory, productRanking, byPaymentMethod, inventoryHealth, movingAverage, anomalies };

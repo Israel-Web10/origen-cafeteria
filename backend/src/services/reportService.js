@@ -14,7 +14,7 @@ const { labels } = require('../i18n/reports');
 const { badRequest } = require('../utils/errors');
 
 const TYPES = ['sales', 'orders', 'products', 'categories', 'inventory', 'movements', 'top_products', 'bottom_products',
-  'payment_methods', 'cancellations', 'refunds', 'margins', 'audit', 'comparison'];
+  'payment_methods', 'cancellations', 'refunds', 'margins', 'audit', 'comparison', 'taxes'];
 
 const RANGE_SQL = (col, a, b, tz) =>
   `${col} >= ($${a}::date)::timestamp AT TIME ZONE $${tz} AND ${col} < ($${b}::date)::timestamp AT TIME ZONE $${tz}`;
@@ -128,6 +128,16 @@ async function build(type, params, user) {
       );
       columns = [{ key: 'order_number', label: c.order_number }, { key: 'date', label: c.date }, { key: 'method', label: c.method },
         { key: 'amount_cents', label: c.amount, type: 'money', sum: true }, { key: 'reason', label: c.reason }];
+      break;
+    }
+    // Base para declarar el GST/HST: impuesto cobrado por provincia y tasa, en pedidos pagados. Las devoluciones van
+    // en negativo, en la fecha en que se devolvió el dinero.
+    case 'taxes': {
+      rows = await analytics.taxLines(range, tz);
+      rows = rows.map((r) => ({ ...r, tax: `${r.code} ${r.rate} %` }));
+      columns = [{ key: 'region', label: c.province }, { key: 'tax', label: c.tax }, { key: 'orders', label: c.orders, type: 'int' },
+        { key: 'base_cents', label: c.tax_base, type: 'money' }, { key: 'tax_cents', label: c.tax_collected, type: 'money', sum: true }];
+      notes.push(L.taxNote);
       break;
     }
     case 'margins': {
@@ -257,7 +267,7 @@ function pdfText(value) {
 }
 
 function renderPdf(report, stream) {
-  const doc = new PDFDocument({ size: 'A4', layout: report.columns.length > 6 ? 'landscape' : 'portrait', margin: 40, bufferPages: true,
+  const doc = new PDFDocument({ size: 'LETTER', layout: report.columns.length > 6 ? 'landscape' : 'portrait', margin: 40, bufferPages: true,
     info: { Title: report.title, Author: report.business.name, Creator: 'ORIGEN' } });
   doc.pipe(stream);
   const pageW = doc.page.width - 80;
@@ -271,7 +281,7 @@ function renderPdf(report, stream) {
   const tx = logo ? 108 : 40;
   doc.fillColor(brown).font('Helvetica-Bold').fontSize(18).text(pdfText(report.business.name || 'ORIGEN'), tx, y);
   if (report.business.legal || report.business.tax_id) {
-    doc.font('Helvetica').fontSize(8).fillColor('#555').text([report.business.legal, report.business.tax_id && `NIT ${report.business.tax_id}`].filter(Boolean).join(' · '), tx);
+    doc.font('Helvetica').fontSize(8).fillColor('#555').text([report.business.legal, report.business.tax_id && `GST/HST ${report.business.tax_id}`].filter(Boolean).join(' · '), tx);
   }
   doc.font('Helvetica-Bold').fontSize(14).fillColor(gold).text(pdfText(report.title), tx, y + 34);
   y += 70;

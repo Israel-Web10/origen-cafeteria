@@ -9,7 +9,7 @@ const settingsService = require('./settingsService');
 
 async function localDayRange(from, to) {
   if (!from && !to) return { from: null, to: null };
-  const tz = (await settingsService.getAll()).timezone || 'America/La_Paz';
+  const tz = (await settingsService.getAll()).timezone || 'America/Toronto';
   const r = await one(
     `SELECT CASE WHEN $1::date IS NULL THEN NULL ELSE ($1::date)::timestamp AT TIME ZONE $3 END AS f,
             CASE WHEN $2::date IS NULL THEN NULL ELSE (($2::date) + 1)::timestamp AT TIME ZONE $3 END AS t`,

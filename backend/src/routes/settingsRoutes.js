@@ -19,7 +19,7 @@ settings.get('/', optionalAuth, h(async (req, res) => {
   const staff = isStaff(req.user);
   const [values, zones, curr, rates] = await Promise.all([
     settingsService.getAll(),
-    query(`SELECT * FROM delivery_zones WHERE $1 OR active ORDER BY name`, [staff]),
+    query(`SELECT * FROM delivery_zones WHERE $1 OR active ORDER BY cost_cents, name`, [staff]),
     query('SELECT * FROM currencies WHERE enabled OR is_base ORDER BY is_base DESC, code'),
     currency.currentRates(),
   ]);
@@ -46,8 +46,8 @@ settings.put('/', requireStaff, h(async (req, res) => {
 settings.post('/delivery-zones', requireStaff, validate({ body: s.zone }), h(async (req, res) => {
   const z = req.body;
   const zone = await one(
-    'INSERT INTO delivery_zones (name, cost_cents, estimated_time_minutes, active) VALUES ($1,$2,$3,$4) RETURNING *',
-    [z.name, z.cost_cents, z.estimated_time_minutes, z.active ?? true]
+    'INSERT INTO delivery_zones (name, cost_cents, estimated_time_minutes, active, latitude, longitude, province) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *',
+    [z.name, z.cost_cents, z.estimated_time_minutes, z.active ?? true, z.latitude ?? null, z.longitude ?? null, z.province ?? null]
   );
   await audit.record({ req, action: 'zone.create', entity: 'delivery_zone', entityId: zone.id, after: zone });
   res.status(201).json({ deliveryZone: zone });
@@ -58,8 +58,9 @@ settings.put('/delivery-zones/:id', requireStaff, validate({ params: s.idParam, 
   const before = await one('SELECT * FROM delivery_zones WHERE id = $1', [req.params.id]);
   if (!before) throw notFound('zone_not_found', 'Zona no encontrada.');
   const zone = await one(
-    'UPDATE delivery_zones SET name=$2, cost_cents=$3, estimated_time_minutes=$4, active=$5 WHERE id=$1 RETURNING *',
-    [req.params.id, z.name, z.cost_cents, z.estimated_time_minutes, z.active ?? true]
+    'UPDATE delivery_zones SET name=$2, cost_cents=$3, estimated_time_minutes=$4, active=$5, latitude=$6, longitude=$7, province=$8 WHERE id=$1 RETURNING *',
+    [req.params.id, z.name, z.cost_cents, z.estimated_time_minutes, z.active ?? true,
+      z.latitude === undefined ? before.latitude : z.latitude, z.longitude === undefined ? before.longitude : z.longitude, z.province === undefined ? before.province : z.province]
   );
   await audit.record({ req, action: 'zone.update', entity: 'delivery_zone', entityId: zone.id, before, after: zone });
   res.json({ deliveryZone: zone });

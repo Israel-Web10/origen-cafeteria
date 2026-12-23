@@ -31,7 +31,7 @@ test.before(async () => {
   ctx.managerToken = await login(ctx.manager.email, ctx.manager.password);
   ctx.clientToken = await login(ctx.client.email, ctx.client.password);
   ctx.cashId = (await pool.query("SELECT id FROM payment_methods WHERE type = 'cash'")).rows[0].id;
-  ctx.qrId = (await pool.query("SELECT id FROM payment_methods WHERE type = 'qr'")).rows[0].id;
+  ctx.interacId = (await pool.query("SELECT id FROM payment_methods WHERE type = 'interac'")).rows[0].id;
   ctx.cardId = (await pool.query("SELECT id FROM payment_methods WHERE type = 'card'")).rows[0].id;
 });
 
@@ -183,7 +183,7 @@ test('variantes: obligatoria si existen, precio con diferencia', async () => {
 });
 
 test('métodos de pago inactivos y tarjeta sin proveedor se rechazan', async () => {
-  const res = await request(app).post('/api/orders').send(orderBody({ paymentMethodId: ctx.qrId }));
+  const res = await request(app).post('/api/orders').send(orderBody({ paymentMethodId: ctx.interacId }));
   assert.equal(res.status, 400);
   assert.equal(res.body.code, 'payment_method_invalid');
 });
@@ -238,16 +238,15 @@ test('el cliente solo ve sus propios pedidos', async () => {
   assert.ok(all.body.total > 1);
 });
 
-test('pago QR: firma de archivo, verificación manual y auditoría', async () => {
-  // Activar QR requiere imagen oficial
-  let res = await request(app).put(`/api/payments/methods/${ctx.qrId}`).set(auth(ctx.managerToken)).send({ active: true });
+test('Interac e-Transfer: firma de archivo, verificación manual y auditoría', async () => {
+  // Activarlo requiere el correo donde se reciben las transferencias
+  let res = await request(app).put(`/api/payments/methods/${ctx.interacId}`).set(auth(ctx.managerToken)).send({ active: true });
   assert.equal(res.status, 400);
-  res = await request(app).post('/api/uploads').set(auth(ctx.managerToken)).field('entity_type', 'qr').attach('image', PNG_1PX, 'qr.png');
-  assert.equal(res.status, 201);
-  res = await request(app).put(`/api/payments/methods/${ctx.qrId}`).set(auth(ctx.managerToken)).send({ active: true, config: { qr_image: res.body.image.url } });
+  assert.equal(res.body.code, 'interac_email_required');
+  res = await request(app).put(`/api/payments/methods/${ctx.interacId}`).set(auth(ctx.managerToken)).send({ active: true, config: { interac_email: 'pagos@test.local', interac_autodeposit: true } });
   assert.equal(res.status, 200, JSON.stringify(res.body));
 
-  res = await request(app).post('/api/orders').send(orderBody({ paymentMethodId: ctx.qrId }));
+  res = await request(app).post('/api/orders').send(orderBody({ paymentMethodId: ctx.interacId }));
   const order = res.body.order;
   // HTML disfrazado de PNG → rechazado
   res = await request(app).post(`/api/payments/orders/${order.id}/proof`).field('token', order.public_token)
@@ -353,31 +352,16 @@ test('monedas: tasa manual con fuente y pedido que la registra', async () => {
   assert.equal(res.status, 201);
   res = await request(app).post('/api/orders').send(orderBody({ displayCurrency: 'USD' }));
   assert.equal(res.status, 201);
-  assert.equal(res.body.order.currency_code, 'BOB');
+  assert.equal(res.body.order.currency_code, 'CAD');
   assert.equal(res.body.order.display_currency, 'USD');
   assert.equal(res.body.order.display_rate, '0.14367816');
   // No se puede cambiar la moneda base con datos existentes
   assert.equal((await request(app).put('/api/currencies/USD/base').set(auth(ctx.adminToken))).status, 400);
 });
 
-test('monedas: el dólar canadiense llega deshabilitado y funciona como USD al habilitarlo', async () => {
-  let res = await request(app).get('/api/currencies').set(auth(ctx.managerToken));
-  const cad = res.body.currencies.find((c) => c.code === 'CAD');
-  assert.ok(cad, 'CAD existe tras las migraciones');
-  assert.equal(cad.enabled, false);
-  assert.equal(cad.symbol, 'CA$');
-  res = await request(app).put('/api/currencies/CAD').set(auth(ctx.managerToken)).send({ enabled: true });
-  assert.equal(res.status, 200);
-  res = await request(app).post('/api/currencies/rates').set(auth(ctx.managerToken))
-    .send({ quote_code: 'CAD', rate: '0.19762846', rate_type: 'oficial', source: 'Prueba automatizada' });
-  assert.equal(res.status, 201);
-  res = await request(app).get('/api/settings');
-  assert.ok(res.body.exchangeRates.some((r) => r.quote_code === 'CAD' && r.rate === '0.19762846'), 'la tienda recibe la tasa CAD');
-  res = await request(app).post('/api/orders').send(orderBody({ displayCurrency: 'CAD' }));
-  assert.equal(res.status, 201);
-  assert.equal(res.body.order.currency_code, 'BOB', 'se cobra siempre en bolivianos');
-  assert.equal(res.body.order.display_currency, 'CAD');
-  assert.equal(res.body.order.display_rate, '0.19762846');
+test('monedas: se cobra en CAD y es la única moneda habilitada al instalar', async () => {
+  const { rows } = await pool.query("SELECT code, enabled, is_base, symbol FROM currencies WHERE code IN ('CAD', 'EUR') ORDER BY code");
+  assert.deepEqual(rows, [{ code: 'CAD', enabled: true, is_base: true, symbol: 'CA$' }, { code: 'EUR', enabled: false, is_base: false, symbol: '€' }]);
 });
 
 test('páginas: borrador, publicación y fallback de idioma', async () => {
@@ -466,7 +450,7 @@ test('versionado: /api/v1 y el alias /api responden igual, con cabecera de versi
 
 test('panel: un periodo en curso no incluye días futuros ni los marca como atípicos', async () => {
   const periods = require('../src/services/periods');
-  const today = periods.todayIn('America/La_Paz');
+  const today = periods.todayIn('America/Toronto');
   const res = await request(app).get('/api/v1/analytics/summary').set(auth(ctx.managerToken)).query({ period: 'monthly', date: today });
   assert.equal(res.status, 200);
   assert.ok(res.body.series.length > 0);
@@ -634,7 +618,7 @@ test('demostración: apagada por defecto; encendida, el gerente demo mira todo y
 
 test('listados: Desde = Hasta = hoy muestra los pedidos de hoy (día del negocio, "hasta" inclusivo)', async () => {
   const periods = require('../src/services/periods');
-  const today = periods.todayIn('America/La_Paz');
+  const today = periods.todayIn('America/Toronto');
   const res = await request(app).get('/api/v1/orders').set(auth(ctx.managerToken)).query({ from: today, to: today });
   assert.equal(res.status, 200);
   assert.ok(res.body.total > 0, 'los pedidos creados hoy aparecen');

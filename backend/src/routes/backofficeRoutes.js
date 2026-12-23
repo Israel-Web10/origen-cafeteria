@@ -55,6 +55,11 @@ analyticsRouter.get('/summary', requireStaff, validate({ query: s.analyticsQuery
   res.json(await analytics.summary(req.query));
 }));
 
+analyticsRouter.get('/taxes', requireStaff, validate({ query: s.analyticsQuery }), h(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(await analytics.taxes(req.query));
+}));
+
 // ---------- Cola de reportes (lo que usa el panel) ----------
 // POST /api/v1/reports/jobs  { type, format, params: { period, date, locale, ... } }  → 202 { job, reused }
 // El reporte se genera en un proceso aparte; el panel consulta el estado y descarga cuando está listo.

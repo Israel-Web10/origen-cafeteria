@@ -184,7 +184,7 @@ async function getProduct(idOrSlug, { staff = false } = {}) {
 
 const PRODUCT_FIELDS = [
   'category_id', 'name', 'description', 'ingredients', 'allergens', 'price_cents', 'cost_cents', 'image_url',
-  'stock', 'low_stock_threshold', 'prep_time_minutes', 'is_new', 'is_featured', 'available', 'active', 'tags', 'translations',
+  'stock', 'low_stock_threshold', 'prep_time_minutes', 'is_new', 'is_featured', 'available', 'active', 'tags', 'translations', 'tax_category',
 ];
 
 async function createProduct(data, req) {

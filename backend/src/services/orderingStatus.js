@@ -15,7 +15,7 @@ function localNow(timeZone, date = new Date()) {
 }
 
 /** true si el local está abierto en ese instante. Un horario ilegible no bloquea los pedidos. */
-function isOpenAt(hoursJson, timeZone = 'America/La_Paz', date = new Date()) {
+function isOpenAt(hoursJson, timeZone = 'America/Toronto', date = new Date()) {
   let hours;
   try { hours = JSON.parse(hoursJson); } catch { return true; }
   if (!hours || !DAYS.every((d) => Array.isArray(hours[d]))) return true;
@@ -26,7 +26,7 @@ function isOpenAt(hoursJson, timeZone = 'America/La_Paz', date = new Date()) {
 /** { accepting, reason: null | 'paused' | 'closed' } */
 function orderingStatus(settings, date = new Date()) {
   if (settings.orders_enabled === 'false') return { accepting: false, reason: 'paused' };
-  if (settings.orders_within_hours === 'true' && !isOpenAt(settings.opening_hours, settings.timezone || 'America/La_Paz', date)) {
+  if (settings.orders_within_hours === 'true' && !isOpenAt(settings.opening_hours, settings.timezone || 'America/Toronto', date)) {
     return { accepting: false, reason: 'closed' };
   }
   return { accepting: true, reason: null };

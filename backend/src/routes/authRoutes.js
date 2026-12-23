@@ -40,6 +40,20 @@ router.put('/me/password', requireAuth, limits.auth, limits.authFailures, valida
   res.json(await users.changePassword(req.user.id, req.body, req));
 }));
 
+// Doble factor (código de 6 dígitos en el teléfono)
+router.post('/me/2fa/start', requireAuth, limits.auth, h(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(await users.totpStart(req.user.id));
+}));
+router.post('/me/2fa/enable', requireAuth, limits.auth, limits.authFailures, validate({ body: s.totpEnable }), h(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(await users.totpEnable(req.user.id, req.body, req));
+}));
+router.post('/me/2fa/disable', requireAuth, limits.auth, limits.authFailures, validate({ body: s.deleteAccount }), h(async (req, res) => {
+  await users.totpDisable(req.user.id, req.body, req);
+  res.json({ success: true });
+}));
+
 router.post('/logout-all', requireAuth, h(async (req, res) => {
   await users.logoutAll(req.user.id, req);
   res.json({ success: true });

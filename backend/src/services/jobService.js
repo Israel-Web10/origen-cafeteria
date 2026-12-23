@@ -11,6 +11,7 @@ const { query, one } = require('../config/db');
 const reports = require('./reportService');
 const storage = require('./storageService');
 const audit = require('./auditService');
+const settingsService = require('./settingsService');
 const logger = require('../utils/logger');
 const { notFound, forbidden } = require('../utils/errors');
 
@@ -64,6 +65,8 @@ async function enqueueReport({ type, format, params, user, req }) {
     throw err;
   }
   await audit.record({ req, action: 'report.generate', entity: 'report', entityId: `${type}.${format}`, after: { query: params, job: job.id } });
+  // Sin proceso trabajador (Vercel): el reporte se genera en esta misma petición
+  if (process.env.JOBS_WORKER === 'inline') { await runNow(job.id); return { job: view(await one('SELECT * FROM jobs WHERE id = $1', [job.id])), reused: false }; }
   await query(`NOTIFY ${CHANNEL}`).catch(() => {}); // despierta al trabajador al instante; si falla, igual lo toma al sondear
   return { job: view(job), reused: false };
 }
@@ -75,6 +78,12 @@ async function claimNext() {
       WHERE id = (SELECT id FROM jobs WHERE status = 'queued' ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1)
       RETURNING *`
   );
+}
+
+/** Toma y ejecuta un trabajo concreto (modo sin proceso trabajador). */
+async function runNow(id) {
+  const job = await one(`UPDATE jobs SET status = 'running', started_at = now(), attempts = attempts + 1 WHERE id = $1 AND status = 'queued' RETURNING *`, [id]);
+  if (job) await run(job);
 }
 
 function collect(render) {
@@ -135,6 +144,10 @@ async function housekeeping() {
     if (job.result_key) await storage.remove('private', job.result_key).catch(() => {});
   }
   if (expired.length) await query('DELETE FROM jobs WHERE id = ANY($1::bigint[])', [expired.map((j) => j.id)]);
+  // Privacidad: las conversaciones y los mensajes del buzón ya resueltos se borran al cumplir el plazo de conservación
+  const months = Number((await settingsService.getAll()).data_retention_months) || 24;
+  await query(`DELETE FROM chats WHERE last_message_at < now() - make_interval(months => $1)`, [months]);
+  await query(`DELETE FROM feedback WHERE status = 'resuelto' AND updated_at < now() - make_interval(months => $1)`, [months]);
   return { expired: expired.length };
 }
 

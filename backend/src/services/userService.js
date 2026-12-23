@@ -4,11 +4,14 @@ const { query, one, withTransaction } = require('../config/db');
 const { signToken } = require('../middleware/auth');
 const { badRequest, notFound, conflict, HttpError } = require('../utils/errors');
 const audit = require('./auditService');
+const totp = require('./totpService');
+const push = require('./pushService');
+const settingsService = require('./settingsService');
 
 const BCRYPT_COST = 12;
 const MAX_FAILED = 5;
 const LOCK_MINUTES = 15;
-const PUBLIC_COLS = 'id, name, email, phone, role, active, preferred_locale, last_login_at, created_at';
+const PUBLIC_COLS = 'id, name, email, phone, role, active, preferred_locale, last_login_at, created_at, totp_enabled';
 
 // Hash ficticio para igualar el tiempo de respuesta cuando el correo no existe
 // (evita enumerar cuentas midiendo tiempos).
@@ -28,7 +31,30 @@ async function register({ name, email, password, phone, preferred_locale }) {
   return { user, token };
 }
 
-async function login({ email, password }, ip) {
+/** Suma un intento fallido; al quinto bloquea la cuenta. Contador ATÓMICO: con intentos simultáneos cada uno suma. */
+async function registerFailure(userId, ip) {
+  const row = await one(
+    `UPDATE users
+        SET failed_logins = CASE WHEN failed_logins + 1 >= $2 THEN 0 ELSE failed_logins + 1 END,
+            locked_until  = CASE WHEN failed_logins + 1 >= $2 THEN now() + make_interval(mins => $3) ELSE locked_until END
+      WHERE id = $1
+    RETURNING (locked_until IS NOT NULL AND locked_until > now()) AS locked`,
+    [userId, MAX_FAILED, LOCK_MINUTES]
+  );
+  if (row?.locked) await audit.record({ userId, req: { ip }, action: 'auth.locked', entity: 'user', entityId: userId });
+}
+
+/** Comprueba el código de 6 dígitos o un código de respaldo (que se gasta). La marca de uso es atómica. */
+async function checkSecondFactor(user, code) {
+  const step = totp.verify(totp.open(user.totp_secret), code, user.totp_last_step);
+  if (step !== null) {
+    return Boolean(await one('UPDATE users SET totp_last_step = $2 WHERE id = $1 AND (totp_last_step IS NULL OR totp_last_step < $2) RETURNING id', [user.id, step]));
+  }
+  const hash = totp.hashBackup(code);
+  return Boolean(await one('UPDATE users SET totp_backup_codes = array_remove(totp_backup_codes, $2) WHERE id = $1 AND $2 = ANY(totp_backup_codes) RETURNING id', [user.id, hash]));
+}
+
+async function login({ email, password, code }, ip) {
   const user = await one('SELECT * FROM users WHERE lower(email) = lower($1)', [email]);
   const invalid = new HttpError(401, 'invalid_credentials', 'Correo o contraseña incorrectos.');
   if (!user) { await bcrypt.compare(password, DUMMY_HASH); throw invalid; }
@@ -37,19 +63,22 @@ async function login({ email, password }, ip) {
   // ni siquiera la contraseña correcta entra hasta que pase el bloqueo.
   if (user.locked_until && new Date(user.locked_until) > new Date()) throw invalid;
   if (!ok || !user.active) {
-    if (!ok) {
-      // Contador ATÓMICO: con intentos simultáneos, cada uno suma (antes todos leían 0 y escribían 1)
-      const row = await one(
-        `UPDATE users
-            SET failed_logins = CASE WHEN failed_logins + 1 >= $2 THEN 0 ELSE failed_logins + 1 END,
-                locked_until  = CASE WHEN failed_logins + 1 >= $2 THEN now() + make_interval(mins => $3) ELSE locked_until END
-          WHERE id = $1
-        RETURNING (locked_until IS NOT NULL AND locked_until > now()) AS locked`,
-        [user.id, MAX_FAILED, LOCK_MINUTES]
-      );
-      if (row?.locked) await audit.record({ userId: user.id, req: { ip }, action: 'auth.locked', entity: 'user', entityId: user.id });
-    }
+    if (!ok) await registerFailure(user.id, ip);
     throw invalid;
+  }
+  if (user.totp_enabled) {
+    if (!code) throw new HttpError(401, 'totp_required', 'Escribe el código de 6 dígitos de tu aplicación.');
+    if (!(await checkSecondFactor(user, code))) {
+      await registerFailure(user.id, ip);
+      throw new HttpError(401, 'totp_invalid', 'El código no es correcto o ya se usó.');
+    }
+  }
+  if (user.role !== 'client') {
+    // Entradas del personal: quedan en la bitácora, y si la dirección es nueva para esa cuenta avisa al celular
+    const known = await one("SELECT 1 FROM audit_log WHERE user_id = $1 AND action = 'auth.login' AND ip = $2 LIMIT 1", [user.id, String(ip || '')]);
+    const any = known || await one("SELECT 1 FROM audit_log WHERE user_id = $1 AND action = 'auth.login' LIMIT 1", [user.id]);
+    await audit.record({ userId: user.id, req: { ip }, action: 'auth.login', entity: 'user', entityId: user.id });
+    if (!known && any) await push.notifyStaff({ title: 'Entrada al panel desde un lugar nuevo', body: `${user.name} entró desde ${ip}. Si no fue esa persona, cambia su contraseña.`, url: '/admin/auditoria', tag: 'login' });
   }
   await query('UPDATE users SET failed_logins = 0, locked_until = NULL, last_login_at = now() WHERE id = $1', [user.id]);
   const token = signToken(user);
@@ -107,6 +136,37 @@ async function changePassword(id, { current_password, new_password }, req) {
   );
   await audit.record({ req, action: 'auth.password_changed', entity: 'user', entityId: id });
   return { token: signToken(updated) };
+}
+
+// ---------- Doble factor ----------
+
+/** Genera un secreto nuevo (todavía sin activar). Solo se muestra esta vez. */
+async function totpStart(id) {
+  const user = await one('SELECT id, email, totp_enabled FROM users WHERE id = $1', [id]);
+  if (user.totp_enabled) throw conflict('totp_already', 'El doble factor ya está activo.');
+  const secret = totp.newSecret();
+  await query('UPDATE users SET totp_secret = $2, totp_last_step = NULL WHERE id = $1', [id, totp.seal(secret)]);
+  const { business_name: issuer } = await settingsService.getAll();
+  return { secret, uri: totp.uri(secret, user.email, issuer || 'ORIGEN') };
+}
+
+/** Lo activa cuando la persona demuestra que su aplicación genera el código correcto. */
+async function totpEnable(id, { code }, req) {
+  const user = await one('SELECT * FROM users WHERE id = $1', [id]);
+  if (user.totp_enabled) throw conflict('totp_already', 'El doble factor ya está activo.');
+  const step = user.totp_secret ? totp.verify(totp.open(user.totp_secret), code) : null;
+  if (step === null) throw badRequest('totp_invalid', 'El código no es correcto o ya se usó.');
+  const codes = totp.newBackupCodes();
+  await query('UPDATE users SET totp_enabled = TRUE, totp_last_step = $2, totp_backup_codes = $3 WHERE id = $1', [id, step, codes.map(totp.hashBackup)]);
+  await audit.record({ req, action: 'auth.totp_enabled', entity: 'user', entityId: id });
+  return { backup_codes: codes };
+}
+
+async function totpDisable(id, { password }, req) {
+  const user = await one('SELECT * FROM users WHERE id = $1', [id]);
+  if (!(await bcrypt.compare(password, user.password_hash))) throw badRequest('wrong_password', 'La contraseña no es correcta.');
+  await query("UPDATE users SET totp_enabled = FALSE, totp_secret = NULL, totp_last_step = NULL, totp_backup_codes = '{}' WHERE id = $1", [id]);
+  await audit.record({ req, action: 'auth.totp_disabled', entity: 'user', entityId: id });
 }
 
 /** Cierra todas las sesiones del usuario (incluida la actual). */
@@ -179,7 +239,8 @@ async function createStaff({ name, email, role }, req) {
 
 /**
  * Restablece la contraseña de otra persona (olvido de contraseña sin correo).
- * Genera una temporal que se muestra una sola vez y cierra todas sus sesiones.
+ * Genera una temporal que se muestra una sola vez, cierra todas sus sesiones y quita el doble factor (la persona
+ * pudo perder el teléfono): tendrá que activarlo de nuevo.
  */
 async function resetPassword(id, req) {
   if (id === req.user.id) throw badRequest('self_change', 'Para tu propia cuenta usa "Cambiar contraseña" en tu perfil.');
@@ -187,7 +248,8 @@ async function resetPassword(id, req) {
   if (!user) throw notFound('user_not_found', 'Usuario no encontrado.');
   const temp = crypto.randomBytes(9).toString('base64url') + '7k';
   await query(
-    'UPDATE users SET password_hash = $2, token_version = token_version + 1, failed_logins = 0, locked_until = NULL WHERE id = $1',
+    'UPDATE users SET password_hash = $2, token_version = token_version + 1, failed_logins = 0, locked_until = NULL, ' +
+    "totp_enabled = FALSE, totp_secret = NULL, totp_last_step = NULL, totp_backup_codes = '{}' WHERE id = $1",
     [id, await bcrypt.hash(temp, BCRYPT_COST)]
   );
   await audit.record({ req, action: 'user.password_reset', entity: 'user', entityId: id });
@@ -200,14 +262,17 @@ async function exportData(id) {
   const user = await getById(id);
   const orders = await query(
     `SELECT o.order_number, o.created_at, o.status, o.payment_status, o.total_cents, o.currency_code, o.delivery_type,
-            o.customer_name, o.customer_phone, o.customer_email,
+            o.customer_name, o.customer_phone, o.customer_email, o.tax_cents,
             (SELECT jsonb_agg(jsonb_build_object('product', oi.product_name, 'variant', oi.variant_name, 'quantity', oi.quantity, 'subtotal_cents', oi.subtotal_cents))
                FROM order_items oi WHERE oi.order_id = o.id) AS items
        FROM orders o WHERE o.user_id = $1 ORDER BY o.created_at`,
     [id]
   );
   const addresses = await query('SELECT recipient_name, phone, address, reference, created_at FROM delivery_addresses WHERE user_id = $1', [id]);
-  return { exported_at: new Date().toISOString(), user, orders, addresses };
+  const chats = await query(
+    `SELECT c.created_at, c.name, c.contact, (SELECT jsonb_agg(jsonb_build_object('sender', m.sender, 'body', m.body, 'at', m.created_at) ORDER BY m.id)
+       FROM chat_messages m WHERE m.chat_id = c.id) AS messages FROM chats c WHERE c.user_id = $1 ORDER BY c.id`, [id]);
+  return { exported_at: new Date().toISOString(), user, orders, addresses, chats };
 }
 
 /**
@@ -233,11 +298,13 @@ async function deleteAccount(id, { password }, req) {
       `UPDATE orders SET customer_name = 'Cliente eliminado', customer_phone = '—', customer_email = NULL WHERE user_id = $1`, [id]);
     await client.query(
       `UPDATE delivery_addresses SET recipient_name = '—', phone = '—', address = '—', reference = NULL, latitude = NULL, longitude = NULL WHERE user_id = $1`, [id]);
+    await client.query('DELETE FROM chats WHERE user_id = $1', [id]);
+    await client.query('DELETE FROM push_subscriptions WHERE user_id = $1', [id]);
     await audit.record({ req, userId: id, action: 'user.deleted_by_owner', entity: 'user', entityId: id }, client);
   });
 }
 
 module.exports = {
-  register, login, demoLogin, getById, updateProfile, changePassword, logoutAll,
+  register, login, demoLogin, getById, updateProfile, changePassword, logoutAll, totpStart, totpEnable, totpDisable,
   list, adminGet, adminUpdate, createStaff, resetPassword, exportData, deleteAccount, BCRYPT_COST,
 };

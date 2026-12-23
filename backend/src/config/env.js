@@ -9,7 +9,9 @@ const schema = z.object({
   // Lista separada por comas de orígenes permitidos (CORS). Obligatoria en producción.
   // En Render, si no se indica, es la dirección pública del propio servicio (RENDER_EXTERNAL_URL): así la vista
   // previa funciona sin saber de antemano qué subdominio le toca.
-  CLIENT_URL: z.string().default(process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173'),
+  // En Vercel, si no se indica, es el dominio de producción del proyecto.
+  CLIENT_URL: z.string().default(process.env.RENDER_EXTERNAL_URL
+    || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:5173')),
   // Si la API está detrás de un proxy (Nginx, Render, Railway...) indica cuántos saltos confiar.
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 
@@ -51,8 +53,14 @@ const schema = z.object({
   // (el servidor rechaza cualquier cambio). Nunca en la instalación real del negocio.
   DEMO_MODE: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
 
-  // Pagos con tarjeta: solo el proveedor de PRUEBAS está implementado.
-  CARD_PROVIDER: z.enum(['none', 'test']).default('none'),
+  // Pagos con tarjeta: none = apagado, test = simulador (prohibido en producción), stripe = Stripe Checkout.
+  // Con Stripe la tarjeta se escribe en la página de Stripe: sus números nunca pasan por este servidor.
+  CARD_PROVIDER: z.enum(['none', 'test', 'stripe']).default('none'),
+  STRIPE_SECRET_KEY: z.string().regex(/^(sk|rk)_(test|live)_\w+$/, 'debe empezar con sk_test_, sk_live_, rk_test_ o rk_live_').optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_').optional(),
+
+  // Clave para cifrar el secreto del doble factor. Si falta se deriva de JWT_SECRET.
+  DATA_ENCRYPTION_KEY: z.string().min(32).optional(),
 });
 
 function load() {
@@ -64,6 +72,9 @@ function load() {
   }
   const env = parsed.data;
   const fail = (msg) => { console.error(`[config] ${msg}`); process.exit(1); };
+  if (env.CARD_PROVIDER === 'stripe' && !(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET)) {
+    fail('CARD_PROVIDER=stripe necesita STRIPE_SECRET_KEY y STRIPE_WEBHOOK_SECRET.');
+  }
 
   // Orígenes permitidos (CORS) normalizados: "https://www.dominio.com/" y "https://www.dominio.com" son el mismo
   env.corsOrigins = env.CLIENT_URL.split(',').map((s) => s.trim()).filter(Boolean).map((s) => {
@@ -77,7 +88,10 @@ function load() {
       if (['localhost', '127.0.0.1', '::1'].includes(hostname)) fail('En producción CLIENT_URL debe ser el dominio real, no localhost.');
       if (hostname.includes('tu-dominio')) fail('CLIENT_URL todavía tiene el dominio de ejemplo (tu-dominio).');
     }
-    if (env.CARD_PROVIDER === 'test') fail('CARD_PROVIDER=test no está permitido en producción.');
+    if (env.CARD_PROVIDER === 'test' && !env.DEMO_MODE) fail('CARD_PROVIDER=test no está permitido en producción (solo en la vista previa con DEMO_MODE).');
+    if (env.CARD_PROVIDER === 'stripe' && /_test_/.test(env.STRIPE_SECRET_KEY || '') && !env.DEMO_MODE) {
+      fail('STRIPE_SECRET_KEY es de pruebas: en producción usa la clave en vivo (sk_live_) o DEMO_MODE=true.');
+    }
     // Detrás de Nginx, Render o Cloudflare: sin TRUST_PROXY todos los clientes parecen la misma IP y los
     // límites por IP bloquearían a todos a la vez.
     if (env.TRUST_PROXY < 1) fail('En producción TRUST_PROXY debe ser 1 o más (la API siempre va detrás de un proxy).');

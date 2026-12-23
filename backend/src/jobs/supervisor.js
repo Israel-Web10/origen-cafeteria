@@ -5,7 +5,7 @@ const { fork } = require('child_process');
 const logger = require('../utils/logger');
 
 function startJobWorker() {
-  if (process.env.JOBS_WORKER === 'off' || process.env.NODE_ENV === 'test') return () => {};
+  if (['off', 'inline'].includes(process.env.JOBS_WORKER) || process.env.NODE_ENV === 'test') return () => {};
   let child = null;
   let stopping = false;
   const recent = [];

@@ -3,7 +3,7 @@
 //
 // IMPORTANTE: los textos legales son PLANTILLAS de buenas prácticas y NO
 // garantizan el cumplimiento normativo. Deben revisarlos un abogado y un
-// contador bolivianos antes de publicarse (ver docs/LEGAL.md).
+// contador canadienses antes de publicarse (ver docs/CANADA.md).
 // Formato: Markdown limitado (## títulos, párrafos, listas "- ", **negrita**).
 
 const REVIEW = {
@@ -158,97 +158,145 @@ Merci de nous choisir, pour chaque commande et chaque conversation à nos tables
   },
   faq: {
     es: { title: 'Preguntas frecuentes', body: `## ¿Cómo hago un pedido?
-Elige tus productos en la carta, revisa el carrito y confirma en el checkout. Recibirás un número de pedido y un enlace de seguimiento.
+Elige tus productos en la carta, revisa el carrito y confirma. Recibirás un número de pedido y un enlace de seguimiento.
 
-## ¿Qué métodos de pago aceptan?
-Los que estén activos en el checkout (por ejemplo QR bancario o efectivo). Los pagos QR se verifican manualmente; tu pedido se confirma cuando el equipo valida el pago.
+## ¿Cómo puedo pagar?
+Con los medios activos al confirmar: tarjeta o billetera digital, Interac e-Transfer, Interac Débito en el local o efectivo. Los envíos por Interac e-Transfer los verifica una persona antes de preparar el pedido.
 
-## ¿Puedo cancelar mi pedido?
-Sí, mientras esté en estado "pendiente". Después, contáctanos directamente.
+## ¿Los precios incluyen impuestos?
+No. El impuesto de tu provincia (en Ontario, HST) se calcula y se muestra antes de pagar, y aparece desglosado en tu factura.
+
+## ¿Dónde descargo mi factura?
+En la página de tu pedido, con el botón "Descargar factura".
 
 ## ¿En qué moneda se cobra?
-En bolivianos (Bs). Si ves precios en otra moneda, son solo referenciales.` },
+En dólares canadienses (CAD).
+
+## ¿Puedo cancelar mi pedido?
+Sí, mientras esté en estado "pendiente". Después, escríbenos por el chat.
+
+## Tengo una alergia, ¿qué hago?
+Cada producto muestra sus alérgenos declarados. Si tu alergia es grave, confirma con una persona del equipo antes de pedir.` },
     en: { title: 'Frequently asked questions', body: `## How do I order?
-Choose products from the menu, review your cart and confirm at checkout. You will receive an order number and a tracking link.
+Choose products from the menu, review your cart and confirm. You will receive an order number and a tracking link.
 
-## Which payment methods do you accept?
-Those enabled at checkout (e.g. bank QR or cash). QR payments are verified manually; your order is confirmed once the team validates the payment.
+## How can I pay?
+With the methods enabled at checkout: card or digital wallet, Interac e-Transfer, Interac Debit in store, or cash. A person verifies each Interac e-Transfer before we prepare the order.
 
-## Can I cancel my order?
-Yes, while it is "pending". After that, please contact us directly.
+## Do prices include tax?
+No. The tax for your province (HST in Ontario) is calculated and shown before you pay, and itemized on your invoice.
+
+## Where can I download my invoice?
+On your order page, with the "Download invoice" button.
 
 ## Which currency do you charge in?
-Bolivianos (Bs). Prices shown in other currencies are for reference only.` },
+Canadian dollars (CAD).
+
+## Can I cancel my order?
+Yes, while it is "pending". After that, message us in the chat.
+
+## I have an allergy. What should I do?
+Each product lists its declared allergens. If your allergy is severe, confirm with a team member before ordering.` },
     fr: { title: 'Questions fréquentes', body: `## Comment passer commande ?
 Choisissez vos produits dans la carte, vérifiez le panier et confirmez. Vous recevrez un numéro de commande et un lien de suivi.
 
-## Quels moyens de paiement acceptez-vous ?
-Ceux activés lors du paiement (par ex. QR bancaire ou espèces). Les paiements QR sont vérifiés manuellement.
+## Comment puis-je payer ?
+Avec les moyens activés : carte ou portefeuille numérique, Virement Interac, Interac Débit en boutique ou espèces. Une personne vérifie chaque Virement Interac avant la préparation.
+
+## Les prix comprennent-ils les taxes ?
+Non. La taxe de votre province (TVH en Ontario) est calculée et affichée avant le paiement, puis détaillée sur votre facture.
+
+## Où télécharger ma facture ?
+Sur la page de votre commande, avec le bouton « Télécharger la facture ».
+
+## Dans quelle devise facturez-vous ?
+En dollars canadiens (CAD).
 
 ## Puis-je annuler ma commande ?
-Oui, tant qu'elle est « en attente ». Ensuite, contactez-nous directement.
+Oui, tant qu'elle est « en attente ». Ensuite, écrivez-nous dans le chat.
 
-## Dans quelle devise payez-vous ?
-En bolivianos (Bs). Les prix affichés dans d'autres devises sont indicatifs.` },
+## J'ai une allergie, que faire ?
+Chaque produit indique ses allergènes déclarés. En cas d'allergie grave, confirmez avec l'équipe avant de commander.` },
   },
   privacy: {
     es: { title: 'Política de privacidad', body: `${REVIEW.es}
 
 ## Responsable
-ORIGEN (razón social y NIT indicados en el pie de página). Contacto: el correo y teléfono publicados en la página de contacto.
+ORIGEN (razón social indicada en el pie de página). Persona encargada de la privacidad: por designar antes de publicar. Contacto: el correo y teléfono de la página de contacto.
 
 ## Qué datos recogemos y para qué
 - **Pedidos:** nombre, teléfono y, si eliges entrega a domicilio, dirección. Finalidad: preparar, entregar y comunicarnos sobre tu pedido.
-- **Cuenta (opcional):** nombre, correo y contraseña (guardada cifrada con un algoritmo de hash, nunca en texto plano). Finalidad: historial de pedidos.
-- **Pagos QR:** referencia y comprobante que decidas adjuntar. Finalidad: verificar el pago. Los comprobantes no son públicos.
-- **No guardamos** números de tarjeta, CVV ni PIN.
+- **Cuenta (opcional):** nombre, correo y contraseña (guardada con un algoritmo de hash, nunca en texto plano). Finalidad: historial de pedidos.
+- **Pagos con Interac e-Transfer:** número de confirmación y comprobante que decidas adjuntar. Finalidad: verificar el pago. Los comprobantes no son públicos.
+- **Pagos con tarjeta:** los procesa Stripe en su propia página. **Nunca recibimos ni guardamos** números de tarjeta, CVV ni PIN.
+- **Chat y buzón:** lo que escribes y, si los dejas, tu nombre y contacto. Finalidad: responderte.
+
+## Consentimiento
+Usamos tus datos solo para lo que indicas arriba. No enviamos publicidad por correo ni por mensaje sin tu permiso expreso, y puedes retirarlo en cualquier momento.
 
 ## Conservación
-Los datos de contacto se conservan mientras tengas una cuenta o durante el plazo necesario para atender el pedido y las obligaciones contables aplicables. Los registros de venta pueden conservarse de forma anonimizada.
+Los datos de contacto se conservan mientras tengas una cuenta o el tiempo necesario para atender el pedido y las obligaciones contables. Las conversaciones del chat se borran al cumplirse el plazo de conservación.
 
-## Encargados y ubicación de los servidores
-La plataforma puede alojarse en proveedores de infraestructura que operan servidores fuera de Bolivia. La lista actualizada de proveedores se publicará aquí antes de la puesta en producción.
+## Proveedores y ubicación de los servidores
+La plataforma se aloja en proveedores que pueden operar servidores fuera de Canadá, donde rigen otras leyes. La lista de proveedores se publicará aquí antes de la puesta en producción.
 
 ## Tus derechos
-Puedes descargar tus datos y eliminar tu cuenta desde "Mi perfil", o escribirnos para pedir acceso, rectificación o eliminación. La Constitución Política del Estado reconoce el derecho a la privacidad y la acción de protección de privacidad.
+Puedes descargar tus datos y eliminar tu cuenta desde "Mi perfil", o escribirnos para pedir acceso o corrección. Si no quedas conforme, puedes acudir a la Oficina del Comisionado de Privacidad de Canadá.
 
 ## Cambios
 Publicaremos cualquier cambio en esta página indicando la fecha de actualización.` },
     en: { title: 'Privacy policy', body: `${REVIEW.en}
 
-## Controller
-ORIGEN (legal name and tax ID shown in the footer). Contact details are on the contact page.
+## Who is responsible
+ORIGEN (legal name shown in the footer). Privacy officer: to be appointed before going live. Contact: the email and phone on the contact page.
 
 ## What we collect and why
 - **Orders:** name, phone and, for delivery, address — to prepare, deliver and contact you about your order.
 - **Account (optional):** name, email and password (stored as a one-way hash, never in plain text) — for order history.
-- **QR payments:** the reference and receipt you choose to attach — to verify payment. Receipts are not public.
-- **We never store** card numbers, CVV or PIN.
+- **Interac e-Transfer payments:** the confirmation number and any receipt you attach — to verify payment. Receipts are not public.
+- **Card payments:** processed by Stripe on its own page. We **never receive or store** card numbers, CVV or PIN.
+- **Chat and mailbox:** what you write and, if you leave them, your name and contact details — to reply to you.
+
+## Consent
+We use your information only for the purposes above. We do not send marketing by email or text without your express permission, which you can withdraw at any time.
 
 ## Retention
-Contact data is kept while you have an account or as long as needed for the order and applicable accounting obligations. Sales records may be kept in anonymised form.
+Contact data is kept while you have an account or as long as needed for the order and accounting obligations. Chat conversations are deleted when the retention period ends.
 
-## Processors and server location
-The platform may be hosted by infrastructure providers with servers outside Bolivia. The up-to-date list will be published here before going live.
+## Service providers and server location
+The platform is hosted by providers that may operate servers outside Canada, where other laws apply. The list of providers will be published here before going live.
 
 ## Your rights
-You can download your data and delete your account from "My profile", or contact us to request access, correction or deletion.` },
+You can download your data and delete your account from "My profile", or contact us to request access or correction. If you are not satisfied, you may contact the Office of the Privacy Commissioner of Canada.
+
+## Changes
+Any change will be published on this page with its date.` },
     fr: { title: 'Politique de confidentialité', body: `${REVIEW.fr}
 
 ## Responsable
-ORIGEN (raison sociale et NIT indiqués en pied de page). Coordonnées sur la page contact.
+ORIGEN (raison sociale indiquée en pied de page). Personne responsable de la protection des renseignements personnels : à désigner avant la mise en ligne. Coordonnées sur la page contact.
 
-## Données collectées et finalités
-- **Commandes :** nom, téléphone et, en cas de livraison, adresse — pour préparer, livrer et vous contacter.
-- **Compte (facultatif) :** nom, e-mail et mot de passe (stocké sous forme de hachage, jamais en clair) — pour l'historique.
-- **Paiements QR :** la référence et le justificatif que vous joignez — pour vérifier le paiement. Les justificatifs ne sont pas publics.
-- **Nous ne conservons jamais** de numéro de carte, CVV ou code PIN.
+## Renseignements recueillis et finalités
+- **Commandes :** nom, téléphone et, en cas de livraison, adresse — pour préparer, livrer et vous joindre.
+- **Compte (facultatif) :** nom, courriel et mot de passe (stocké sous forme de hachage, jamais en clair) — pour l'historique.
+- **Virement Interac :** le numéro de confirmation et le justificatif que vous joignez — pour vérifier le paiement. Les justificatifs ne sont pas publics.
+- **Paiements par carte :** traités par Stripe sur sa propre page. Nous **ne recevons ni ne conservons jamais** de numéro de carte, CVV ou NIP.
+- **Chat et boîte à suggestions :** ce que vous écrivez et, si vous les laissez, vos nom et coordonnées — pour vous répondre.
+
+## Consentement
+Vos renseignements servent uniquement aux fins ci-dessus. Aucune publicité par courriel ou texto sans votre permission expresse, que vous pouvez retirer à tout moment.
 
 ## Conservation
-Les coordonnées sont conservées tant que votre compte existe ou le temps nécessaire à la commande et aux obligations comptables.
+Les coordonnées sont conservées tant que votre compte existe ou le temps nécessaire à la commande et aux obligations comptables. Les conversations du chat sont supprimées à la fin du délai de conservation.
+
+## Fournisseurs et emplacement des serveurs
+La plateforme est hébergée par des fournisseurs qui peuvent exploiter des serveurs hors du Canada, où d'autres lois s'appliquent. La liste sera publiée ici avant la mise en ligne.
 
 ## Vos droits
-Vous pouvez télécharger vos données et supprimer votre compte depuis « Mon profil », ou nous contacter.` },
+Vous pouvez télécharger vos données et supprimer votre compte depuis « Mon profil », ou nous écrire pour demander l'accès ou une correction. Vous pouvez aussi vous adresser au Commissariat à la protection de la vie privée du Canada.
+
+## Modifications
+Toute modification sera publiée sur cette page avec sa date.` },
   },
   cookies: {
     es: { title: 'Política de cookies', body: `${REVIEW.es}
@@ -281,42 +329,60 @@ Nous n'utilisons **pas** actuellement de cookies d'analyse ou publicitaires tier
     es: { title: 'Términos y condiciones', body: `${REVIEW.es}
 
 ## Uso de la plataforma
-Esta web permite consultar la carta de ORIGEN y realizar pedidos para recoger en el local o, si está habilitado, para entrega a domicilio.
+Esta web permite consultar la carta de ORIGEN y realizar pedidos para recoger en el local o, si está habilitado, para entrega a domicilio dentro de las zonas publicadas.
 
-## Precios
-Los precios oficiales están en bolivianos (Bs) e incluyen los impuestos aplicables salvo que se indique lo contrario. Los importes en otras monedas son **solo referenciales**, calculados con un tipo de cambio publicado por el negocio con su fecha y fuente; el cobro se realiza en Bs.
+## Precios e impuestos
+Los precios están en dólares canadienses (CAD) y **no incluyen impuestos** salvo que se indique lo contrario. El GST/HST y, cuando corresponda, el impuesto provincial se calculan según la provincia de entrega y se muestran antes de confirmar. En efectivo, el total se redondea a 5 centavos.
 
 ## Pedidos
 El pedido se considera aceptado cuando su estado pasa a "confirmado". ORIGEN puede rechazar o cancelar un pedido por falta de disponibilidad, error evidente de precio o imposibilidad de verificar el pago, informando al cliente.
 
 ## Pagos
-Los pagos por QR se verifican manualmente; adjuntar un comprobante no confirma el pago por sí solo.
+Los pagos con tarjeta los procesa Stripe. Los envíos por Interac e-Transfer se verifican manualmente; escribir un número de confirmación no confirma el pago por sí solo.
 
 ## Facturación
-La emisión de facturas se realizará conforme a la normativa del Servicio de Impuestos Nacionales aplicable al negocio.
+Cada pedido tiene su factura con el número de GST/HST del negocio y el impuesto desglosado, disponible en la página del pedido.
 
 ## Contacto y reclamos
-Para cualquier reclamo, utiliza los datos de contacto publicados.` },
+Para cualquier reclamo usa el buzón, el chat o los datos de contacto publicados.` },
     en: { title: 'Terms and conditions', body: `${REVIEW.en}
 
-## Prices
-Official prices are in bolivianos (Bs). Amounts in other currencies are **for reference only**; payment is charged in Bs.
+## Using this site
+This site lets you view the ORIGEN menu and order for in-store pickup or, when enabled, delivery within the published areas.
+
+## Prices and tax
+Prices are in Canadian dollars (CAD) and **do not include tax** unless stated otherwise. GST/HST and, where applicable, provincial tax are calculated for the province of delivery and shown before you confirm. Cash totals are rounded to the nearest 5 cents.
 
 ## Orders
 An order is accepted when its status becomes "confirmed". ORIGEN may decline or cancel an order due to unavailability, an obvious pricing error or inability to verify payment, informing the customer.
 
 ## Payments
-QR payments are verified manually; attaching a receipt does not by itself confirm payment.` },
+Card payments are processed by Stripe. Interac e-Transfers are verified manually; entering a confirmation number does not by itself confirm payment.
+
+## Invoices
+Every order has an invoice with the business GST/HST number and itemized tax, available on the order page.
+
+## Contact and complaints
+For any complaint use the mailbox, the chat or the published contact details.` },
     fr: { title: 'Conditions générales', body: `${REVIEW.fr}
 
-## Prix
-Les prix officiels sont en bolivianos (Bs). Les montants dans d'autres devises sont **indicatifs** ; le paiement est effectué en Bs.
+## Utilisation du site
+Ce site permet de consulter la carte d'ORIGEN et de commander pour un retrait en boutique ou, si l'option est activée, une livraison dans les quartiers indiqués.
+
+## Prix et taxes
+Les prix sont en dollars canadiens (CAD) et **ne comprennent pas les taxes**, sauf indication contraire. La TPS/TVH et, le cas échéant, la taxe provinciale sont calculées selon la province de livraison et affichées avant la confirmation. En espèces, le total est arrondi à 5 cents près.
 
 ## Commandes
 Une commande est acceptée lorsque son statut passe à « confirmée ». ORIGEN peut refuser ou annuler une commande (indisponibilité, erreur manifeste de prix, paiement non vérifiable) en informant le client.
 
 ## Paiements
-Les paiements QR sont vérifiés manuellement ; joindre un justificatif ne confirme pas à lui seul le paiement.` },
+Les paiements par carte sont traités par Stripe. Les Virements Interac sont vérifiés manuellement ; indiquer un numéro de confirmation ne confirme pas à lui seul le paiement.
+
+## Factures
+Chaque commande a sa facture, avec le numéro de TPS/TVH de l'entreprise et la taxe détaillée, sur la page de la commande.
+
+## Contact et plaintes
+Pour toute plainte, utilisez la boîte à suggestions, le chat ou les coordonnées publiées.` },
   },
   refunds: {
     es: { title: 'Cambios, cancelaciones y reembolsos', body: `${REVIEW.es}

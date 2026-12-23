@@ -12,12 +12,17 @@
 //    privados bajo "private/" (solo se leen a través de la API autorizada).
 //    Requiere crear el bucket y las credenciales: puede tener costos (ver docs).
 //
-// En ambos casos el tipo de archivo se valida por su firma binaria antes de guardar.
+//  STORAGE_DRIVER=db
+//    Dentro de PostgreSQL (tabla stored_files). Para plataformas sin disco, como Vercel, sin contratar un bucket.
+//    Adecuado para un volumen pequeño de fotos y comprobantes (máximo MAX_UPLOAD_SIZE_MB cada uno).
+//
+// En todos los casos el tipo de archivo se valida por su firma binaria antes de guardar.
 const fs = require('fs');
 const fsp = require('fs/promises');
 const path = require('path');
 const crypto = require('crypto');
 const env = require('../config/env');
+const { query } = require('../config/db');
 const { badRequest } = require('../utils/errors');
 
 const ROOT = env.uploadRoot;
@@ -163,7 +168,26 @@ function makeS3Driver() {
   };
 }
 
-const driver = (process.env.STORAGE_DRIVER || 'local') === 's3' ? makeS3Driver() : localDriver;
+// ---------------- Controlador en la base de datos ----------------
+
+const dbDriver = {
+  name: 'db',
+  init() {},
+  async put(visibility, key, buffer) {
+    await query('INSERT INTO stored_files (bucket, key, mime, data) VALUES ($1,$2,$3,$4)', [visibility, key, MIME[key.split('.').pop()], buffer]);
+  },
+  async remove(visibility, key) {
+    if (validKey(key)) await query('DELETE FROM stored_files WHERE bucket = $1 AND key = $2', [visibility, key]);
+  },
+  async read(visibility, key) {
+    if (!validKey(key)) return null;
+    return (await query('SELECT data FROM stored_files WHERE bucket = $1 AND key = $2', [visibility, key]))[0]?.data ?? null;
+  },
+  publicUrl: (key) => `/uploads/public/${key}`,
+};
+
+const DRIVERS = { local: () => localDriver, s3: makeS3Driver, db: () => dbDriver };
+const driver = (DRIVERS[process.env.STORAGE_DRIVER || 'local'] || DRIVERS.local)();
 driver.init();
 
 // ---------------- API común ----------------

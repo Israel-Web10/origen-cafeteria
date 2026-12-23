@@ -22,7 +22,7 @@ function todayIn(timezone) {
   return parts; // en-CA => YYYY-MM-DD
 }
 
-function resolve({ period = 'monthly', date, from, to, timezone = 'America/La_Paz' }) {
+function resolve({ period = 'monthly', date, from, to, timezone = 'America/Toronto' }) {
   if (!PERIODS.includes(period)) throw badRequest('period_invalid', 'Periodo inválido.');
   let start;
   let end;

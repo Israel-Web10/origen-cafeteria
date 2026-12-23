@@ -9,6 +9,7 @@ const payments = require('../services/paymentService');
 const orders = require('../services/orderService');
 const { z } = require('zod');
 const { forbidden } = require('../utils/errors');
+const push = require('../services/pushService');
 
 const router = express.Router();
 const orderIdParam = z.object({ orderId: s.id });
@@ -29,12 +30,13 @@ router.get('/', requireStaff, validate({ query: s.paymentsQuery }), h(async (req
   res.json(await payments.list(req.query));
 }));
 
-// El cliente informa su pago QR (dueño autenticado o token del pedido)
+// El cliente informa su transferencia (dueño autenticado o token del pedido)
 router.post('/orders/:orderId/proof', limits.proofsPerIp, limits.proofs, optionalAuth, upload.single('proof'),
   validate({ params: orderIdParam, body: s.proofBody }), h(async (req, res) => {
     await orders.verifyAccess(req.params.orderId, { user: req.user, token: req.body.token });
-    const payment = await payments.submitQrProof(req.params.orderId, { file: req.file, reference: req.body.reference },
+    const payment = await payments.submitProof(req.params.orderId, { file: req.file, reference: req.body.reference },
       { userId: req.user?.id ?? null, ip: req.ip });
+    await push.notifyStaff({ title: 'Pago por verificar', body: 'Un cliente envió su comprobante o referencia.', url: '/admin/pagos', tag: `pago-${payment.id}` });
     res.json({ payment });
   }));
 
@@ -55,6 +57,12 @@ router.put('/:id/review', requireStaff, validate({ params: s.idParam, body: s.pa
 
 router.post('/:id/refund', requireStaff, validate({ params: s.idParam, body: s.refund }), h(async (req, res) => {
   res.json({ payment: await payments.refund(req.params.id, req.body, req) });
+}));
+
+// Tarjeta en línea: devuelve la dirección de la página de pago de Stripe
+router.post('/orders/:orderId/card-session', limits.proofsPerIp, optionalAuth, validate({ params: orderIdParam, body: s.cardSession }), h(async (req, res) => {
+  await orders.verifyAccess(req.params.orderId, { user: req.user, token: req.body.token });
+  res.json(await payments.startCardPayment(req.params.orderId, { token: req.body.token, userId: req.user?.id ?? null, ip: req.ip }));
 }));
 
 // Tarjeta — SOLO modo de pruebas (CARD_PROVIDER=test; prohibido en producción)
