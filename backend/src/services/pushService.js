@@ -1,6 +1,5 @@
 // Avisos al celular o computadora del personal (Web Push): llegan aunque el panel esté cerrado.
 // Las claves VAPID se crean solas la primera vez (tabla app_secrets) o se fijan con VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY.
-const webpush = require('web-push');
 const { query, one } = require('../config/db');
 const env = require('../config/env');
 const { badRequest } = require('../utils/errors');
@@ -10,6 +9,10 @@ const logger = require('../utils/logger');
 const PUSH_HOSTS = ['.googleapis.com', '.push.apple.com', '.mozilla.com', '.notify.windows.com'];
 const MAX_DEVICES_PER_USER = 10;
 
+// web-push es un módulo ES: se carga con import() la primera vez que hace falta (Vercel no admite require() de uno)
+let library;
+const webPush = () => (library ??= import('web-push').then((m) => m.default || m));
+
 let cached = null;
 async function vapidKeys() {
   const { VAPID_PUBLIC_KEY: pub, VAPID_PRIVATE_KEY: priv } = process.env;
@@ -18,7 +21,7 @@ async function vapidKeys() {
   let row = await one("SELECT value FROM app_secrets WHERE key = 'vapid'");
   if (!row) {
     // Si dos procesos las crean a la vez, gana la primera que se guarda
-    await query("INSERT INTO app_secrets (key, value) VALUES ('vapid', $1) ON CONFLICT (key) DO NOTHING", [JSON.stringify(webpush.generateVAPIDKeys())]);
+    await query("INSERT INTO app_secrets (key, value) VALUES ('vapid', $1) ON CONFLICT (key) DO NOTHING", [JSON.stringify((await webPush()).generateVAPIDKeys())]);
     row = await one("SELECT value FROM app_secrets WHERE key = 'vapid'");
   }
   cached = JSON.parse(row.value);
@@ -49,7 +52,7 @@ async function deliver(payload) {
     `SELECT s.id, s.endpoint, s.p256dh, s.auth FROM push_subscriptions s JOIN users u ON u.id = s.user_id
       WHERE u.active AND u.role IN ('manager','admin')`);
   if (!devices.length) return { sent: 0 };
-  const keys = await vapidKeys();
+  const [keys, webpush] = await Promise.all([vapidKeys(), webPush()]);
   const body = JSON.stringify({ title: short(payload.title, 80), body: short(payload.body, 200), url: payload.url, tag: payload.tag });
   const origin = env.corsOrigins[0];
   const options = {

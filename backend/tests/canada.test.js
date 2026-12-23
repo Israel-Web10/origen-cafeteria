@@ -219,3 +219,10 @@ test('almacenamiento en la base de datos: guarda, sirve y borra', async () => {
   const out = execFileSync(process.execPath, ['-e', script], { cwd: require('node:path').join(__dirname, '..'), env: { ...process.env, STORAGE_DRIVER: 'db' } });
   assert.deepEqual(JSON.parse(out), ['db', true, 'image/png', null, null, true]);
 });
+
+test('Vercel: la API carga sin require() de módulos ES', () => {
+  const { spawnSync } = require('node:child_process');
+  const r = spawnSync(process.execPath, ['--no-experimental-require-module', '-e', "require('./src/app'); process.exit(0)"],
+    { cwd: require('node:path').join(__dirname, '..'), env: process.env, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+});
