@@ -38,3 +38,6 @@ deploy/.env
 
 # Capturas de npm run check:mobile
 mobile-check/
+
+# Enlace local con el proyecto de Vercel
+.vercel
