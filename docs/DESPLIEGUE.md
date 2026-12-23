@@ -226,8 +226,8 @@ Para **mostrar** la web antes de contratar nada: una copia con datos de ejemplo,
 
 **Qué incluye `render.yaml`** (raíz del repositorio):
 
-- Un servicio web gratuito que compila la web y la sirve **desde la propia API** (`SERVE_FRONTEND`). La base es la
-  gratuita de Neon (`origen-bd`): no vence, mientras que la gratuita de Render se borra.
+- Un servicio web gratuito que compila la web y la sirve **desde la propia API** (`SERVE_FRONTEND`), y una base
+  PostgreSQL gratuita en la red privada de Render.
 - Al arrancar (`backend/scripts/preview-start.js`): migraciones, datos de referencia, catálogo y ~60 días de
   pedidos **simulados**, fechas puestas al día, y el administrador si diste `ADMIN_EMAIL`.
 - `DEMO_MODE=true`: el login muestra **"Entrar como gerente (demostración)"**, una sesión de 2 horas de **solo
@@ -240,8 +240,7 @@ Para **mostrar** la web antes de contratar nada: una copia con datos de ejemplo,
 
 1. Sube el repositorio a GitHub.
 2. En [dashboard.render.com](https://dashboard.render.com): *New → Blueprint* → elige el repositorio. Render lee
-   `render.yaml` y pide `DATABASE_URL` (la conexión **directa** de Neon, sin `-pooler`) y `ADMIN_EMAIL` (puede quedar
-   vacío).
+   `render.yaml` y pide `ADMIN_EMAIL` (puede quedar vacío).
 3. Espera el primer build (unos minutos). La dirección aparece arriba del servicio.
 
 Las **actualizaciones automáticas** (cada `git push` a la rama publica sola) solo funcionan si la cuenta de Render
@@ -250,8 +249,9 @@ repositorio sin esa conexión, Render no se entera de los cambios: publica con *
 
 **Límites del plan gratuito** (política de Render; revísala antes, cambia): el servicio **se duerme** tras unos
 minutos sin visitas y la primera carga siguiente tarda cerca de un minuto. Las fotos subidas se guardan en la base
-(`STORAGE_DRIVER=db`). Una base gratuita **de Render** vence a los 30 días y 14 días después se borra
-([límites](https://render.com/docs/free)); por eso se usa Neon. Para el negocio real:
+(`STORAGE_DRIVER=db`). La base gratuita **vence a los 30 días** y se borra 14 días después
+([límites](https://render.com/docs/free)), salvo que se pase a un plan de pago: los datos se conservan. La actual,
+`origen-preview-db`, vence el **30 de diciembre de 2026**. Para el negocio real:
 opción B o C con `DEMO_MODE=false`.
 
 **Probarla en tu PC antes** (misma configuración, con una base vacía `origen_preview` ya creada):

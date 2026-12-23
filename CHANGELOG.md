@@ -11,8 +11,7 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
 ## [Sin publicar]
 
 ### Cambiado
-- **Vista previa en Render** (`render.yaml`) con la base de Neon, que no vence, las fotos guardadas en la base y el
-  simulador de tarjeta. En Render se admite `STORAGE_DRIVER=db`.
+- **Vista previa en Render** (`render.yaml`) con las fotos guardadas en la base y el simulador de tarjeta. En Render se admite `STORAGE_DRIVER=db`.
 
 ## [3.0.0] — 2026-12-23
 

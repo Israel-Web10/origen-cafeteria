@@ -1,6 +1,6 @@
 # VISTA PREVIA PÚBLICA en Render (plan gratuito): https://<nombre>.onrender.com
-# Un solo servicio sirve la web y la API. La base es la gratuita de Neon (origen-bd), que no vence: la gratuita de
-# Render se borra a los 30 días.
+# Un solo servicio sirve la web y la API; la base es un PostgreSQL de Render.
+# OJO: la base GRATUITA vence a los 30 días de creada y se borra 14 días después si no se pasa a un plan de pago.
 #
 # Qué es y qué NO es:
 #   - Datos de ejemplo (productos, pedidos simulados). El botón "Entrar como gerente (demostración)" del login abre
@@ -9,9 +9,9 @@
 #     carga tarda) y los pagos son simulados.
 #   - Para el negocio real ver docs/DESPLIEGUE.md (Render de pago con su propia base y DEMO_MODE=false).
 #
-# Uso: en https://dashboard.render.com → New → Blueprint → elegir este repositorio. Render pide DATABASE_URL (la
-# conexión DIRECTA de Neon, la que no lleva "-pooler") y ADMIN_EMAIL (opcional: vacío no crea administrador). La
-# contraseña ADMIN_PASSWORD la genera Render y se ve en Environment del servicio; nunca va en el repositorio.
+# Uso: en https://dashboard.render.com → New → Blueprint → elegir este repositorio. Render pide ADMIN_EMAIL
+# (opcional: vacío no crea administrador). La contraseña ADMIN_PASSWORD la genera Render y se ve en Environment del
+# servicio; nunca va en el repositorio.
 services:
   - type: web
     name: origen-cafeteria-preview
@@ -20,7 +20,7 @@ services:
     region: virginia   # la región de Render más cercana a Toronto y a la base
     buildCommand: npm ci --prefix backend --omit=dev && npm ci --prefix frontend --include=dev && npm run build --prefix frontend
     startCommand: cd backend && node scripts/preview-start.js
-    healthCheckPath: /api/v1/version   # no toca la base: así Neon puede dormirse y no gasta sus horas gratis
+    healthCheckPath: /api/v1/version
     autoDeploy: true
     envVars:
       - key: NODE_VERSION
@@ -28,9 +28,12 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        sync: false   # secreto: se pega en Render, nunca en el repositorio
+        fromDatabase:
+          name: origen-preview-db
+          property: connectionString
+      # URL interna de Render (misma red privada, sin salir a internet)
       - key: DB_SSL
-        value: require
+        value: disable
       - key: DB_POOL_MAX
         value: "5"
       - key: JOBS_DB_POOL_MAX
@@ -57,3 +60,11 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         generateValue: true
+
+databases:
+  - name: origen-preview-db
+    plan: free
+    region: virginia
+    databaseName: origen_preview
+    user: origen_preview
+    ipAllowList: []   # solo accesible desde los servicios de Render (no desde internet)
