@@ -41,8 +41,10 @@ function TitleLine({ text, index, count, progress, mode }: { text: string; index
   return <motion.span className="block" style={{ opacity, x }}>{text}</motion.span>;
 }
 
-export function ScrollSequence({ id, frames: framesConfig, mode, eyebrow, lines, headingLevel = 'h2', caption, children, onProgress }: {
+export function ScrollSequence({ id, frames: framesConfig, mode, eyebrow, lines, headingLevel = 'h2', titleClass = 'text-[3.1rem] leading-[0.95] sm:text-7xl lg:text-8xl text-glow', backdrop = '#2a1a12', caption, children, onProgress }: {
   id: string; frames: SequenceFrames; mode: 'fill' | 'hero'; eyebrow: ReactNode; lines: string[]; headingLevel?: 'h1' | 'h2';
+  /** Letra del título y color bajo el video en celular (el inicio usa los de su estilo) */
+  titleClass?: string; backdrop?: string;
   caption: string; children?: ReactNode; onProgress?: (p: number) => void;
 }) {
   const calm = useCalmMotion();
@@ -74,7 +76,7 @@ export function ScrollSequence({ id, frames: framesConfig, mode, eyebrow, lines,
       // Celular: el cuadro entero a lo ancho, arriba; el texto va abajo sobre el fondo oscuro
       const s = c.width / img.naturalWidth;
       const h = img.naturalHeight * s;
-      g.fillStyle = '#2a1a12';
+      g.fillStyle = backdrop;
       g.fillRect(0, 0, c.width, c.height);
       g.drawImage(img, 0, Math.max(0, (c.height - h) * 0.12), c.width, h);
     } else {
@@ -84,7 +86,7 @@ export function ScrollSequence({ id, frames: framesConfig, mode, eyebrow, lines,
       g.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
     }
     drawn.current = idx;
-  }, [set, mobile]);
+  }, [set, mobile, backdrop]);
 
   // Tamaño del canvas = su caja × densidad de pantalla (máx. 2)
   useEffect(() => {
@@ -161,7 +163,7 @@ export function ScrollSequence({ id, frames: framesConfig, mode, eyebrow, lines,
         <div className="absolute inset-0 bg-gradient-to-t from-espresso from-30% via-espresso/40 via-55% to-espresso/0 md:from-0% md:via-50% md:bg-gradient-to-r md:from-espresso/90 md:via-espresso/50 md:to-transparent" aria-hidden />
         <div className="relative h-full section flex flex-col justify-end md:justify-center pb-14 md:pb-0 pt-[var(--header-h)]">
           <div className="text-xs font-semibold uppercase tracking-[0.3em] text-gold-light mb-4">{eyebrow}</div>
-          <Heading id={id} className="font-display text-cream text-[3.1rem] leading-[0.95] sm:text-7xl lg:text-8xl text-glow" aria-label={lines.join(' ')}>
+          <Heading id={id} className={`font-display text-cream ${titleClass}`} aria-label={lines.join(' ')}>
             {still ? lines.map((l, i) => <span key={i} className="block">{l}</span>)
               : lines.map((l, i) => <TitleLine key={i} text={l} index={i} count={lines.length} progress={scrollYProgress} mode={mode} />)}
           </Heading>

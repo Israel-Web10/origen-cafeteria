@@ -3,7 +3,7 @@
 import { createElement, ReactNode, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  motion, MotionValue, useAnimationFrame, useMotionTemplate, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, useVelocity,
+  motion, MotionValue, useAnimationFrame, useInView, useMotionTemplate, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, useVelocity,
 } from 'framer-motion';
 import { useCalmMotion } from '../context/ConfigContext';
 import { CoffeeBean } from './Brand';
@@ -33,7 +33,7 @@ export function Tilt3D({ children, className = '', max = 9, glare = true }: { ch
     px.set(0.5 + Math.sin(v * Math.PI * 2) * 0.22);
     glow.set(Math.max(0, 1 - Math.abs(v - 0.5) * 2.6));
   });
-  if (calm) return <div className={className}>{children}</div>;
+  if (calm) return <div ref={box} className={className}>{children}</div>;
   return (
     <div ref={box} className={className} style={{ perspective: 900 }}>
       <motion.div
@@ -100,41 +100,49 @@ export function Magnetic({ children, strength = 0.25 }: { children: ReactNode; s
 const wrap = (min: number, max: number, v: number) => { const r = max - min; return ((((v - min) % r) + r) % r) + min; };
 
 export interface MarqueeItem { src: string; label: string; to: string }
-/** Cinta infinita de fotos: acelera y se inclina según la velocidad del scroll; se detiene al pasar el ratón. */
+/** Cinta infinita de fotos: acelera y se inclina según la velocidad del scroll; se detiene al pasar el ratón y
+ *  mientras no está en pantalla (si no, obliga a redibujar la página entera en cada cuadro). */
 export function VelocityMarquee({ items, label }: { items: MarqueeItem[]; label: string }) {
   const calm = useCalmMotion();
+  const box = useRef<HTMLDivElement>(null);
+  const near = useInView(box, { margin: '150px 0px' });
   const base = useMotionValue(0);
   const { scrollY } = useScroll();
   const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 });
   const boost = useTransform(velocity, [0, 1000], [0, 4], { clamp: false });
-  const skewX = useTransform(velocity, [-2500, 2500], [7, -7]);
+  const skewX = useTransform(velocity, (v) => (near ? Math.max(-7, Math.min(7, v / -357)) : 0));
   const dir = useRef(1);
   const [paused, setPaused] = useState(false);
-  useAnimationFrame((_, delta) => {
-    if (calm || paused) return;
+  const advance = (delta: number) => {
     const b = boost.get();
     if (b < 0) dir.current = -1; else if (b > 0) dir.current = 1;
     const step = dir.current * 1.6 * (delta / 1000);
     base.set(wrap(-50, 0, base.get() + step + step * Math.abs(b)));
-  });
+  };
   const x = useTransform(base, (v) => `${v}%`);
   const card = (it: MarqueeItem, i: number) => (
     <Link key={i} to={it.to} className="group relative block w-56 md:w-64 aspect-[4/3] shrink-0 rounded-card overflow-hidden shadow-soft" tabIndex={i < items.length ? 0 : -1} aria-hidden={i >= items.length || undefined}>
       <img src={it.src} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-      <span className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/10 to-transparent" />
-      <span className="absolute bottom-3 left-3 right-3 text-cream font-display text-lg leading-tight">{it.label}</span>
+      {/* Rótulo de color plano: un degradado dentro de la cinta inclinada congela el scroll la primera vez que se dibuja */}
+      <span className="absolute left-0 bottom-0 max-w-full px-3 pt-1.5 pb-1 bg-[var(--tinta)] text-cream font-display text-lg leading-tight">{it.label}</span>
     </Link>
   );
   if (calm) {
     return <div className="flex gap-4 overflow-x-auto no-scrollbar px-4" role="region" aria-label={label}>{items.map(card)}</div>;
   }
   return (
-    <div className="overflow-hidden py-2" role="region" aria-label={label} onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    <div ref={box} className="overflow-hidden py-2" role="region" aria-label={label} onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <motion.div className="flex gap-4 w-max" style={{ x, skewX }}>
         {[...items, ...items].map(card)}
       </motion.div>
+      {near && !paused && <EachFrame run={advance} />}
     </div>
   );
+}
+/** Llama a `run` en cada cuadro mientras está montado: al quitarlo, deja de pedir cuadros. */
+function EachFrame({ run }: { run: (delta: number) => void }) {
+  useAnimationFrame((_, delta) => run(delta));
+  return null;
 }
 
 // Granos decorativos en los márgenes laterales (fuera de la columna de contenido, cuyas tarjetas son
@@ -147,27 +155,28 @@ const BEANS = [
   { x: '91%', y: '48%', s: 56, d: 1, r: 10, o: 0.45 },
   { x: '96%', y: '80%', s: 26, d: 0.3, r: 15, o: 0.28 },
 ];
-function Bean({ b, progress }: { b: typeof BEANS[number]; progress: MotionValue<number> }) {
+function Bean({ b, progress, art }: { b: typeof BEANS[number]; progress: MotionValue<number>; art?: string }) {
   const y = useTransform(progress, [0, 1], [b.d * 140, -b.d * 140]);
   const rotate = useTransform(progress, [0, 1], [b.r, b.r + b.d * 120]);
   return (
-    <motion.div className="absolute" style={{ left: b.x, top: b.y, width: b.s, y, rotate, opacity: b.o, filter: b.d < 0.5 ? 'blur(1.5px)' : undefined }}>
-      <CoffeeBean className="w-full" />
+    <motion.div className="absolute" style={{ left: b.x, top: b.y, width: b.s, y, rotate, opacity: art ? 1 : b.o, filter: b.d < 0.5 && !art ? 'blur(1.5px)' : undefined }}>
+      {art ? <img src={art} alt="" className="w-full" /> : <CoffeeBean className="w-full" />}
     </motion.div>
   );
 }
 /** Granos de café flotando a distintas profundidades (parallax al hacer scroll). */
-export function FloatingBeans() {
+/** `art`: dibujo propio en lugar del grano de la marca (el inicio usa el suyo). */
+export function FloatingBeans({ art }: { art?: string }) {
   const calm = useCalmMotion();
   // Con movimiento reducido no se monta la capa (ni su seguimiento del scroll)
-  return calm ? null : <FloatingBeansLayer />;
+  return calm ? null : <FloatingBeansLayer art={art} />;
 }
-function FloatingBeansLayer() {
+function FloatingBeansLayer({ art }: { art?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   return (
     <div ref={ref} aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-hidden -z-10 hidden xl:block">
-      {BEANS.map((b, i) => <Bean key={i} b={b} progress={scrollYProgress} />)}
+      {BEANS.map((b, i) => <Bean key={i} b={b} progress={scrollYProgress} art={art} />)}
     </div>
   );
 }

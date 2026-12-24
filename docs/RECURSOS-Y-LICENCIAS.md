@@ -7,7 +7,11 @@
 | `frontend/public/media/cafe-interior-720.mp4` / `.webm` / `-poster.webp` | Convertido desde `201947-916877801.mp4` entregado por el propietario (4K, 30 s, 24 MB → 1,1 MB) | Escena de portada | **A confirmar por el propietario.** El nombre del archivo sugiere un video de banco gratuito (posiblemente Pixabay). Se muestra con la etiqueta "imagen ilustrativa" porque **no es el local real** |
 | `frontend/public/media/cafe-fireplace-720.mp4` / `-poster.webp` | Convertido desde `279679.mp4` entregado por el propietario (4K, 95 MB → 0,5 MB) | Historia | Igual que el anterior: confirmar licencia; marcado como ilustrativo |
 | Logotipo `LogoMark` y decoraciones (grano de café, mazorca de cacao, chocolate, vapor) | Dibujados en SVG para este proyecto (`frontend/src/components/Brand.tsx`) | Marca provisional y escena 3D | Creación original del proyecto |
+| Ilustraciones del inicio (`frontend/public/media/anime/*.svg` y `grano.png`) | Dibujadas para este proyecto en cel shading: cielo, ciudad, barra de café, viaje del grano, calle, fachada, cacao, vaso y líneas de velocidad. Sin personajes ni logotipos de otras obras. No es el local real y la web lo indica | Portada y secciones del inicio | Creación original del proyecto |
+| Cuadros `frontend/public/media/anime/latte/*.webp` | Los de `media/secuencia/latte/` (video `cafeteria.mp4` de Mixkit, ver abajo) repintados con contornos y colores planos | Secuencia del latte en el inicio | Mixkit Stock Video Free License, la del video original |
+| Osito del inicio de sesión | Dibujado en SVG para este proyecto (`frontend/src/components/LoginBear.tsx`) | Inicio de sesión | Creación original del proyecto |
 | Fuentes Fraunces, Inter, JetBrains Mono | Google Fonts | Tipografía | SIL Open Font License 1.1 |
+| Fuente Anton | Google Fonts (paquete `@fontsource/anton`) | Titulares del inicio | SIL Open Font License 1.1 |
 | Mapa de "Visítanos" | OpenStreetMap (iframe de exportación) | Ubicación | Datos © colaboradores de OpenStreetMap (ODbL). Uso ligero conforme a su política de mosaicos; con mucho tráfico conviene un proveedor de mapas propio |
 
 ### Fotografías de la carta (`frontend/public/media/menu/*.webp`)
@@ -79,7 +83,7 @@ videos cortos en bucle cumplen la misma función.
 | Archivo | Origen | Estado |
 |---|---|---|
 | `frontend/public/media/gallery/*.webp` (5) | Fotogramas extraídos de los dos videos entregados por el propietario | Misma licencia que los videos (**a confirmar**); se cargan marcados como **ilustrativos** |
-| Fachada de la portada y mapa ilustrado | Dibujados en SVG para este proyecto (`frontend/src/components/StreetScene.tsx`): edificio, Illimani, calles. No es el local real y la web lo indica | Creación original. Se reemplaza por una foto real desde *Configuración → Marca* |
+| Fachada del inicio y mapa ilustrado | Dibujados en SVG para este proyecto (`frontend/public/media/anime/` y `frontend/src/components/StreetScene.tsx`): edificio, perfil de Toronto, calles. No es el local real y la web lo indica | Creación original. Se reemplaza por una foto real desde *Configuración → Marca* |
 
 **Higgsfield:** no estaba disponible en el entorno de desarrollo; no se generaron imágenes con IA.
 
@@ -104,13 +108,16 @@ H.264 CRF 28 y VP9 CRF 40 a 1280 px de ancho, 24 fps, sin audio, con `faststart`
 
 ## Dependencias de software
 
-Todas las dependencias son de código abierto (MIT, Apache-2.0, ISC o BSD), instaladas desde npm. Ninguna
-requiere pago ni clave externa. El SDK de S3 (`@aws-sdk/client-s3`, Apache-2.0) solo se carga si se activa
+Las dependencias son de código abierto (MIT, Apache-2.0, ISC o BSD), instaladas desde npm, salvo GSAP, que tiene
+licencia propia y gratuita. Ninguna requiere pago ni clave externa. El SDK de S3 (`@aws-sdk/client-s3`, Apache-2.0) solo se carga si se activa
 `STORAGE_DRIVER=s3`.
 
 - `three` (MIT): taza 3D del login y modelo de Arquitectura; se descarga solo cuando se usan.
-- `lenis` 1.1.20 (MIT, darkroom.engineering): desplazamiento suave con inercia, solo en *Nuestra historia* y solo
-  con ratón o touchpad (en el celular se mantiene el desplazamiento nativo).
+- `lenis` 1.1.20 (MIT, darkroom.engineering): desplazamiento suave con inercia, en el inicio y en *Nuestra historia*,
+  solo con ratón o touchpad (en el celular se mantiene el desplazamiento nativo).
+- `gsap` 3.15.1 (licencia estándar "no charge" de GSAP: gratuita, también para uso comercial; términos en
+  https://gsap.com/standard-license): parallax de la portada del inicio. Se descarga solo ahí y nunca con movimiento
+  reducido o modo ligero.
 
 Los cuadros de `frontend/public/media/secuencia/latte/` salen de `media/video/cafeteria.mp4` (video ilustrativo,
 mismo origen y licencia que los demás videos de fondo) con `scripts/video-frames.mjs`. Con un video propio del local

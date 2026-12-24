@@ -33,7 +33,7 @@ export function Carousel({ children, label, itemClassName = 'w-[72%] sm:w-[42%] 
 
   return (
     <div className="relative" role="region" aria-roledescription="carousel" aria-label={label}>
-      <div ref={ref} className="flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-4 -mx-4 px-4 sm:mx-0 sm:px-0" tabIndex={0}>
+      <div ref={ref} className="carrusel-pista flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-4 -mx-4 px-4 sm:mx-0 sm:px-0" tabIndex={0}>
         {children.map((child, i) => (
           <div key={i} className={`snap-start shrink-0 ${itemClassName}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${children.length}`}>
             {child}
@@ -41,13 +41,13 @@ export function Carousel({ children, label, itemClassName = 'w-[72%] sm:w-[42%] 
         ))}
       </div>
       {pos.width < 1 && (
-        <div className="h-1 rounded-full bg-espresso/10 overflow-hidden mt-1" aria-hidden>
+        <div className="carrusel-barra h-1 rounded-full bg-espresso/10 overflow-hidden mt-1" aria-hidden>
           <div className="h-full bg-gold rounded-full transition-transform duration-300 ease-out" style={{ width: `${pos.width * 100}%`, transform: `translateX(${(pos.offset / pos.width) * 100}%)` }} />
         </div>
       )}
       <div className="hidden sm:flex gap-2 absolute -top-14 right-0">
-        <button className="w-10 h-10 rounded-full border border-espresso/20 hover:bg-espresso hover:text-cream disabled:opacity-30 transition" onClick={() => scroll(-1)} disabled={edges.start} aria-label={t('common.previous')}>←</button>
-        <button className="w-10 h-10 rounded-full border border-espresso/20 hover:bg-espresso hover:text-cream disabled:opacity-30 transition" onClick={() => scroll(1)} disabled={edges.end} aria-label={t('common.next')}>→</button>
+        <button className="carrusel-flecha w-10 h-10 rounded-full border border-espresso/20 hover:bg-espresso hover:text-cream disabled:opacity-30 transition" onClick={() => scroll(-1)} disabled={edges.start} aria-label={t('common.previous')}>←</button>
+        <button className="carrusel-flecha w-10 h-10 rounded-full border border-espresso/20 hover:bg-espresso hover:text-cream disabled:opacity-30 transition" onClick={() => scroll(1)} disabled={edges.end} aria-label={t('common.next')}>→</button>
       </div>
     </div>
   );

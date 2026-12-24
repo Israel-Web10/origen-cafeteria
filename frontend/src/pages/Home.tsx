@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
@@ -18,11 +18,13 @@ import { HowToOrder } from '../components/HowToOrder';
 import { LatteSequence } from '../components/LatteSequence';
 import { Lightbox } from '../components/Lightbox';
 import { FloatingBeans, Magnetic, RevealText, Tilt3D, VelocityMarquee } from '../components/Motion3D';
-import { CacaoPod, CoffeeBean } from '../components/Brand';
 import { useConfig, useCalmMotion } from '../context/ConfigContext';
 import { assetUrl } from '../services/api';
 import { formatDate, tr } from '../lib/format';
 import { openStatus, parseHours } from '../lib/hours';
+import { AnimeHero, AnimeStrip } from '../components/anime/AnimeHero';
+import { VhsOverlay } from '../components/anime/VhsOverlay';
+import '../styles/anime.css';
 
 function Reveal({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   const calm = useCalmMotion();
@@ -37,6 +39,11 @@ export function Home() {
   const { t, i18n } = useTranslation();
   const { settings } = useConfig();
   const navigate = useNavigate();
+  // Los colores tiñen también lo que vive fuera de la página (encabezado, pie, carrito, ayuda) mientras se está en el inicio
+  useLayoutEffect(() => {
+    document.body.classList.add('anime-tonos');
+    return () => document.body.classList.remove('anime-tonos');
+  }, []);
   // null = cargando · [] = la carta no tiene tabletas (se muestra la portada de la cafetería)
   const [bars, setBars] = useState<Product[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -50,10 +57,12 @@ export function Home() {
   const [inside, setInside] = useState(() => {
     try { return sessionStorage.getItem('origen_inside') === '1'; } catch { return false; }
   });
+  const page = useRef<HTMLDivElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
   const enter = () => {
     try { sessionStorage.setItem('origen_inside', '1'); } catch { /* sin almacenamiento */ }
     setInside(true);
-    window.scrollTo({ top: 0 });
+    scene.current?.scrollIntoView();
   };
 
   useEffect(() => {
@@ -76,11 +85,27 @@ export function Home() {
       .catch(() => { setFailed(true); setFeatured([]); setBars([]); });
   }, []);
 
+  // Cada sección descansa mientras no está en pantalla: sus animaciones se pausan (styles/anime.css, [data-lejos])
+  useEffect(() => {
+    const root = page.current;
+    if (!root) return;
+    const io = new IntersectionObserver((list) => list.forEach((e) => e.target.toggleAttribute('data-lejos', !e.isIntersecting)), { rootMargin: '80px 0px' });
+    const watch = () => Array.from(root.children).forEach((el) => io.observe(el));
+    watch();
+    const added = new MutationObserver(watch); // las secciones con datos aparecen después
+    added.observe(root, { childList: true });
+    return () => { io.disconnect(); added.disconnect(); };
+  }, []);
+
   // Fotos de productos reales para la cinta (destacados + populares, sin repetir)
   const marquee = [...(featured || []), ...popular]
     .filter((p, i, a) => p.image_url && a.findIndex((q) => q.id === p.id) === i)
     .slice(0, 12)
     .map((p) => ({ src: assetUrl(p.image_url) ?? '', label: tr(p, i18n.language), to: `/producto/${p.slug}` }));
+
+  // La ficha de la portada: un producto real con foto y a la venta, mejor si está en promoción
+  const candidates = [...(featured || []), ...popular].filter((p) => p.purchasable && p.image_url);
+  const offer = candidates.find((p) => p.promotion) ?? candidates[0];
 
   const hours = parseHours(settings.opening_hours);
   const status = openStatus(hours, settings.timezone);
@@ -88,37 +113,46 @@ export function Home() {
   const street = settings.street_scene_enabled !== 'false';
 
   return (
-    <div>
+    <div ref={page} className="anime anime-tonos">
+      <VhsOverlay />
+      <AnimeHero offer={offer} next="#explorar" />
+      <AnimeStrip words={categories.map((c) => tr(c, lang))} />
       {bars === null ? (
         <div className="h-[100svh] bg-espresso" aria-busy="true" />
       ) : bars.length > 0 ? (
         <ChocolateHero bars={bars} />
-      ) : street && !inside ? (
-        <StreetScene onEnter={enter} />
       ) : (
-        <motion.div initial={inside ? { opacity: 0, scale: 1.08 } : false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}>
-          <ImmersiveHero />
-        </motion.div>
+        <div ref={scene}>
+          {street && !inside ? (
+            <StreetScene onEnter={enter} />
+          ) : (
+            <motion.div initial={inside ? { opacity: 0, scale: 1.08 } : false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}>
+              <ImmersiveHero as="h2" />
+            </motion.div>
+          )}
+        </div>
       )}
 
       <WordMarquee rows={[t('chocolate.marquee1'), t('chocolate.marquee2'), t('chocolate.marquee3')]} />
 
       {/* Categorías: la puerta a cada espacio de la carta */}
-      <section id="explorar" className="section pt-20 pb-10">
+      <section id="explorar" className="franja80">
+        <div className="section py-16 md:py-24">
         <Reveal>
-          <p className="eyebrow mb-2">{t('home.exploreEyebrow')}</p>
-          <RevealText text={t('home.exploreTitle')} className="text-3xl md:text-5xl mb-8" />
+          <p className="eyebrow ep mb-3">{t('home.exploreEyebrow')}</p>
+          <RevealText text={t('home.exploreTitle')} className="titular mb-9" />
         </Reveal>
         {failed && <p className="text-rose">{t('errors.network_error')}</p>}
         <ExpandingPanels items={categories.map((c) => ({
           id: c.id, to: `/carta/${c.slug}`, title: tr(c, lang), text: tr(c, lang, 'description'), image: assetUrl(c.image_url),
           note: c.product_count ? t('home.productCount', { count: c.product_count }) : undefined,
         }))} />
+        </div>
       </section>
 
       {/* Cinta de la carta: se acelera y se inclina con la velocidad del scroll */}
       {marquee.length >= 4 && (
-        <section className="py-6" aria-label={t('home.featuredTitle')}>
+        <section className="franja80 franja80-turquesa py-9" aria-label={t('home.featuredTitle')}>
           <VelocityMarquee items={marquee} label={t('home.featuredTitle')} />
         </section>
       )}
@@ -127,9 +161,10 @@ export function Home() {
       <LatteSequence />
 
       {/* Destacados */}
-      <section className="section py-12 relative isolate">
-        <FloatingBeans />
-        <Reveal><p className="eyebrow mb-2">{t('home.featuredEyebrow')}</p><RevealText text={t('home.featuredTitle')} className="text-3xl md:text-4xl mb-8" /></Reveal>
+      <section className="franja80">
+        <div className="section py-16 md:py-24 relative isolate">
+        <FloatingBeans art="/media/anime/grano.svg" />
+        <Reveal><p className="eyebrow ep mb-3">{t('home.featuredEyebrow')}</p><RevealText text={t('home.featuredTitle')} className="titular mb-9 sm:pr-28" /></Reveal>
         {featured === null ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">{Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)}</div>
         ) : featured.length ? (
@@ -137,6 +172,7 @@ export function Home() {
         ) : (
           <p className="text-charcoal/60">{t('home.noFeatured')} <Link to="/carta" className="underline text-gold-dark">{t('home.ctaMenu')}</Link></p>
         )}
+        </div>
       </section>
 
       {/* Del cafetal a la taza: relato guiado por el scroll */}
@@ -144,23 +180,26 @@ export function Home() {
 
       {/* Promociones vigentes */}
       {promos.length > 0 && (
-        <section className="py-12">
-          <div className="section">
-            <Reveal className="rounded-card bg-gradient-to-br from-espresso to-espresso-light text-cream p-8 md:p-12 relative overflow-hidden">
-              <CacaoPod className="absolute -right-6 -top-6 w-40 opacity-25 rotate-12" />
-              <p className="eyebrow !text-gold-light mb-2">{t('home.promoEyebrow')}</p>
-              <h2 className="text-3xl md:text-4xl text-cream mb-6">{t('home.promoTitle')}</h2>
-              <ul className="grid md:grid-cols-2 gap-4 relative">
+        <section className="franja80 franja80-indigo">
+          <div className="section py-16 md:py-24">
+            <Reveal className="relative">
+              <img src="/media/anime/cacao.svg" alt="" loading="lazy" width="420" height="400" className="absolute right-0 -top-10 w-60 lg:w-72 h-auto max-md:hidden" />
+              <p className="eyebrow ep !text-gold-light mb-3">{t('home.promoEyebrow')}</p>
+              <h2 className="titular titular-tinta mb-9">{t('home.promoTitle')}</h2>
+              <ul className="grid md:grid-cols-2 gap-6 relative">
                 {promos.slice(0, 4).map((p) => (
-                  <li key={p.id} className="rounded-xl bg-cream/10 border border-cream/15 p-4 backdrop-blur">
-                    <p className="font-display text-xl text-cream">{tr(p, lang)}</p>
-                    <p className="text-cream/70 text-sm">
-                      {p.kind === 'percent' ? `−${p.value}%` : t('product.promo')} · {p.product_name || p.category_name} · {t('home.until', { date: formatDate(p.ends_at, lang, { dateStyle: 'medium' }) })}
-                    </p>
+                  <li key={p.id} className="boleto80">
+                    <span className="boleto80-valor">{p.kind === 'percent' ? `−${p.value}%` : t('product.promo')}</span>
+                    <span className="block p-4">
+                      <span className="block font-cartel text-xl leading-tight text-espresso">{tr(p, lang)}</span>
+                      <span className="block text-sm text-charcoal/80 mt-1">
+                        {p.product_name || p.category_name} · {t('home.until', { date: formatDate(p.ends_at, lang, { dateStyle: 'medium' }) })}
+                      </span>
+                    </span>
                   </li>
                 ))}
               </ul>
-              <span className="block mt-6 relative"><Magnetic><Link to="/promociones" className="btn-gold">{t('home.promoCta')}</Link></Magnetic></span>
+              <span className="block mt-9 relative"><Magnetic><Link to="/promociones" className="btn-gold">{t('home.promoCta')}</Link></Magnetic></span>
             </Reveal>
           </div>
         </section>
@@ -168,16 +207,19 @@ export function Home() {
 
       {/* Lo más pedido (datos reales de ventas de los últimos 90 días) */}
       {popular.length > 0 && (
-        <section className="section py-12">
-          <Reveal><p className="eyebrow mb-2">{t('home.popularEyebrow')}</p><RevealText text={t('home.popularTitle')} className="text-3xl md:text-4xl mb-8" /></Reveal>
-          <Carousel label={t('home.popularTitle')}>{popular.map((p) => <ProductCard key={p.id} product={p} />)}</Carousel>
+        <section className="franja80">
+          <div className="section py-16 md:py-24 ranking80">
+            <Reveal><p className="eyebrow ep mb-3">{t('home.popularEyebrow')}</p><RevealText text={t('home.popularTitle')} className="titular mb-9 sm:pr-28" /></Reveal>
+            <Carousel label={t('home.popularTitle')}>{popular.map((p) => <ProductCard key={p.id} product={p} />)}</Carousel>
+          </div>
         </section>
       )}
 
       <HowToOrder />
 
       {/* Historia */}
-      <section className="section py-16 grid md:grid-cols-2 gap-10 items-center">
+      <section className="franja80">
+        <div className="section py-16 md:py-24 grid md:grid-cols-2 gap-10 md:gap-14 items-center">
         <Reveal>
           <Tilt3D max={6}>
             <div className="relative aspect-[4/3] rounded-card overflow-hidden shadow-lift">
@@ -188,17 +230,19 @@ export function Home() {
           </Tilt3D>
         </Reveal>
         <Reveal>
-          <p className="eyebrow mb-2">{t('home.storyEyebrow')}</p>
-          <RevealText text={t('home.storyTitle')} className="text-3xl md:text-5xl mb-4" />
-          <p className="text-charcoal/70 text-lg mb-6">{t('home.storyText')}</p>
+          <p className="eyebrow ep mb-3">{t('home.storyEyebrow')}</p>
+          <RevealText text={t('home.storyTitle')} className="titular titular-medio mb-5" />
+          <p className="text-charcoal/85 text-lg mb-6">{t('home.storyText')}</p>
           <Magnetic><Link to="/historia" className="btn-outline">{t('home.ctaStory')}</Link></Magnetic>
         </Reveal>
+        </div>
       </section>
 
       {/* Galería del local (fotos subidas por el gerente) */}
       {gallery.length > 0 && (
-        <section className="section py-12">
-          <RevealText text={t('home.galleryTitle')} className="text-3xl md:text-4xl mb-8" />
+        <section className="franja80 franja80-turquesa">
+          <div className="section py-16 md:py-24">
+          <RevealText text={t('home.galleryTitle')} className="titular titular-medio mb-9 sm:pr-28" />
           <Carousel label={t('home.galleryTitle')} itemClassName="w-[85%] sm:w-[48%] lg:w-[32%]">
             {gallery.map((img, i) => (
               <button key={img.id} type="button" onClick={() => setPhoto(i)} className="group relative block w-full aspect-[4/3] rounded-card overflow-hidden" aria-label={t('home.openPhoto', { name: img.alt_text || '' })}>
@@ -209,28 +253,31 @@ export function Home() {
             ))}
           </Carousel>
           <Lightbox images={gallery.map((g) => ({ src: assetUrl(g.url) ?? '', alt: g.alt_text || '', illustrative: g.is_illustrative }))} index={photo} onClose={() => setPhoto(null)} />
+          </div>
         </section>
       )}
 
       {/* La calle del local: con la portada de chocolate, la fachada invita a visitarnos */}
-      {street && !!bars?.length && <StreetScene as="h2" onEnter={() => navigate('/la-cafeteria')} />}
+      {street && !!bars?.length && <StreetScene onEnter={() => navigate('/la-cafeteria')} />}
 
       {/* Visítanos */}
-      <section className="section py-16">
+      <section className="franja80 franja80-rosa">
+        <div className="section py-16 md:py-24">
         <Reveal className="card p-8 md:p-10 grid md:grid-cols-[1.2fr_1fr] gap-8 items-center">
           <div>
             <span className={`badge mb-3 ${status.open ? 'bg-olive/15 text-olive' : 'bg-rose/10 text-rose'}`}>
               ● {status.open ? t('hours.openNow', { time: status.closesAt }) : status.opensAt ? t('hours.closedNow', { day: t(`days.${status.opensDay}`), time: status.opensAt }) : t('hours.closed')}
             </span>
-            <RevealText text={t('home.visitTitle')} className="text-3xl md:text-4xl mb-3" />
-            <p className="text-charcoal/70 mb-6">{settings.address || t('visit.addressPending')}{settings.city ? ` · ${settings.city}` : ''}</p>
+            <RevealText text={t('home.visitTitle')} className="titular titular-medio mb-3" />
+            <p className="text-charcoal/85 mb-6">{settings.address || t('visit.addressPending')}{settings.city ? ` · ${settings.city}` : ''}</p>
             <div className="flex flex-wrap gap-3">
               <Magnetic><Link to="/visitanos" className="btn-primary">{t('home.ctaVisit')}</Link></Magnetic>
               <Link to="/seguimiento" className="btn-outline">{t('nav.track')}</Link>
             </div>
           </div>
-          <div className="hidden md:flex justify-center"><CoffeeBean className="w-28 opacity-80 animate-float" /></div>
+          <div className="hidden md:flex justify-center"><img src="/media/anime/para-llevar.svg" alt="" loading="lazy" width="380" height="420" className="w-52 h-auto animate-float" /></div>
         </Reveal>
+        </div>
       </section>
     </div>
   );

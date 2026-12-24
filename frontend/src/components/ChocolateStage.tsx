@@ -11,12 +11,14 @@ interface Props {
   title: string;
   lift?: number;
   look?: number;
+  /** Cel shading (inicio). Se decide al montar. */
+  toon?: boolean;
   className?: string;
   onReady?: () => void;
   onFail?: () => void;
 }
 
-const ChocolateStage = forwardRef<StageHandle, Props>(function ChocolateStage({ mode, flavour, title, lift = 0, look = 0, className, onReady, onFail }, ref) {
+const ChocolateStage = forwardRef<StageHandle, Props>(function ChocolateStage({ mode, flavour, title, lift = 0, look = 0, toon = false, className, onReady, onFail }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const first = useRef({ flavour, title, onReady, onFail });
@@ -25,11 +27,11 @@ const ChocolateStage = forwardRef<StageHandle, Props>(function ChocolateStage({ 
   useEffect(() => {
     if (!host.current) return;
     try {
-      stage.current = createStage(host.current, { mode, flavour: first.current.flavour, title: first.current.title, onReady: first.current.onReady });
+      stage.current = createStage(host.current, { mode, flavour: first.current.flavour, title: first.current.title, toon, onReady: first.current.onReady });
       stage.current.setProgress(progress.current);
     } catch { first.current.onFail?.(); }
     return () => { stage.current?.dispose(); stage.current = null; };
-  }, [mode]);
+  }, [mode, toon]);
   useEffect(() => { stage.current?.setFlavour(flavour, title); }, [flavour, title]);
   useEffect(() => { stage.current?.setLift(lift); }, [lift]);
   useEffect(() => { stage.current?.setLook(look); }, [look]);

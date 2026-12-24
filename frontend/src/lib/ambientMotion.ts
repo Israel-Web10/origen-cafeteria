@@ -22,7 +22,7 @@ export function useAmbientParallax(px: MotionValue<number>, py: MotionValue<numb
     const start = performance.now();
 
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType === 'mouse' || touching) {
+      if (visible && (e.pointerType === 'mouse' || touching)) {
         px.set(clamp((e.clientX / window.innerWidth) * 2 - 1));
         py.set(clamp((e.clientY / window.innerHeight) * 2 - 1));
       }
@@ -30,14 +30,15 @@ export function useAmbientParallax(px: MotionValue<number>, py: MotionValue<numb
     const onDown = (e: PointerEvent) => { if (e.pointerType !== 'mouse') touching = true; };
     const onUp = () => { touching = false; };
     const onTilt = (e: DeviceOrientationEvent) => {
-      if (e.gamma == null || e.beta == null || touching) return;
+      if (e.gamma == null || e.beta == null || touching || !visible) return;
       gyro = true;
       // Teléfono vertical en la mano: beta ≈ 45° es la posición de reposo
       px.set(clamp(e.gamma / 22));
       py.set(clamp((e.beta - 45) / 22));
     };
+    // Fuera de la pantalla no pide cuadros: el celular descansa
     const sway = (now: number) => {
-      raf = requestAnimationFrame(sway);
+      raf = visible ? requestAnimationFrame(sway) : 0;
       if (gyro || touching || !visible || document.hidden) return;
       const s = (now - start) / 1000;
       px.set(Math.sin(s * 0.45) * 0.55);
@@ -46,15 +47,18 @@ export function useAmbientParallax(px: MotionValue<number>, py: MotionValue<numb
 
     window.addEventListener('pointermove', onMove, { passive: true });
     let io: IntersectionObserver | undefined;
+    if (target?.current) {
+      io = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (touch && visible && !raf) raf = requestAnimationFrame(sway);
+      });
+      io.observe(target.current);
+    }
     if (touch) {
       window.addEventListener('pointerdown', onDown, { passive: true });
       window.addEventListener('pointerup', onUp, { passive: true });
       window.addEventListener('pointercancel', onUp, { passive: true });
       window.addEventListener('deviceorientation', onTilt);
-      if (target?.current) {
-        io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
-        io.observe(target.current);
-      }
       raf = requestAnimationFrame(sway);
     }
     return () => {

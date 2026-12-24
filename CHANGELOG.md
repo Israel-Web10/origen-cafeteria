@@ -10,7 +10,19 @@ manteniendo `/api/v1` durante la transición y se anunciará aquí.
 
 ## [Sin publicar]
 
+### Añadido
+- **Inicio con estilo de anime de los 80**: ilustraciones propias en cel shading (portada por capas, barra de café, viaje
+  del grano, calle y fachada), paleta ochentera, líneas de velocidad, grano de cinta y scanlines, título con glitch RGB y
+  parallax con GSAP ScrollTrigger y Lenis. Las animaciones que ya tenía el inicio siguen, con el estilo nuevo. El resto de
+  la web y el panel no cambian.
+- **Osito barista en el inicio de sesión**, dibujado en SVG, con cuatro estados: sigue con la mirada el correo mientras se
+  escribe, se tapa los ojos con la contraseña y con el código de dos pasos, celebra al entrar y se pone triste si algo
+  falla. La forma de iniciar sesión y su seguridad son las mismas.
+- Con movimiento reducido o modo ligero no hay parallax, glitch ni movimientos del osito, y GSAP y Lenis no se descargan.
+
 ### Cambiado
+- El inicio usa siempre los colores de su estilo. La paleta que se elige en el panel se sigue viendo en las demás páginas.
+- Las animaciones del inicio se pausan mientras su sección no está en pantalla, para que el desplazamiento sea más fluido.
 - **Vista previa en Render** (`render.yaml`) con las fotos guardadas en la base y el simulador de tarjeta. En Render se admite `STORAGE_DRIVER=db`.
 
 ## [3.0.0] — 2026-12-23

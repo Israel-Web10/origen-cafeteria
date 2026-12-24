@@ -3,16 +3,17 @@
 //   - Cinta de chocolate líquido que la rodea, gotas e ingredientes de cada sabor.
 //   - "story": portada; la tableta se abre, se parte y cambia de lado según el desplazamiento.
 //   - "world": acceso; la tableta flota sobre un mar de chocolate y responde a lo que se escribe.
+//   - Con `toon` (inicio) todo se pinta en cel shading: dos tonos planos, sombra violeta y contorno de tinta.
 // Se carga aparte (import dinámico), se detiene cuando no está a la vista y libera la GPU al salir.
 import {
-  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color,
-  DirectionalLight, ExtrudeGeometry, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping,
-  Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Points, PointsMaterial, Quaternion, Euler, Scene, Shape,
-  SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer,
+  AdditiveBlending, AmbientLight, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, DataTexture,
+  DirectionalLight, ExtrudeGeometry, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MeshToonMaterial,
+  NearestFilter, NeutralToneMapping, NoToneMapping, Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Points, PointsMaterial, Quaternion,
+  Euler, RedFormat, Scene, ShaderMaterial, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3, WebGLRenderer, type Material,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Flavour, FlavourId } from './flavours';
 
 const COLS = 3;
@@ -23,6 +24,134 @@ const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Ruido repetible: la misma semilla da siempre el mismo valor (0–1). */
 const rnd = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+// ---------- Acabado de dibujo animado (cel shading) ----------
+const INK = '#140a26';
+interface Toon { ramp: DataTexture; line: ShaderMaterial }
+
+/** Escalera de luz (sombra, luz y un toque de brillo, sin degradados) y el material del contorno de tinta. */
+function makeToon(): Toon {
+  const steps = new Uint8Array([112, 112, 112, 112, 112, 112, 214, 214, 214, 214, 214, 255]);
+  const ramp = new DataTexture(steps, steps.length, 1, RedFormat);
+  ramp.minFilter = ramp.magFilter = NearestFilter;
+  ramp.needsUpdate = true;
+  // El contorno es la misma forma vista por dentro, agrandada unos píxeles en pantalla: mide igual cerca que lejos
+  const line = new ShaderMaterial({
+    side: BackSide,
+    uniforms: { uSize: { value: new Vector2(1, 1) }, uWidth: { value: 3 }, uInk: { value: new Color(INK) } },
+    vertexShader: `
+      uniform vec2 uSize; uniform float uWidth;
+      void main() {
+        vec4 p = vec4(position, 1.0); vec3 n = normal;
+        #ifdef USE_INSTANCING
+          p = instanceMatrix * p; n = mat3(instanceMatrix) * n;
+        #endif
+        vec4 clip = projectionMatrix * modelViewMatrix * p;
+        vec2 d = (projectionMatrix * modelViewMatrix * vec4(n, 0.0)).xy * uSize;
+        clip.xy += d / max(length(d), 1e-5) * uWidth * 2.0 / uSize * clip.w;
+        gl_Position = clip;
+      }`,
+    fragmentShader: `
+      uniform vec3 uInk;
+      void main() {
+        gl_FragColor = vec4(uInk, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+  return { ramp, line };
+}
+
+/** Copia sin costuras de la forma, para que el contorno no se abra en las esquinas. */
+function hull(g: BufferGeometry) {
+  const bare = new BufferGeometry();
+  bare.setAttribute('position', g.attributes.position.clone());
+  if (g.index) bare.setIndex(g.index.clone());
+  const m = mergeVertices(bare, 1e-3);
+  bare.dispose();
+  m.computeVertexNormals();
+  return m;
+}
+
+/** Líneas de tinta de cada pieza: la mazorca y el borde, sobre blanco (multiplica al color del chocolate). */
+function inkTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = INK;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  g.lineWidth = 9;
+  g.beginPath();
+  g.roundRect(17, 17, 222, 222, 20);
+  g.stroke();
+  g.translate(128, 128);
+  g.rotate(-0.6);
+  const pod = (k: number) => { g.beginPath(); g.moveTo(0, -70); g.bezierCurveTo(56 * k, -44, 56 * k, 44, 0, 70); g.bezierCurveTo(-56 * k, 44, -56 * k, -44, 0, -70); };
+  pod(1);
+  g.fillStyle = 'rgba(255,255,255,1)';
+  g.fill();
+  g.save();
+  g.clip();
+  g.fillStyle = 'rgba(20,10,38,.28)'; // media mazorca en sombra
+  g.fillRect(4, -90, 80, 180);
+  g.restore();
+  g.lineWidth = 9;
+  pod(1); g.stroke();
+  g.lineWidth = 6;
+  pod(0.45); g.stroke();
+  g.beginPath(); g.moveTo(0, -70); g.quadraticCurveTo(4, -86, 16, -92); g.stroke();
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 8;
+  t.repeat.set(1 / 0.92, 1 / 0.92);
+  t.offset.set(0.5, 0.5);
+  return t;
+}
+
+/** Etiqueta de la funda en versión anime: sol con rayos, letra de cartel y bordes de tinta. */
+function paintPopLabel(c: HTMLCanvasElement, f: Flavour, title: string) {
+  c.width = c.height = 1024;
+  const g = c.getContext('2d')!;
+  const poster = (text: string, x: number, y: number, size: number, colour: string, max: number, line = size * 0.12) => {
+    let s = size;
+    do { g.font = `400 ${s}px Anton, Impact, 'Arial Narrow Bold', sans-serif`; s -= 6; } while (g.measureText(text).width > max && s > 40);
+    g.textAlign = 'center';
+    g.lineJoin = 'round';
+    g.strokeStyle = INK;
+    g.lineWidth = line;
+    g.strokeText(text, x, y);
+    g.fillStyle = colour;
+    g.fillText(text, x, y);
+  };
+  g.fillStyle = f.paper;
+  g.fillRect(0, 0, 1024, 1024);
+  g.fillStyle = 'rgba(20,10,38,.2)'; // el papel también va en dos tonos
+  g.beginPath(); g.moveTo(1024, 90); g.lineTo(1024, 1024); g.lineTo(250, 1024); g.closePath(); g.fill();
+  // Sol con rayos
+  g.save();
+  g.translate(512, 600);
+  g.fillStyle = 'rgba(255,244,224,.34)';
+  for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - 0.07) * 620, Math.sin(a - 0.07) * 620); g.lineTo(Math.cos(a + 0.07) * 620, Math.sin(a + 0.07) * 620); g.fill(); }
+  g.lineWidth = 14;
+  g.strokeStyle = INK;
+  g.fillStyle = '#fff4e0';
+  g.beginPath(); g.arc(0, 0, 208, 0, TAU); g.fill(); g.stroke();
+  // Mazorca de cacao en dos tonos
+  g.rotate(0.5);
+  const pod = (k: number) => { g.beginPath(); g.moveTo(0, -168); g.bezierCurveTo(118 * k, -112, 118 * k, 112, 0, 168); g.bezierCurveTo(-118 * k, 112, -118 * k, -112, 0, -168); };
+  pod(1); g.fillStyle = '#ffb347'; g.fill();
+  g.save(); g.clip(); g.fillStyle = '#e0763c'; g.fillRect(14, -200, 200, 400); g.restore();
+  pod(1); g.stroke();
+  g.lineWidth = 9;
+  pod(0.42); g.stroke();
+  g.restore();
+  poster('ORIGEN', 512, 300, 236, f.ink, 860, 26);
+  g.fillStyle = INK;
+  g.fillRect(0, 812, 1024, 212);
+  poster(title.toUpperCase(), 512, 972, 168, '#fff4e0', 900, 0.01);
+}
 
 // ---------- Texturas dibujadas en un canvas ----------
 /** Relieve de cada pieza: una mazorca de cacao. */
@@ -125,7 +254,7 @@ function pieceGeometry() {
   s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h);
   const top = new ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.17, bevelSize: 0.1, bevelSegments: 5, curveSegments: 5 });
   top.translate(0, 0, 0.14);
-  const base = new RoundedBoxGeometry(0.985, 0.985, 0.34, 3, 0.05).toNonIndexed();
+  const base = new RoundedBoxGeometry(0.985, 0.985, 0.34, 3, 0.05); // ya viene sin índice, como la almohadilla
   const uv = base.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, -5, -5); // la base no lleva relieve
   const g = mergeGeometries([top, base])!;
@@ -196,12 +325,12 @@ const bean = () => {
 };
 
 /** Ingredientes que flotan alrededor según el sabor. */
-const EXTRAS: Record<FlavourId, { make: () => BufferGeometry; colour: string; size: number; gloss: number }> = {
-  cacao: { make: bean, colour: '#6d3a20', size: 0.36, gloss: 0.45 },
-  leche: { make: () => new SphereGeometry(1, 28, 20), colour: '#fff6e8', size: 0.2, gloss: 0.12 },
-  blanca: { make: flower, colour: '#ffe9a8', size: 0.34, gloss: 0.5 },
-  ruby: { make: berry, colour: '#b3203f', size: 0.27, gloss: 0.3 },
-  maple: { make: mapleLeaf, colour: '#c8321b', size: 0.4, gloss: 0.45 },
+const EXTRAS: Record<FlavourId, { make: () => BufferGeometry; colour: string; pop: string; size: number; gloss: number }> = {
+  cacao: { make: bean, colour: '#6d3a20', pop: '#c8734e', size: 0.36, gloss: 0.45 },
+  leche: { make: () => new SphereGeometry(1, 28, 20), colour: '#fff6e8', pop: '#fff4e0', size: 0.2, gloss: 0.12 },
+  blanca: { make: flower, colour: '#ffe9a8', pop: '#ffb347', size: 0.34, gloss: 0.5 },
+  ruby: { make: berry, colour: '#b3203f', pop: '#c93a78', size: 0.27, gloss: 0.3 },
+  maple: { make: mapleLeaf, colour: '#c8321b', pop: '#ff5e8a', size: 0.4, gloss: 0.45 },
 };
 
 /** Cinta de chocolate líquido: un tubo de grosor variable cuya onda avanza. */
@@ -212,7 +341,7 @@ class Ribbon {
   private pts: Vector3[];
   private n: Vector3[];
   private b: Vector3[];
-  constructor(material: MeshPhysicalMaterial) {
+  constructor(material: Material, toon?: Toon) {
     const path: Vector3[] = [];
     for (let i = 0; i <= 40; i++) {
       const t = i / 40;
@@ -239,6 +368,11 @@ class Ribbon {
     g.setIndex(idx);
     this.mesh = new Mesh(g, material);
     this.mesh.frustumCulled = false;
+    if (toon) { // el contorno comparte la forma: se mueve con las ondas
+      const o = new Mesh(g, toon.line);
+      o.frustumCulled = false;
+      this.mesh.add(o);
+    }
   }
   /** grow 0–1: cuánto se ha vertido · time: mueve las ondas del líquido */
   update(grow: number, time: number) {
@@ -273,20 +407,28 @@ export class Bar {
   group = new Group();
   pieces: Mesh[] = [];
   wrapper = new Group();
-  material = new MeshPhysicalMaterial({ roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.32, sheen: 0.2 });
+  material: MeshPhysicalMaterial | MeshToonMaterial;
   private label = document.createElement('canvas');
   private labelTexture = new CanvasTexture(this.label);
-  private paper = new MeshStandardMaterial({ roughness: 0.72 });
-  private front = new MeshStandardMaterial({ roughness: 0.66, map: this.labelTexture });
+  private paper: MeshStandardMaterial | MeshToonMaterial;
+  private front: MeshStandardMaterial | MeshToonMaterial;
   lift = new Float32Array(COLS * ROWS);
 
-  constructor(flavour: Flavour, title: string) {
+  constructor(flavour: Flavour, title: string, private toon?: Toon) {
     const geo = pieceGeometry();
-    const emboss = embossTexture();
-    this.material.bumpMap = emboss;
-    this.material.bumpScale = 5;
+    if (toon) {
+      this.material = new MeshToonMaterial({ gradientMap: toon.ramp, map: inkTexture() });
+      this.paper = new MeshToonMaterial({ gradientMap: toon.ramp });
+      this.front = new MeshToonMaterial({ gradientMap: toon.ramp, map: this.labelTexture });
+    } else {
+      this.material = new MeshPhysicalMaterial({ roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.32, sheen: 0.2, bumpMap: embossTexture(), bumpScale: 5 });
+      this.paper = new MeshStandardMaterial({ roughness: 0.72 });
+      this.front = new MeshStandardMaterial({ roughness: 0.66, map: this.labelTexture });
+    }
+    const edge = toon && hull(geo);
     for (let i = 0; i < COLS * ROWS; i++) {
       const m = new Mesh(geo, this.material);
+      if (toon) m.add(new Mesh(edge, toon.line));
       this.pieces.push(m);
       this.group.add(m);
     }
@@ -294,9 +436,19 @@ export class Bar {
     this.labelTexture.anisotropy = 8;
     const sleeve = new Mesh(new RoundedBoxGeometry(3.26, 3.2, 0.74, 3, 0.06), [this.paper, this.paper, this.paper, this.paper, this.front, this.paper]);
     sleeve.position.set(0, -1.05, 0.03);
-    const foil = new Mesh(foilGeometry(), new MeshStandardMaterial({ color: '#f0cf93', metalness: 1, roughness: 0.27, flatShading: true }));
+    let crumple: BufferGeometry = foilGeometry();
+    if (toon) { // cada pliegue, un tono plano
+      const smoothed = crumple;
+      crumple = smoothed.toNonIndexed();
+      crumple.computeVertexNormals();
+      smoothed.dispose();
+    }
+    const foil = new Mesh(crumple, toon
+      ? new MeshToonMaterial({ color: '#ffd996', gradientMap: toon.ramp })
+      : new MeshStandardMaterial({ color: '#f0cf93', metalness: 1, roughness: 0.27, flatShading: true }));
     foil.position.set(0, 0.35, 0.03);
     this.wrapper.add(sleeve, foil);
+    if (toon) for (const m of [sleeve, foil]) m.add(new Mesh(hull(m.geometry), toon.line));
     this.group.add(this.wrapper);
     this.paint(flavour, title);
     this.arrange(0, 0);
@@ -304,7 +456,7 @@ export class Bar {
   paint(f: Flavour, title: string) {
     this.material.color.set(f.choc);
     this.paper.color.set(f.paper);
-    paintLabel(this.label, f, title);
+    (this.toon ? paintPopLabel : paintLabel)(this.label, f, title);
     this.labelTexture.needsUpdate = true;
   }
   /** crack 0–1: se desprende la esquina · apart 0–1: todas las piezas se dispersan */
@@ -339,59 +491,80 @@ export interface Stage {
   dispose: () => void;
 }
 
-interface Options { mode: 'story' | 'world'; flavour: Flavour; title: string; still?: boolean; onReady?: () => void }
+interface Options { mode: 'story' | 'world'; flavour: Flavour; title: string; still?: boolean; toon?: boolean; onReady?: () => void }
 
-export function createStage(host: HTMLElement, { mode, flavour, title, still = false, onReady }: Options): Stage {
+export function createStage(host: HTMLElement, { mode, flavour, title, still = false, toon: cartoon = false, onReady }: Options): Stage {
   const small = host.clientWidth < 768;
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.6 : 1.8));
-  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMapping = cartoon ? NoToneMapping : NeutralToneMapping; // en dibujo, el color sale tal cual
   renderer.toneMappingExposure = 0.95;
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
   renderer.domElement.setAttribute('aria-hidden', 'true');
   host.appendChild(renderer.domElement);
 
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const env = pmrem.fromScene(room, 0.03);
-  scene.environment = env.texture;
-  scene.environmentIntensity = 0.5;
-  pmrem.dispose();
-  room.dispose();
+  const toon = cartoon ? makeToon() : undefined;
   const camera = new PerspectiveCamera(32, 1, 0.1, 80);
-  const key = new DirectionalLight('#fff1dc', 1.7);
-  key.position.set(4, 6, 8);
-  const rim = new PointLight('#ffb45e', 60, 30);
-  rim.position.set(-5, 3, -4);
-  scene.add(key, rim);
+  let env: ReturnType<PMREMGenerator['fromScene']> | null = null;
+  if (toon) {
+    // Dibujo: una sola luz dura y un fondo violeta que tiñe las sombras
+    const key = new DirectionalLight('#fffaf0', Math.PI * 0.92);
+    key.position.set(5, 6, 7);
+    scene.add(key, new AmbientLight('#7a4fe0', 0.55));
+  } else {
+    const pmrem = new PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    env = pmrem.fromScene(room, 0.03);
+    scene.environment = env.texture;
+    scene.environmentIntensity = 0.5;
+    pmrem.dispose();
+    room.dispose();
+    const key = new DirectionalLight('#fff1dc', 1.7);
+    key.position.set(4, 6, 8);
+    const rim = new PointLight('#ffb45e', 60, 30);
+    rim.position.set(-5, 3, -4);
+    scene.add(key, rim);
+  }
 
   // El grupo "rig" lleva la tableta y todo lo que la acompaña
   const rig = new Group();
   scene.add(rig);
-  const bar = new Bar(flavour, title);
+  const bar = new Bar(flavour, title, toon);
   rig.add(bar.group);
-  document.fonts?.load("600 80px 'Fraunces Variable'").then(() => bar.paint(current, currentTitle)).catch(() => {});
+  document.fonts?.load(toon ? '400 80px Anton' : "600 80px 'Fraunces Variable'").then(() => bar.paint(current, currentTitle)).catch(() => {});
 
-  const liquid = new MeshPhysicalMaterial({ color: flavour.liquid, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08 });
-  const ribbon = new Ribbon(liquid);
+  const liquid = toon
+    ? new MeshToonMaterial({ color: flavour.liquid, gradientMap: toon.ramp })
+    : new MeshPhysicalMaterial({ color: flavour.liquid, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08 });
+  const ribbon = new Ribbon(liquid, toon);
+  /** Contorno de un grupo de copias: usa las mismas posiciones, así que se mueve con ellas. */
+  const outline = (m: InstancedMesh) => {
+    if (!toon) return;
+    const o = new InstancedMesh(hull(m.geometry), toon.line, m.count);
+    o.instanceMatrix = m.instanceMatrix;
+    o.frustumCulled = false;
+    m.add(o);
+  };
   rig.add(ribbon.mesh);
 
   // Gotas de chocolate e ingredientes (InstancedMesh: una sola llamada de dibujo por tipo)
   const dummy = new Object3D();
   const DROPS = small ? 10 : 16;
   const drops = new InstancedMesh(new SphereGeometry(1, 20, 16), liquid, DROPS);
+  outline(drops);
   rig.add(drops);
   const COUNT = small ? 8 : 13;
-  const extraMat = new MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.4 });
+  const extraMat = toon ? new MeshToonMaterial({ gradientMap: toon.ramp }) : new MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.4 });
   let extras: InstancedMesh | null = null;
   const buildExtras = (f: Flavour) => {
     const e = EXTRAS[f.id];
-    if (extras) { rig.remove(extras); extras.geometry.dispose(); extras.dispose(); }
-    extraMat.color.set(e.colour);
-    extraMat.roughness = e.gloss;
+    if (extras) { rig.remove(extras); extras.traverse((o) => (o as Mesh).geometry?.dispose()); extras.dispose(); }
+    extraMat.color.set(toon ? e.pop : e.colour);
+    if (!(extraMat instanceof MeshToonMaterial)) extraMat.roughness = e.gloss;
     extras = new InstancedMesh(e.make(), extraMat, COUNT);
     extras.frustumCulled = false;
+    outline(extras);
     rig.add(extras);
   };
   buildExtras(flavour);
@@ -403,7 +576,7 @@ export function createStage(host: HTMLElement, { mode, flavour, title, still = f
   const satellites: Mesh[] = [];
   if (mode === 'world') {
     scene.fog = new Fog('#1c0e08', 14, 34);
-    sea = new Mesh(new PlaneGeometry(60, 40, small ? 70 : 110, small ? 50 : 74), new MeshPhysicalMaterial({ color: '#4a2210', roughness: 0.34, clearcoat: 0.4, clearcoatRoughness: 0.3, envMap: env.texture, envMapIntensity: 0.3 }));
+    sea = new Mesh(new PlaneGeometry(60, 40, small ? 70 : 110, small ? 50 : 74), new MeshPhysicalMaterial({ color: '#4a2210', roughness: 0.34, clearcoat: 0.4, clearcoatRoughness: 0.3, envMap: env?.texture ?? null, envMapIntensity: 0.3 }));
     sea.rotation.x = -Math.PI / 2;
     sea.position.set(0, -4.2, -6);
     scene.add(sea);
@@ -452,6 +625,10 @@ export function createStage(host: HTMLElement, { mode, flavour, title, still = f
     const h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
+    if (toon) { // grosor de la tinta en píxeles reales: parecido al de las ilustraciones
+      toon.line.uniforms.uSize.value.set(w, h);
+      toon.line.uniforms.uWidth.value = small ? 2.4 : 3.6;
+    }
     wide = w / h > 1.05;
     camera.aspect = w / h;
     // En pantallas altas y estrechas la cámara se aleja para que la tableta entre completa
@@ -548,10 +725,10 @@ export function createStage(host: HTMLElement, { mode, flavour, title, still = f
       if (sparks) { sparks.rotation.y = Math.sin(t * 0.06) * 0.3; sparks.position.y = Math.sin(t * 0.22) * 0.5; }
       camera.position.x += (pointer.sx * 1.1 - camera.position.x) * Math.min(1, dt * 3);
       camera.lookAt(0, 0, 0);
-      // En escritorio la escena se corre a la izquierda para dejar sitio al formulario
+      // La escena se corre a la izquierda: en escritorio deja sitio al formulario y en celular, al osito
       const w = host.clientWidth;
       const h = host.clientHeight;
-      if (w && h) camera.setViewOffset(w, h, w >= 980 ? w * 0.2 : 0, w >= 980 ? h * 0.13 : h * 0.04, w, h);
+      if (w && h) camera.setViewOffset(w, h, w >= 980 ? w * 0.2 : w * 0.25, w >= 980 ? h * 0.13 : h * 0.04, w, h);
     }
     renderer.render(scene, camera);
   }
@@ -586,14 +763,19 @@ export function createStage(host: HTMLElement, { mode, flavour, title, still = f
     pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
   };
   window.addEventListener('pointermove', onMove, { passive: true });
+  // Fuera de la pantalla no se piden cuadros; al volver a verse, sigue donde estaba
   let visible = true;
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+  let running = false;
+  const io = new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible && running && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }, { rootMargin: '-5% 0px' }); // con solo un filo asomando (celular, arriba del todo) todavía no trabaja
   io.observe(host);
 
   let raf = 0;
   let last = performance.now();
   const frame = (now: number) => {
-    raf = requestAnimationFrame(frame);
+    raf = visible ? requestAnimationFrame(frame) : 0;
     if (!visible || document.hidden) { last = now; return; }
     const dt = clamp((now - last) / 1000, 0, 0.05);
     last = now;
@@ -605,7 +787,8 @@ export function createStage(host: HTMLElement, { mode, flavour, title, still = f
     if (disposed) return;
     last = performance.now();
     draw(0);
-    if (!still) raf = requestAnimationFrame(frame);
+    running = !still;
+    if (running) raf = requestAnimationFrame(frame);
     onReady?.();
   };
   const compiled = renderer.compileAsync(scene, camera).then(start, start);
@@ -641,10 +824,11 @@ export function createStage(host: HTMLElement, { mode, flavour, title, still = f
         const s = x as MeshPhysicalMaterial;
         s.map?.dispose();
         s.bumpMap?.dispose();
+        (x as Partial<MeshToonMaterial>).gradientMap?.dispose();
         s.dispose();
       });
     });
-    env.dispose();
+    env?.dispose();
     renderer.forceContextLoss();
     renderer.dispose();
   }

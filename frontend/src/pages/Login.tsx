@@ -1,23 +1,28 @@
-// Acceso: un mundo de chocolate en 3D que responde a lo que hace la persona.
+// Acceso: un mundo de chocolate en 3D y un osito barista que responden a lo que hace la persona.
+//   - El osito sigue con la mirada el correo, se tapa los ojos con la contraseña, celebra al entrar y se pone triste
+//     si algo falla (estados en lib/bearMachine.ts).
 //   - Al escribir la contraseña se levanta una pieza de la tableta por cada carácter.
 //   - Si algo falla, la tableta tiembla; al entrar, se rompe en pedazos y abre paso a la siguiente pantalla.
 // Sin WebGL o con "movimiento reducido" queda el mismo formulario sobre un fondo fijo.
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { StageHandle } from '../components/ChocolateStage';
+import { LoginBear } from '../components/LoginBear';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useCalmMotion, useConfig } from '../context/ConfigContext';
 import { ApiError, errorMessage } from '../services/api';
 import * as authService from '../services/authService';
 import { openStatus, parseHours } from '../lib/hours';
+import { bearNext, textPosition } from '../lib/bearMachine';
 import { FLAVOURS } from '../lib/flavours';
 import { wants3D } from '../lib/wants3D';
 
 const ChocolateStage = lazy(() => import('../components/ChocolateStage'));
 const REMEMBER_KEY = 'origen_last_email';
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function Login() {
   const { t } = useTranslation();
@@ -33,6 +38,9 @@ export function Login() {
   const [loading, setLoading] = useState<'form' | 'demo' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [demo, setDemo] = useState(false);
+  const [bear, tellBear] = useReducer(bearNext, 'mirar');
+  const [gaze, setGaze] = useState<number | null>(null); // hacia dónde mira el osito: el final del correo escrito
+  const [welcome, setWelcome] = useState(''); // nombre de quien acaba de entrar
   const [flavour, setFlavour] = useState(FLAVOURS[0]);
   const [can3D, setCan3D] = useState(wants3D);
   const [ready, setReady] = useState(false);
@@ -47,23 +55,31 @@ export function Login() {
 
   useEffect(() => { authService.demoStatus().then(setDemo); }, []);
 
+  const follow = (field: HTMLInputElement) => { tellBear('correo'); setGaze(textPosition(field)); };
+
   async function enter(kind: 'form' | 'demo') {
     setLoading(kind);
     setError(null);
     try {
       const user = kind === 'demo' ? await loginDemo() : await login(email, password, askCode ? code.trim() : undefined);
       try { if (kind === 'form' && remember) localStorage.setItem(REMEMBER_KEY, email); else if (kind === 'form') localStorage.removeItem(REMEMBER_KEY); } catch { /* sin almacenamiento */ }
-      if (show3D && ready) { // la tableta se rompe y deja pasar
+      const name = user.name.split(' ')[0];
+      setWelcome(name);
+      tellBear('bien');
+      const world = show3D && ready;
+      await pause(calm ? 500 : world ? 520 : 1100); // un momento para ver celebrar al osito
+      if (world) { // la tableta se rompe y deja pasar
         stage.current?.burst();
-        await new Promise((r) => setTimeout(r, 620));
+        await pause(620);
       }
-      notify(t('auth.welcome', { name: user.name.split(' ')[0] }), 'success');
+      notify(t('auth.welcome', { name }), 'success');
       navigate(from || (user.role === 'client' ? '/' : '/admin'), { replace: true });
     } catch (err) {
       if (err instanceof ApiError && err.code === 'totp_required') {
         setAskCode(true);
       } else {
         setError(errorMessage(err));
+        tellBear('mal');
         stage.current?.shake();
       }
     } finally {
@@ -84,7 +100,7 @@ export function Login() {
       )}
       <div className="absolute inset-0 pointer-events-none lg:hidden" style={{ background: 'linear-gradient(180deg, transparent 10rem, #1c0d07 21rem)' }} aria-hidden />
 
-      <div className="relative section grid lg:grid-cols-[1.1fr_minmax(0,26rem)] gap-10 pt-[15rem] sm:pt-[19rem] lg:pt-10 pb-12 lg:min-h-[calc(100svh-var(--header-h))] items-center">
+      <div className="relative section grid lg:grid-cols-[1.1fr_minmax(0,26rem)] gap-10 pt-[7.3rem] sm:pt-[10rem] lg:pt-6 pb-12 lg:min-h-[calc(100svh-var(--header-h))] items-center">
         {/* Bienvenida */}
         <div className="order-2 lg:order-1 lg:self-end lg:pb-6 max-w-md">
           <p className="font-display text-2xl lg:text-4xl leading-tight text-cream">{t('auth.hero.title')}</p>
@@ -107,6 +123,7 @@ export function Login() {
 
         {/* Formulario */}
         <motion.div className="order-1 lg:order-2 w-full max-w-md mx-auto" initial={calm ? false : { opacity: 0, y: 40, rotateX: -12 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 0.8, 0.2, 1] }} style={{ transformPerspective: 1100 }}>
+          <LoginBear state={bear} gaze={gaze} />
           <motion.form onSubmit={(e) => { e.preventDefault(); enter('form'); }} className="glass-dark relative rounded-[1.6rem] p-6 sm:p-8 pt-14 sm:pt-16 space-y-4 overflow-hidden"
             animate={error && !calm ? { x: [0, -9, 8, -5, 3, 0] } : { x: 0 }} transition={{ duration: 0.4 }}>
             <Drips />
@@ -119,7 +136,7 @@ export function Login() {
               {askCode ? (
                 <motion.div key="codigo" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
                   <label className="block"><span className="label">{t('auth.totp.code')}</span>
-                    <input name="codigo" className="input text-center text-2xl tracking-[0.35em] font-mono" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" inputMode="text" maxLength={12} autoFocus required />
+                    <input name="codigo" className="input text-center text-2xl tracking-[0.35em] font-mono" value={code} onChange={(e) => { setCode(e.target.value); tellBear('clave'); }} onFocus={() => tellBear('clave')} onBlur={() => tellBear('salir')} autoComplete="one-time-code" inputMode="text" maxLength={12} autoFocus required />
                   </label>
                   <p className="text-xs text-cream/60">{t('auth.totp.backup')}</p>
                   <button type="button" className="text-sm text-gold-light underline" onClick={() => { setAskCode(false); setCode(''); setError(null); }}>{t('auth.totp.back')}</button>
@@ -127,11 +144,11 @@ export function Login() {
               ) : (
                 <motion.div key="datos" exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.18 }} className="space-y-4">
                   <label className="block"><span className="label">{t('auth.email')}</span>
-                    <input name="email" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} onFocus={() => setLook(0.7)} onBlur={() => setLook(0)} autoComplete="email" required />
+                    <input name="email" type="email" className="input" value={email} onChange={(e) => { setEmail(e.target.value); follow(e.target); }} onFocus={(e) => { setLook(0.7); follow(e.target); }} onBlur={() => { setLook(0); setGaze(null); }} autoComplete="email" required />
                   </label>
                   <label className="block"><span className="label">{t('auth.password')}</span>
                     <span className="relative block">
-                      <input name="password" type={show ? 'text' : 'password'} className="input pr-20" value={password} onChange={(e) => setPassword(e.target.value)} onFocus={() => setLook(1)} onBlur={() => setLook(0)}
+                      <input name="password" type={show ? 'text' : 'password'} className="input pr-20" value={password} onChange={(e) => { setPassword(e.target.value); tellBear('clave'); }} onFocus={() => { setLook(1); tellBear('clave'); }} onBlur={() => { setLook(0); tellBear('salir'); }}
                         onKeyUp={(e) => setCaps(e.getModifierState('CapsLock'))} autoComplete="current-password" required />
                       <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} aria-label={t(show ? 'auth.hidePassword' : 'auth.showPassword')}
                         className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-semibold text-gold-light hover:bg-cream/10">
@@ -146,7 +163,7 @@ export function Login() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <button type="submit" className="btn-gold w-full" disabled={!!loading}>{loading === 'form' ? t('common.loading') : t(askCode ? 'auth.totp.cta' : 'auth.loginCta')}</button>
+            <button type="submit" className={`btn-gold w-full ${welcome ? 'acceso-bien' : ''}`} disabled={!!loading}>{welcome ? `✓ ${t('auth.welcome', { name: welcome })}` : loading === 'form' ? t('common.loading') : t(askCode ? 'auth.totp.cta' : 'auth.loginCta')}</button>
             {demo && !askCode && (
               <div className="rounded-xl border border-gold/35 bg-gold/10 p-4">
                 <p className="text-sm font-semibold text-cream">{t('auth.demo.title')}</p>

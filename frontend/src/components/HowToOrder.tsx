@@ -23,30 +23,32 @@ export function HowToOrder() {
     : { initial: { pathLength: 0, opacity: 0 }, whileInView: { pathLength: 1, opacity: 1 }, viewport: { once: true, margin: '-60px' }, transition: { duration: 1.1, delay, ease: 'easeInOut' as const } });
 
   return (
-    <section className="section py-16" aria-labelledby="how-title">
-      <p className="eyebrow mb-2">{t('home.how.eyebrow')}</p>
-      <h2 id="how-title" className="text-3xl md:text-4xl mb-10">{t('home.how.title')}</h2>
+    <section className="franja80 franja80-naranja" aria-labelledby="how-title">
+      <div className="section py-16 md:py-24">
+      <p className="eyebrow ep !text-espresso mb-3">{t('home.how.eyebrow')}</p>
+      <h2 id="how-title" className="titular titular-tinta mb-10">{t('home.how.title')}</h2>
       <div className="relative">
         {/* Línea que une los pasos (escritorio) */}
-        <motion.div aria-hidden className="hidden md:block absolute top-12 left-[16%] right-[16%] h-px bg-gradient-to-r from-gold/0 via-gold to-gold/0 origin-left"
+        <motion.div aria-hidden className="hidden md:block absolute top-20 left-[6%] right-[6%] h-[6px] bg-[var(--tinta)] origin-left"
           initial={calm ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: 'easeInOut' }} />
         <ol className="grid md:grid-cols-3 gap-8 relative">
           {STEPS.map((s, i) => (
-            <motion.li key={s} className="text-center"
+            <motion.li key={s} className="vineta80 paso80"
               initial={calm ? false : { opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.6, delay: i * 0.2 }}>
-              <div className="mx-auto w-24 h-24 rounded-full bg-cream shadow-soft border border-espresso/10 flex items-center justify-center relative">
-                <svg viewBox="0 0 48 48" className="w-12 h-12 text-espresso" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  {ICONS[s].map((d, k) => <motion.path key={k} d={d} {...draw(i * 0.25 + k * 0.08)} />)}
+              <div className="paso80-icono">
+                <svg viewBox="0 0 48 48" className="w-20 h-20" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  {ICONS[s].map((d, k) => <motion.path key={k} d={d} fill={k ? 'none' : 'rgb(var(--c-cream))'} {...draw(i * 0.25 + k * 0.08)} />)}
                 </svg>
-                <span className="absolute -top-1 -right-1 w-8 h-8 rounded-full bg-gold text-espresso font-bold text-sm flex items-center justify-center">{i + 1}</span>
+                <span className="paso80-num">{i + 1}</span>
               </div>
-              <h3 className="text-xl mt-5 mb-2">{t(`home.how.${s}.title`)}</h3>
-              <p className="text-charcoal/70 max-w-xs mx-auto">{t(`home.how.${s}.text`)}</p>
+              <h3 className="font-cartel text-2xl leading-tight text-espresso mt-4 mb-2">{t(`home.how.${s}.title`)}</h3>
+              <p className="text-charcoal/85">{t(`home.how.${s}.text`)}</p>
             </motion.li>
           ))}
         </ol>
       </div>
-      <div className="text-center mt-10"><Magnetic><Link to="/carta" className="btn-primary">{t('home.how.cta')}</Link></Magnetic></div>
+      <div className="text-center mt-12"><Magnetic><Link to="/carta" className="btn-primary">{t('home.how.cta')}</Link></Magnetic></div>
+      </div>
     </section>
   );
 }

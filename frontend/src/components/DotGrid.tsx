@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { useCalmMotion } from '../context/ConfigContext';
 
-export function DotGrid({ colour = '#e0b562', gap = 34, className = '' }: { colour?: string; gap?: number; className?: string }) {
+export function DotGrid({ colour = '#e0b562', gap = 34, dot = 1.2, className = '' }: { colour?: string; gap?: number; dot?: number; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const calm = useCalmMotion();
   const tone = useRef(colour);
@@ -30,7 +30,7 @@ export function DotGrid({ colour = '#e0b562', gap = 34, className = '' }: { colo
           const f = Math.max(0, 1 - d / 170) * m.power;
           g.globalAlpha = 0.16 + f * 0.7;
           g.beginPath();
-          g.arc(x + (dx / (d || 1)) * f * 20, y + (dy / (d || 1)) * f * 20, 1.2 + f * 2.6, 0, 7);
+          g.arc(x + (dx / (d || 1)) * f * 20, y + (dy / (d || 1)) * f * 20, dot + f * 2.6, 0, 7);
           g.fill();
         }
       }
@@ -57,6 +57,6 @@ export function DotGrid({ colour = '#e0b562', gap = 34, className = '' }: { colo
     };
     if (!calm) window.addEventListener('pointermove', move, { passive: true });
     return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('pointermove', move); };
-  }, [gap, calm]);
+  }, [gap, dot, calm]);
   return <canvas ref={ref} className={`pointer-events-none w-full h-full ${className}`} aria-hidden />;
 }

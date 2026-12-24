@@ -30,7 +30,8 @@ function webmFor(url: string) {
   return url.startsWith('/media/') && url.endsWith('.mp4') ? url.replace(/\.mp4$/, '.webm') : null;
 }
 
-export function ImmersiveHero() {
+/** `as`: nivel del título (h2 en el inicio, donde el h1 es el de la portada). */
+export function ImmersiveHero({ as: Title = 'h1' }: { as?: 'h1' | 'h2' }) {
   const { t, i18n } = useTranslation();
   const { settings } = useConfig();
   const calm = useCalmMotion();
@@ -132,7 +133,7 @@ export function ImmersiveHero() {
             <LogoMark className="w-12 h-12" />
             <span className="eyebrow !text-gold-light">{settings.slogan || t('home.eyebrow')}</span>
           </div>
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl leading-[0.98] text-cream text-glow mb-6">{title}</h1>
+          <Title className="text-5xl sm:text-6xl lg:text-7xl leading-[0.98] text-cream text-glow mb-6">{title}</Title>
           {subtitle && <p className="text-lg sm:text-xl text-cream/80 max-w-xl mb-9 text-glow">{subtitle}</p>}
           <div className="flex flex-wrap gap-3">
             <button className="btn-gold text-base !px-8 !py-4" onClick={() => enter('/carta')}>
