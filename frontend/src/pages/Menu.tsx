@@ -8,18 +8,41 @@ import type { ProductQuery } from '../services/catalogService';
 import { ProductCard } from '../components/ProductCard';
 import { ProductCardSkeleton } from '../components/Loading';
 import { EmptyState } from '../components/EmptyState';
-import { SceneBand } from '../components/ImmersiveHero';
+import { categoryArt, InkStrip, Shelf, Steam, Tomo, TOMO_DIR, TomoHero, type Layer } from '../components/anime/Tomo';
 import { assetUrl, errorMessage } from '../services/api';
 import { tr } from '../lib/format';
 import { staggerContainer, staggerItem } from '../lib/transitions';
 
 type Sort = NonNullable<ProductQuery['sort']>;
 
+// Las categorías ya leídas: al pasar de una a otra, la portada sale con su título y su dibujo desde el primer momento
+let known: Category[] = [];
+
+/** Portada de la carta: la barra servida. Una categoría lleva su foto (la que elige el gerente) y su dibujo. */
+function coverLayers(category?: Category): Layer[] {
+  const beans: Layer = { file: 'carta-vuelo.svg', prof: -0.12, className: 'flota80' };
+  if (!category) {
+    return [
+      { file: 'carta-fondo.svg', prof: 0.34 },
+      { file: 'carta-atras.svg', prof: 0.17 },
+      { file: 'carta-barra.svg', prof: 0.06, children: <Steam x={50} y={50} w={6} /> },
+      beans,
+    ];
+  }
+  return [
+    { file: 'carta-fondo.svg', prof: 0.34 },
+    ...(category.image_url ? [{ prof: 0.16, children: <span className="portadilla-foto"><img src={assetUrl(category.image_url)} alt="" decoding="async" /></span> }] : []),
+    { prof: 0.05, children: <img src={TOMO_DIR + categoryArt(category.slug)} alt="" className={`portadilla-figura ${category.image_url ? '' : 'portadilla-figura-sola'}`} draggable={false} /> },
+    beans,
+  ];
+}
+
 export function Menu() {
   const { t, i18n } = useTranslation();
   const { category: categorySlug } = useParams();
   const [params, setParams] = useSearchParams();
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Category[]>(known);
+  const [ready, setReady] = useState(known.length > 0);
   const [products, setProducts] = useState<Product[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState(params.get('q') || '');
@@ -28,7 +51,9 @@ export function Menu() {
   const onlyPromo = params.get('promo') === '1';
   const onlyNew = params.get('nuevo') === '1';
 
-  useEffect(() => { catalog.listCategories().then(setCategories).catch(() => {}); }, []);
+  useEffect(() => {
+    catalog.listCategories().then((c) => { known = c; setCategories(c); }).catch(() => {}).finally(() => setReady(true));
+  }, []);
   useEffect(() => { const id = setTimeout(() => setDebounced(search.trim()), 300); return () => clearTimeout(id); }, [search]);
 
   useEffect(() => {
@@ -56,16 +81,17 @@ export function Menu() {
   }, [products, categories, categorySlug, debounced, sort]);
 
   return (
-    <div>
-      <SceneBand
-        eyebrow={t('menu.eyebrow')}
+    <Tomo accent="naranja">
+      {/* Al entrar directo a una categoría, la portada espera a saber cuál es: así no se ve antes la general */}
+      <TomoHero
+        waiting={!!categorySlug && !ready}
         title={active ? tr(active, i18n.language) : t('menu.title')}
         subtitle={active ? tr(active, i18n.language, 'description') : t('menu.subtitle')}
-        image={assetUrl(active?.image_url || '/media/video/carta-poster.webp')}
-        video={active ? undefined : '/media/video/carta.mp4'}
+        back={active && { to: '/carta', label: t('menu.title') }}
+        layers={coverLayers(active)}
       />
 
-      <div className="sticky top-[var(--header-h)] z-30 bg-cream sm:bg-cream/95 sm:backdrop-blur-md border-b border-espresso/10">
+      <div className="sticky top-[var(--header-h)] z-30 filtros80">
         <div className="section py-2.5 sm:py-3 flex flex-col gap-2 sm:gap-3">
           <nav className="flex gap-2 overflow-x-auto no-scrollbar" aria-label={t('menu.categories')}>
             <Link to="/carta" className={`chip ${!categorySlug ? 'chip-on' : 'chip-off'}`}>{t('menu.all')}</Link>
@@ -95,12 +121,12 @@ export function Menu() {
         </div>
       </div>
 
-      <div className="section py-10">
+      <div className="section py-8 md:py-10">
         {error && <p role="alert" className="text-rose mb-4">{error}</p>}
         {products === null ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">{Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)}</div>
         ) : products.length === 0 ? (
-          <EmptyState title={t('menu.emptyTitle')} description={t('menu.emptyText')} action={<Link to="/carta" className="btn-outline" onClick={() => setSearch('')}>{t('menu.reset')}</Link>} />
+          <EmptyState icon={<img src={TOMO_DIR + categoryArt()} alt="" className="w-32" />} title={t('menu.emptyTitle')} description={t('menu.emptyText')} action={<Link to="/carta" className="btn-outline" onClick={() => setSearch('')}>{t('menu.reset')}</Link>} />
         ) : (
           <>
             <p className="text-sm text-charcoal/60 mb-6" aria-live="polite">{t('menu.results', { count: products.length })}</p>
@@ -108,11 +134,10 @@ export function Menu() {
               {grouped ? (
                 <motion.div key="grouped" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   {grouped.map(({ category, items }) => (
-                    <section key={category.id} className="mb-14" aria-labelledby={`cat-${category.id}`}>
-                      <div className="flex items-end justify-between mb-5">
-                        <h2 id={`cat-${category.id}`} className="text-2xl md:text-3xl">{tr(category, i18n.language)}</h2>
-                        <Link to={`/carta/${category.slug}`} className="text-sm text-gold-dark hover:underline">{t('menu.seeCategory')} →</Link>
-                      </div>
+                    <section key={category.id} className="mb-16" aria-labelledby={`cat-${category.id}`}>
+                      <Shelf id={`cat-${category.id}`} title={tr(category, i18n.language)} art={categoryArt(category.slug)}>
+                        <Link to={`/carta/${category.slug}`} className="mostrador-enlace">{t('menu.seeCategory')}</Link>
+                      </Shelf>
                       <ProductGrid products={items} />
                     </section>
                   ))}
@@ -126,7 +151,8 @@ export function Menu() {
           </>
         )}
       </div>
-    </div>
+      <InkStrip words={categories.map((c) => tr(c, i18n.language))} />
+    </Tomo>
   );
 }
 

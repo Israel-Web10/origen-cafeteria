@@ -7,16 +7,16 @@ import { useEffect, useRef } from 'react';
 import {
   AmbientLight, BoxGeometry, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, PerspectiveCamera, Raycaster, Scene, SphereGeometry, SRGBColorSpace, TubeGeometry, Vector2, Vector3,
-  WebGLRenderer, GridHelper, Object3D, DoubleSide, LineBasicMaterial,
+  WebGLRenderer, GridHelper, Object3D, DoubleSide, LineBasicMaterial, LineSegments, EdgesGeometry,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 
-import type { ArchNode, NodeId } from '../archModel';
+import { SAME_SERVICE, type ArchNode, type NodeId } from '../archModel';
 type Link = [NodeId, NodeId, string];
 
 const POS: Record<NodeId, [number, number, number]> = {
-  client: [-7, 0, 0.5], web: [-2.6, 0, -1.2], api: [1.8, 0, 0.6], db: [6.2, 0, -0.4], worker: [3, 0, -4.4], storage: [6.6, 0, 3.6],
+  client: [-7, 0, 0.5], web: [-2.6, 0, -1.2], api: [1.8, 0, 0.6], db: [7.5, 0, -0.9], worker: [3, 0, -4.4], storage: [7.4, 0, 3.9],
 };
 const LINKS: Link[] = [
   ['client', 'web', '#e9c27c'], ['web', 'api', '#e9c27c'], ['client', 'api', '#d9a35b'], ['api', 'db', '#8fb36b'],
@@ -68,8 +68,8 @@ function shapeFor(id: NodeId, mat: MeshStandardMaterial, glow: MeshStandardMater
   return g;
 }
 
-export default function Architecture3D({ nodes, selected, onSelect, flow, className = '' }: {
-  nodes: ArchNode[]; selected: NodeId | null; onSelect: (id: NodeId) => void; flow: NodeId[] | null; className?: string;
+export default function Architecture3D({ nodes, zone, selected, onSelect, flow, className = '' }: {
+  nodes: ArchNode[]; zone: string; selected: NodeId | null; onSelect: (id: NodeId) => void; flow: NodeId[] | null; className?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ select: (id: NodeId | null) => void; play: (path: NodeId[] | null) => void } | null>(null);
@@ -114,6 +114,21 @@ export default function Architecture3D({ nodes, selected, onSelect, flow, classN
     (grid.material as LineBasicMaterial).transparent = true;
     (grid.material as LineBasicMaterial).opacity = 0.45;
     scene.add(grid);
+
+    // Placa bajo las piezas que hoy comparten servicio
+    const xs = SAME_SERVICE.map((id) => POS[id][0]);
+    const zs = SAME_SERVICE.map((id) => POS[id][2]);
+    const [x0, x1, z0, z1] = [Math.min(...xs) - 2.1, Math.max(...xs) + 2.1, Math.min(...zs) - 2.1, Math.max(...zs) + 2.1];
+    const plate = new Mesh(new BoxGeometry(x1 - x0, 0.06, z1 - z0), new MeshStandardMaterial({ color: '#6b4a33', roughness: 1, transparent: true, opacity: 0.5 }));
+    plate.position.set((x0 + x1) / 2, 0.01, (z0 + z1) / 2);
+    plate.add(new LineSegments(new EdgesGeometry(plate.geometry), new LineBasicMaterial({ color: '#d9a35b' })));
+    const sign = document.createElement('div');
+    sign.className = 'arch-zone';
+    sign.textContent = zone;
+    const signAt = new CSS2DObject(sign);
+    signAt.position.set(x0 / 2 - x1 / 2 + 2.4, 0.1, (z1 - z0) / 2);
+    plate.add(signAt);
+    scene.add(plate);
 
     // Piezas del sistema
     const groups = new Map<NodeId, Group>();
@@ -296,10 +311,12 @@ export default function Architecture3D({ nodes, selected, onSelect, flow, classN
       tag.querySelector('strong')!.textContent = n.label;
       tag.querySelector('span')!.textContent = n.sub;
     });
-  }, [nodes]);
+    const sign = el.querySelector('.arch-zone');
+    if (sign) sign.textContent = zone;
+  }, [nodes, zone]);
 
   useEffect(() => { api.current?.select(selected); }, [selected]);
   useEffect(() => { api.current?.play(flow); }, [flow]);
 
-  return <div ref={host} className={`relative ${className}`} />;
+  return <div ref={host} className={`relative [container-type:inline-size] ${className}`} />;
 }

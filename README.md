@@ -12,7 +12,7 @@ Precios en dólares canadienses. Español, inglés y francés. Guía para vender
 
 | Área | Resumen |
 |---|---|
-| Cliente | Portada con escena 3D (perspectiva CSS + video + parallax), carta con búsqueda/filtros/orden, detalle con variantes, carrito lateral, checkout con totales calculados por el servidor, seguimiento seguro, historial, perfil con descarga/eliminación de datos |
+| Cliente | Inicio, carta, promociones y local con ilustraciones propias al estilo del anime de los 80, por capas que se mueven al bajar (quietas con movimiento reducido), y osito animado en el inicio de sesión; carta con búsqueda/filtros/orden, detalle con variantes, carrito lateral, checkout con totales calculados por el servidor, seguimiento seguro, historial, perfil con descarga/eliminación de datos |
 | Pagos | Tarjeta con Stripe confirmada por aviso firmado; Interac e-Transfer con referencia y verificación del personal; datáfono y efectivo (redondeo a 5 centavos). Simulador de tarjeta solo en pruebas y vista previa |
 | Panel | Dashboard profesional (franja de ventas con meta y comparación, actividad en vivo, mapa de calor día×hora, mezcla de pagos, indicadores con mini-gráficos; periodos diario→anual, comparación hasta la fecha, media móvil, anomalías, ABC, proyección marcada como estimación), pedidos, pagos, productos/variantes/recetas, categorías, promociones, inventario (insumos, movimientos inmutables, alertas, proveedores), reportes PDF/Excel, clientes, imágenes, contenido editable con borrador y publicación, monedas y tipos de cambio manuales, configuración, usuarios/roles, auditoría; **Presentación** del proyecto (diapositivas a pantalla completa) y **Arquitectura** con modelo 3D interactivo y diagramas UML |
 | Rendimiento | Cola de trabajos para reportes pesados (proceso aparte), peticiones duplicadas compartidas, micro-caché, multiproceso; probado con 1000 usuarios a la vez |
@@ -23,7 +23,7 @@ Precios en dólares canadienses. Español, inglés y francés. Guía para vender
 
 | Capa | Stack |
 |---|---|
-| Frontend | React 18, TypeScript, Vite 6, React Router 7, Tailwind CSS 3, framer-motion, three.js (3D), i18next |
+| Frontend | React 18, TypeScript, Vite 6, React Router 7, Tailwind CSS 3, framer-motion, GSAP ScrollTrigger, Lenis, three.js (3D), MapLibre, i18next |
 | Backend | Node.js 22+, Express 4, zod, pg, PDFKit, ExcelJS, helmet, express-rate-limit |
 | Base de datos | PostgreSQL 17 (compatible 14+) |
 | Pruebas | node:test + supertest (backend), comprobación de i18n, lint, build |
@@ -52,7 +52,7 @@ Guía paso a paso para personas no técnicas: **[docs/GUIA-VSCODE.md](docs/GUIA-
 
 | Dónde | Comando | Qué hace |
 |---|---|---|
-| backend | `npm test` | 56 pruebas (unitarias + integración HTTP contra una base `_test`) |
+| backend | `npm test` | 67 pruebas (unitarias + integración HTTP contra una base `_test`) |
 | backend | `npm run preview` | Arranque de la vista previa pública (solo con `DEMO_MODE=true`; ver [DESPLIEGUE.md](docs/DESPLIEGUE.md) §9) |
 | backend | `npm run test:load` | Prueba de carga: 300–1000 usuarios a la vez, con base y API propias |
 | backend | `npm run lint` | ESLint |

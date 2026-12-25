@@ -1,23 +1,27 @@
 # Manual del gerente
 
-Entra en `https://tu-dominio.com/login` con tu cuenta. El menú lateral del panel tiene todas las secciones.
+Entra en `https://tu-dominio.com/login` con tu cuenta. El menú lateral tiene cuatro grupos: **El día** (panel, pedidos,
+pagos, mensajes y buzón), **La tienda** (productos, categorías, promociones e inventario), **Los números** (impuestos,
+reportes, clientes y monedas) y **La web** (imágenes, contenido y configuración). Con **Ctrl + K** buscas una página, un
+pedido, un cliente o un producto.
 Desde el celular puedes instalar el panel como una app (ver [El panel en el celular](#el-panel-en-el-celular-app)).
 El **gerente** gestiona la operación diaria; el **administrador** además gestiona usuarios, métodos de pago
 nuevos y la auditoría.
 
 ## Puesta en marcha (una sola vez)
 
-1. **Configuración → Negocio y contacto**: nombre, razón social, NIT, dirección, ciudad, coordenadas
+1. **Configuración → Negocio y contacto**: nombre, razón social, número de GST/HST, dirección, ciudad, coordenadas
    (desde Google Maps: clic derecho → copiar coordenadas), teléfono, WhatsApp, correo y redes.
 2. **Configuración → Horarios**: rangos por día (hasta 3). Un día sin rangos aparece como cerrado.
-3. **Imágenes**: sube el logotipo (tipo *Logotipo*), el favicon, fotos reales del local (*Instalaciones*)
-   y, si quieres, una portada propia (*Portada*). Indica fuente y licencia; marca "ilustrativa" si no es el local.
-4. **Configuración → Identidad visual**: elige logo, favicon, portada, video, paleta de colores y los textos
-   de portada en los tres idiomas. Revisa la vista previa y pulsa **Publicar cambios**.
-5. **Configuración → Métodos de pago**: sube el **QR oficial** generado por la app de tu banco y actívalo;
-   revisa las instrucciones de efectivo. La tarjeta permanece desactivada hasta contratar una pasarela.
+3. **Imágenes**: sube el logotipo (tipo *Logotipo*), el favicon y fotos reales del local (*Instalaciones*): salen en
+   *Nuestro local* y en el inicio. Indica fuente y licencia; marca "ilustrativa" si no es el local.
+4. **Configuración → Identidad visual**: elige logo, favicon, imágenes, paleta de colores y los textos de la portada en
+   los tres idiomas. Revisa la vista previa y pulsa **Publicar cambios** (ver [El diseño de la web](#el-diseño-de-la-web)).
+5. **Configuración → Métodos de pago**: escribe el **correo de Interac** registrado en el banco de la empresa y revisa las
+   instrucciones de efectivo y datáfono. La tarjeta se activa cuando esté conectada la cuenta de Stripe de la empresa.
+   En **Configuración → Impuestos** escribe el número de GST/HST y la provincia: sin número no se cobran impuestos.
 6. **Configuración → Pedidos y entrega**: activa recojo y/o delivery, pedido mínimo y zonas con su costo.
-7. **Contenido**: completa *Nuestra historia*, *La cafetería* y *Preguntas frecuentes*. Las páginas
+7. **Contenido**: completa *Nuestra historia*, *Nuestro local* y *Preguntas frecuentes*. Las páginas
    legales son plantillas: **hazlas revisar** antes de publicarlas.
 8. **Categorías → Productos**: crea la carta. Para cada producto: precio, costo (para márgenes), variantes
    (tamaños, tipos de leche), traducciones, imagen y si se controla stock por unidades.
@@ -45,17 +49,32 @@ vista y solo se detienen los pedidos.
   responsable técnico y no es la forma de cerrar por el día.
 
 ### Pedidos
-- **Pedidos** se actualiza solo cada 30 segundos. Entra a un pedido para avanzar su estado:
-  pendiente → confirmado → en preparación → listo → (en camino) → entregado.
-- Para **cancelar** escribe el motivo; el inventario se repone automáticamente.
+- **Pedidos** se actualiza solo cada 30 segundos. En el **Tablero** arrastra cada pedido a su siguiente etapa o usa su
+  botón: pendiente → confirmado → en preparación → listo → (en camino) → entregado. En rojo, los que llevan más tiempo de
+  lo normal. La **Lista** sirve para buscar.
+- Para **cancelar** entra al pedido y escribe el motivo; el inventario se repone automáticamente.
 
 ### Pagos
 - **Pagos** muestra primero los que están **en verificación**.
-- **QR**: abre el comprobante y compáralo con el movimiento real en tu banco (monto y referencia).
-  Solo entonces pulsa **Verificar**. Si no aparece, **Rechazar** con motivo: el cliente puede reenviarlo.
-- **Efectivo**: al cobrar, pulsa *Verificar* e indica el importe recibido; el sistema calcula el cambio.
-- **Reembolsos**: devuelve el dinero por tu banco o en efectivo y regístralo con *Registrar reembolso*.
+- **Tarjeta**: la confirma Stripe; no hay que hacer nada. En la vista previa es un simulador que no cobra.
+- **Interac e-Transfer**: compara la referencia o el comprobante con el movimiento real en tu banco (monto y nombre).
+  Solo entonces pulsa **Verificar**. Si no aparece, **Rechazar** con motivo: el cliente puede enviar otro.
+- **Datáfono**: verifica cuando el datáfono apruebe el importe.
+- **Efectivo**: al cobrar, pulsa *Verificar* e indica el importe recibido; el sistema calcula el cambio. El total se
+  redondea a 5 centavos.
+- **Reembolsos**: en los pagos con tarjeta, *Registrar reembolso* envía la devolución a Stripe. En los demás, devuelve el
+  dinero por tu banco o en efectivo y regístralo ahí.
 - Un comprobante enviado **no es** un pago confirmado.
+
+### Mensajes y buzón
+- **Mensajes**: el asistente responde lo básico con los datos de la tienda. Cuando alguien pide una persona, el chat
+  aparece en *Esperan*. Al terminar puedes cerrarlo o devolverlo al asistente.
+- **Buzón**: sugerencias, quejas y felicitaciones. Márcalas *En proceso* o *Resolver* y deja una nota interna.
+- La **campana** de arriba junta lo pendiente: pedidos nuevos, pagos por verificar, chats y buzón. Ahí también se apaga el sonido.
+
+### Impuestos
+**Impuestos** muestra las ventas sin impuesto, lo cobrado por provincia y una calculadora de cuánto apartar. Ese dinero no
+es del negocio: se entrega a la CRA. Descarga el reporte en PDF o Excel para el contador. Detalle en [CANADA.md](CANADA.md).
 
 ### Inventario
 - **Entrada**: compras (cantidad, costo total, proveedor, vencimiento opcional).
@@ -69,15 +88,15 @@ Descuento en % o monto fijo para un producto o una categoría, con fecha de inic
 durante la vigencia y lo calcula el sistema.
 
 ### Monedas
-Los precios y cobros son siempre en bolivianos. Si quieres mostrar precios **aproximados** en dólares estadounidenses (USD), euros (EUR) o dólares canadienses (CAD):
-activa la moneda, registra el tipo de cambio con su **fuente** (p. ej. el tipo oficial del BCB del día) y
-activa "Mostrar precios aproximados". Actualízalo cuando cambie; cada pedido guarda la tasa que se mostró.
+Los precios y cobros son siempre en dólares canadienses. Si quieres mostrar precios **aproximados** en otra moneda:
+actívala, registra el tipo de cambio con su **fuente** y fecha y activa "Mostrar precios aproximados en otras monedas".
+Actualízalo cuando cambie; cada pedido guarda la tasa que se mostró.
 
 ## El panel en el celular (app)
 
-El panel se puede instalar como una app: queda un ícono **ORIGEN** en la pantalla de inicio que abre
-directamente el panel a pantalla completa, sin la barra del navegador. No hay que descargar nada de una
-tienda de apps ni pagar nada.
+El panel se puede instalar como una app: queda un ícono **ORIGEN** en la pantalla de inicio que abre a pantalla completa,
+sin la barra del navegador. Con tu sesión de personal iniciada pasa directo al panel; a un cliente le abre la tienda. No hay
+que descargar nada de una tienda de apps ni pagar nada.
 
 - **Android (Chrome) o computadora (Chrome/Edge)**: entra al panel e inicia sesión. Si el navegador lo
   permite, arriba aparece el botón **📲 Instalar app** (en computadora, abajo del menú lateral). Púlsalo y
@@ -96,22 +115,16 @@ Cómo se comporta:
 - La sesión dura lo mismo que en el navegador; si caduca, vuelve a iniciar sesión dentro de la app. En iPhone
   la app instalada no comparte la sesión con Safari: la primera vez inicia sesión dentro de ella.
 
-### Propuesta: avisos de pedidos nuevos (aún no disponible)
+### Avisos aunque el panel esté cerrado
 
-Hoy la app no envía notificaciones cuando el celular está bloqueado o la app cerrada. Para añadirlas sin
-servicios de pago se propone usar **Web Push** con claves **VAPID** propias (gratuito, lo soportan Chrome,
-Edge, Firefox y Safari en iPhone con la app instalada, iOS 16.4 o superior):
+En la **campana**, activa **Avisarme aunque el panel esté cerrado** y acepta el permiso del navegador. Se activa en cada
+celular o computadora por separado, y es gratis.
 
-1. Backend: generar el par de claves VAPID **una vez** y guardarlas como variables de entorno
-   (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, nunca en el código); tabla `push_subscriptions`
-   (usuario, endpoint, claves, fecha) y rutas para suscribirse y darse de baja, solo para gerente/administrador.
-2. Al crear un pedido o recibir un comprobante de pago, enviar un aviso breve («Pedido #123 · Bs 45») con la
-   librería libre `web-push` a las suscripciones del personal, y borrar las que el navegador dé por vencidas.
-3. Frontend: interruptor «Avisarme de pedidos nuevos» en el panel (pide el permiso solo al pulsarlo) y, en
-   `sw.js`, los eventos `push` (mostrar la notificación) y `notificationclick` (abrir `/admin/pedidos/:id`).
-4. CSP: el envío lo hace el servidor; en el navegador basta `connect-src 'self'` (la suscripción la gestiona
-   el propio navegador).
-5. Privacidad: el aviso no incluye datos personales del cliente, solo número y monto.
+- Avisa de pedidos nuevos, pagos por verificar, chats que piden una persona, mensajes del buzón y entradas a tu cuenta
+  desde un lugar nuevo. Al tocar el aviso se abre esa página.
+- Necesita la web publicada con HTTPS. En **iPhone** solo funciona con la app ya instalada en la pantalla de inicio.
+- Si lo bloqueaste, el navegador no vuelve a preguntar: permítelo en la configuración del sitio.
+- El aviso muestra el nombre y el pedido del cliente: ten el celular con bloqueo de pantalla.
 
 ## Editar «Nuestra historia»
 
@@ -129,7 +142,8 @@ origen de tu café en cuanto las tengas. Escribe solo hechos verdaderos (fechas,
 
 ## Presentar el proyecto
 
-**Panel → Presentación** tiene 10 diapositivas. En la computadora: ← → para avanzar y **F** (o el botón) para
+**Panel → Presentación** tiene 11 diapositivas y **Panel → Arquitectura** explica cómo está hecha la web, dónde está
+publicada, su diseño y sus diagramas. En la computadora: ← → para avanzar y **F** (o el botón) para
 pantalla completa. En el celular: desliza a los lados o usa las flechas de abajo; la diapositiva "Así se ve en el
 celular" muestra capturas reales de la web (las fotos de productos son ilustrativas). En iPhone no hay pantalla
 completa para una parte de la página: gira el teléfono para verla más grande.
@@ -146,19 +160,31 @@ completa para una parte de la página: gira el teléfono para verla más grande.
 - **Reportes**: elige tipo, periodo, filtros e idioma y descarga **PDF** o **Excel**. Incluyen logotipo,
   periodo, filtros, usuario, moneda, totales y gráfico cuando corresponde.
 
-## Portada «desde la calle»
+## El diseño de la web
 
-La web abre con la fachada del local. **Entrar** lleva al interior y **Ubicación** convierte la escena en
-un mapa que termina en *Visítanos*. En *Configuración → Marca*:
+El inicio, la carta, los productos, las promociones y *Nuestro local* tienen el **estilo de los 80** con sus colores
+propios. *Nuestra historia*, *Visítanos*, el carrito, el pago, las cuentas, las páginas de ayuda y este panel usan la
+**paleta** que eliges. Todo se ajusta en *Configuración → Identidad visual*:
 
-- **Foto real de la fachada**: sube en *Imágenes* una foto del frente del local (tipo «Instalaciones») y
-  elígela; mientras esté vacío se muestra la fachada ilustrada de la marca.
-- **Portada «desde la calle»**: desactívala si prefieres abrir directamente con el interior.
-- La dirección, las coordenadas y el horario de *Visítanos* se cargan en *Configuración → Negocio*.
+- **Paleta de colores**: cuatro opciones. Cada muestra enseña sus colores, y la vista previa de abajo, cómo queda. No cambia las
+  páginas con el estilo de los 80.
+- **Título y subtítulo de portada**, en los tres idiomas: el título del inicio se escribe grande, así que conviene corto.
+- **Imagen de cabecera**: Preguntas frecuentes. **Imagen de la historia**: el inicio, en la parte de nuestra historia.
+- **Foto real de la fachada**: súbela en *Imágenes* (tipo *Instalaciones*) y elígela. Reemplaza la fachada dibujada del inicio y
+  sale en la ficha del mapa de *Visítanos*.
+- **La fachada del local en el inicio**: puedes ocultarla. El video del interior solo se usa cuando no hay tabletas a la venta.
+
+Cada **promoción** se ve como un boleto con su descuento, su fecha y los días que quedan: salen de *Promociones*, no hay que
+diseñar nada. Las **fotos del local** se ven en viñetas; con un número impar, la primera sale a lo ancho.
+
+Las animaciones se apagan solas si la persona tiene activado el movimiento reducido o el modo ligero.
 
 ## Seguridad básica
 
 - No compartas tu cuenta: pide al administrador una cuenta propia para cada persona.
+- Activa la **verificación en dos pasos** en *Perfil y seguridad* (tu inicial, arriba a la derecha): además de la contraseña, pide un código de tu celular. Guarda los
+  códigos de respaldo fuera del teléfono.
+- El osito del inicio de sesión es solo un dibujo: se tapa los ojos, pero no ve ni guarda lo que escribes.
 - Si alguien olvida su contraseña, el administrador la restablece en **Usuarios y roles** (la temporal se
   muestra una sola vez; entrégala por un canal seguro y pide que la cambien en *Mi perfil*).
 - Cuando alguien deje el negocio, el administrador debe **desactivar** su cuenta (cierra sus sesiones al instante).

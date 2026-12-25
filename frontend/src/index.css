@@ -14,7 +14,7 @@
 }
 
 :root,
-:root[data-palette='espresso'] {
+[data-palette='espresso'] {
   --c-espresso: 42 26 18;
   --c-espresso-light: 61 42 30;
   --c-cream: 246 239 228;
@@ -28,7 +28,7 @@
   --c-charcoal: 58 46 38;
   --c-rose: 150 48 52;
 }
-:root[data-palette='cacao'] {
+[data-palette='cacao'] {
   --c-espresso: 59 31 20;
   --c-espresso-light: 84 46 30;
   --c-cream: 251 243 234;
@@ -38,7 +38,7 @@
   --c-gold-dark: 135 70 30;
   --c-gold-light: 222 150 96;
 }
-:root[data-palette='olivo'] {
+[data-palette='olivo'] {
   --c-espresso: 36 48 31;
   --c-espresso-light: 52 68 45;
   --c-cream: 244 241 230;
@@ -48,7 +48,7 @@
   --c-gold-dark: 110 88 30;
   --c-gold-light: 200 170 95;
 }
-:root[data-palette='noche'] {
+[data-palette='noche'] {
   --c-espresso: 20 26 38;
   --c-espresso-light: 34 42 58;
   --c-cream: 243 239 232;
@@ -150,6 +150,8 @@ html.lenis, html.lenis body { height: auto; }
   font: 600 12px/1.2 'Inter Variable', system-ui, sans-serif;
 }
 .arch-label span { font-weight: 400; font-size: 10.5px; color: rgb(var(--c-cream) / 0.7); }
+@container (max-width: 600px) { .arch-label span { display: none; } } /* en un cuadro estrecho, solo el nombre: así no se tapan */
+.arch-zone { padding: 3px 9px; white-space: nowrap; background: rgb(var(--c-gold-light)); color: rgb(var(--c-espresso)); font: 600 11px/1.2 'Inter Variable', system-ui, sans-serif; }
 
 /* ---------- Mapa de la marca (components/BrandMap.tsx) ---------- */
 .maplibregl-map { font-family: 'Inter Variable', system-ui, sans-serif; }

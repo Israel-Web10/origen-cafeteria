@@ -10,8 +10,11 @@ import { useConfig } from '../../context/ConfigContext';
 import { useAuth } from '../../context/AuthContext';
 import { centsToInput, parseMoneyInput } from '../../lib/format';
 import { DAYS, Hours, parseHours } from '../../lib/hours';
+import { LogoMark } from '../../components/Brand';
 import { Modal } from '../../components/Modal';
 import { Field, PageHeader, Tabs, Toggle } from '../ui';
+import { StyleScene } from '../components/StyleScene';
+import '../../styles/anime.css'; // letra de cartel, para la muestra del inicio
 
 type Tab = 'business' | 'hours' | 'brand' | 'orders' | 'payments' | 'taxes' | 'privacy';
 const TABS: Tab[] = ['business', 'hours', 'brand', 'orders', 'payments', 'taxes', 'privacy'];
@@ -197,18 +200,26 @@ function BrandEditor({ draft, set }: { draft: Settings; set: (k: string) => (v: 
       <div className="card p-6 grid sm:grid-cols-2 gap-6">
         <Field label={t('admin.settings.logo')} hint={t('admin.settings.uploadInImages')}>{choose('logo_url', ['logo'])}</Field>
         <Field label={t('admin.settings.favicon')}>{choose('favicon_url', ['favicon', 'logo'])}</Field>
-        <Field label={t('admin.settings.heroPoster')}>{choose('hero_poster_url', ['hero', 'gallery', 'facility'])}</Field>
-        <Field label={t('admin.settings.heroVideo')} hint={t('admin.settings.heroVideoHint')}>
-          <select className="input" value={draft.hero_video_url || ''} onChange={(e) => set('hero_video_url')(e.target.value)}>
-            <option value="">{t('admin.settings.noVideo')}</option>
-            <option value="/media/cafe-interior-720.mp4">{t('admin.settings.defaultInterior')}</option>
-            <option value="/media/cafe-fireplace-720.mp4">{t('admin.settings.defaultFireplace')}</option>
-          </select>
-        </Field>
-        <Toggle checked={draft.hero_is_illustrative === 'true'} onChange={(v) => set('hero_is_illustrative')(String(v))} label={t('admin.settings.heroIllustrative')} />
-        <Field label={t('admin.settings.storyPoster')}>{choose('story_poster_url', ['hero', 'gallery', 'facility'])}</Field>
-        <Toggle checked={draft.street_scene_enabled !== 'false'} onChange={(v) => set('street_scene_enabled')(String(v))} label={t('admin.settings.streetScene')} />
+        <Field label={t('admin.settings.heroPoster')} hint={t('admin.settings.heroPosterHint')}>{choose('hero_poster_url', ['hero', 'gallery', 'facility'])}</Field>
+        <Field label={t('admin.settings.storyPoster')} hint={t('admin.settings.storyPosterHint')}>{choose('story_poster_url', ['hero', 'gallery', 'facility'])}</Field>
         <Field label={t('admin.settings.facade')} hint={t('admin.settings.facadeHint')}>{choose('facade_image_url', ['facility', 'hero', 'gallery'])}</Field>
+        <fieldset className="sm:col-span-2 border-t border-espresso/10 pt-5">
+          <legend className="label !mb-0 pr-3">{t('admin.settings.homeScene')}</legend>
+          <p className="text-xs text-charcoal/60 mb-4">{t('admin.settings.homeSceneHint')}</p>
+          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-4 items-start">
+            <Field label={t('admin.settings.heroVideo')} hint={t('admin.settings.heroVideoHint')}>
+              <select className="input" value={draft.hero_video_url || ''} onChange={(e) => set('hero_video_url')(e.target.value)}>
+                <option value="">{t('admin.settings.noVideo')}</option>
+                <option value="/media/cafe-interior-720.mp4">{t('admin.settings.defaultInterior')}</option>
+                <option value="/media/cafe-fireplace-720.mp4">{t('admin.settings.defaultFireplace')}</option>
+              </select>
+            </Field>
+            <div className="grid gap-3 sm:pt-6">
+              <Toggle checked={draft.street_scene_enabled !== 'false'} onChange={(v) => set('street_scene_enabled')(String(v))} label={t('admin.settings.streetScene')} />
+              <Toggle checked={draft.hero_is_illustrative === 'true'} onChange={(v) => set('hero_is_illustrative')(String(v))} label={t('admin.settings.heroIllustrative')} />
+            </div>
+          </div>
+        </fieldset>
       </div>
       <div className="card p-6">
         <span className="label">{t('admin.settings.palette')}</span>
@@ -220,7 +231,7 @@ function BrandEditor({ draft, set }: { draft: Settings; set: (k: string) => (v: 
             </button>
           ))}
         </div>
-        <p className="text-xs text-charcoal/50 mt-2">{t('admin.settings.paletteHint')}</p>
+        <p className="text-sm text-charcoal/70 mt-3 max-w-3xl">{t('admin.settings.paletteHint')}</p>
       </div>
       <div className="card p-6 grid gap-4">
         {(['es', 'en', 'fr'] as const).map((l) => (
@@ -233,15 +244,32 @@ function BrandEditor({ draft, set }: { draft: Settings; set: (k: string) => (v: 
       </div>
       <div className="card p-6">
         <p className="label">{t('admin.content.preview')}</p>
-        <div className="relative rounded-xl overflow-hidden h-56 bg-espresso" data-palette={draft.brand_palette}>
-          {draft.hero_poster_url && <img src={assetUrl(draft.hero_poster_url)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-70" />}
-          <div className="absolute inset-0 vignette" />
-          <div className="relative p-6 text-cream">
-            {draft.logo_url && <img src={assetUrl(draft.logo_url)} alt="" className="h-10 mb-3" />}
-            <p className="font-display text-3xl">{draft.hero_title_es}</p>
-            <p className="text-sm text-cream/80 mt-2 max-w-md">{draft.hero_subtitle_es}</p>
-            <span className="btn-gold btn-sm mt-4 inline-flex">{t('home.ctaMenu')}</span>
-          </div>
+        <div className="grid lg:grid-cols-2 gap-6">
+          {/* El inicio tiene colores propios y la paleta se ve en las demás páginas: por eso son dos muestras */}
+          <figure>
+            <div className="relative h-60 rounded-xl overflow-hidden text-[#fff4e0]">
+              <StyleScene page="inicio" className="h-full" />
+              <div className="absolute inset-0 p-5 bg-gradient-to-r from-[#1a0f4a] via-[#1a0f4a]/70 to-transparent pointer-events-none">
+                <p className="font-cartel text-3xl sm:text-4xl leading-[1.1] max-w-[15rem] line-clamp-3">{draft.hero_title_es}</p>
+                <p className="text-sm mt-3 max-w-[17rem] line-clamp-3">{draft.hero_subtitle_es}</p>
+              </div>
+            </div>
+            <figcaption className="text-sm text-charcoal/70 mt-2">{t('admin.settings.previewHome')}</figcaption>
+          </figure>
+          <figure>
+            <div className="h-60 rounded-xl overflow-hidden border border-espresso/10 bg-cream text-charcoal" data-palette={draft.brand_palette}>
+              <div className="h-12 px-5 flex items-center gap-2.5 bg-espresso text-cream">
+                {draft.logo_url ? <img src={assetUrl(draft.logo_url)} alt="" className="h-7" /> : <LogoMark className="w-7 h-7" />}
+                <span className="font-display text-lg">{draft.business_name}</span>
+              </div>
+              <div className="p-5">
+                <p className="font-display text-3xl text-espresso">{t('nav.visit')}</p>
+                <p className="text-sm mt-2 line-clamp-2">{draft.address}</p>
+                <div className="flex flex-wrap gap-2 mt-5"><span className="btn-gold btn-sm">{t('visit.directions')}</span><span className="btn-primary btn-sm">{t('home.ctaMenu')}</span></div>
+              </div>
+            </div>
+            <figcaption className="text-sm text-charcoal/70 mt-2">{t('admin.settings.previewPalette')}</figcaption>
+          </figure>
         </div>
       </div>
     </div>

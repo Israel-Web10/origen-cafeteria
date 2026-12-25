@@ -138,10 +138,12 @@ async function growHistory() {
     await c.query(`
       INSERT INTO orders (order_number, public_token, user_id, customer_name, customer_phone, locale, delivery_type,
                           payment_method_id, currency_code, subtotal_cents, discount_cents, delivery_fee_cents, total_cents,
+                          tax_cents, tax_included, tax_region, tax_lines,
                           status, payment_status, observations, cancelled_at, created_at, updated_at, load_src)
       SELECT 'H' || lpad(nextval('order_number_seq')::text, 8, '0'), md5(random()::text || clock_timestamp()::text),
              b.user_id, b.customer_name, b.customer_phone, b.locale, b.delivery_type, b.payment_method_id, b.currency_code,
-             b.subtotal_cents, b.discount_cents, b.delivery_fee_cents, b.total_cents, b.status, b.payment_status, 'HISTORIAL',
+             b.subtotal_cents, b.discount_cents, b.delivery_fee_cents, b.total_cents,
+             b.tax_cents, b.tax_included, b.tax_region, b.tax_lines, b.status, b.payment_status, 'HISTORIAL',
              b.cancelled_at, t.ts, t.ts, b.id
       FROM orders b
       CROSS JOIN generate_series(0, 6) k
@@ -154,7 +156,7 @@ async function growHistory() {
       SELECT ${cols.map((col) => (col === 'order_id' ? 'o.id' : `x.${col}`)).join(', ')}${extraSelect}
       FROM orders o JOIN ${table} x ON x.order_id = o.load_src WHERE o.load_src IS NOT NULL`);
     await copy('order_items', ['order_id', 'product_id', 'variant_id', 'category_id', 'product_name', 'variant_name',
-      'unit_price_cents', 'unit_cost_cents', 'quantity', 'discount_cents', 'subtotal_cents']);
+      'unit_price_cents', 'unit_cost_cents', 'quantity', 'discount_cents', 'subtotal_cents', 'tax_category']);
     await copy('payments', ['order_id', 'payment_method_id', 'method_type', 'amount_cents', 'currency_code', 'status',
       'cash_received_cents', 'change_cents', 'verified_by'], ', o.created_at');
     await c.query(`UPDATE payments p SET updated_at = p.created_at, verified_at = CASE WHEN p.status = 'verificado' THEN p.created_at + interval '3 minutes' END
@@ -520,9 +522,9 @@ async function integrity() {
   const t = await one(`SELECT count(*)::int AS orders,
       count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM order_items i WHERE i.order_id = o.id))::int AS no_items,
       count(*) FILTER (WHERE (SELECT count(*) FROM payments p WHERE p.order_id = o.id) <> 1)::int AS bad_payments,
-      -- subtotal = precio × cantidad (antes de descuentos); total − envío = suma de las líneas ya descontadas
+      -- subtotal = precio × cantidad (antes de descuentos); total − envío − impuesto = suma de las líneas ya descontadas
       count(*) FILTER (WHERE o.subtotal_cents <> (SELECT COALESCE(SUM(i.unit_price_cents * i.quantity), 0) FROM order_items i WHERE i.order_id = o.id)
-                          OR o.total_cents - o.delivery_fee_cents <> (SELECT COALESCE(SUM(i.subtotal_cents), 0) FROM order_items i WHERE i.order_id = o.id))::int AS bad_totals,
+                          OR o.total_cents - o.delivery_fee_cents - CASE WHEN o.tax_included THEN 0 ELSE o.tax_cents END <> (SELECT COALESCE(SUM(i.subtotal_cents), 0) FROM order_items i WHERE i.order_id = o.id))::int AS bad_totals,
       -- Solo descuentan inventario los productos con stock propio o con receta
       count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM stock_movements m WHERE m.order_id = o.id AND m.type = 'venta')
                          AND EXISTS (SELECT 1 FROM order_items i JOIN products p ON p.id = i.product_id WHERE i.order_id = o.id

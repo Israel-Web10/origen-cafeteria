@@ -132,7 +132,6 @@
     }
   },
   "menu": {
-    "eyebrow": "The menu",
     "title": "Our menu",
     "subtitle": "Chocolates, coffee and pastries made to order.",
     "categories": "Categories",
@@ -496,11 +495,16 @@
     "timezone": "Times shown in the {{tz}} time zone."
   },
   "promos": {
-    "eyebrow": "Offers",
     "title": "Promotions",
     "subtitle": "Current discounts, applied automatically at checkout.",
     "emptyTitle": "No current promotions",
-    "emptyText": "Check back soon or browse the full menu."
+    "emptyText": "Check back soon or browse the full menu.",
+    "products": "Products on promotion",
+    "see": "See products",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "lastDay": "Last day",
+    "wholeMenu": "The whole menu"
   },
   "content": {
     "updated": "Updated on {{date}} · version {{version}}",
@@ -509,7 +513,6 @@
     "ctaText": "Order online and pick up without waiting.",
     "eyebrow": {
       "history": "From cacao and bean to your cup",
-      "facilities": "The space",
       "faq": "Help"
     }
   },
@@ -1092,16 +1095,22 @@
       "favicon": "Favicon",
       "uploadInImages": "Upload it first in Images.",
       "none": "None",
-      "heroPoster": "Cover image",
-      "heroVideo": "Cover video",
-      "heroVideoHint": "Loaded lazily and not shown in lite mode.",
+      "heroPoster": "Header image",
+      "heroPosterHint": "Shown at the top of the FAQ page.",
+      "heroVideo": "Interior video",
+      "heroVideoHint": "Only used when no chocolate bars are for sale. Not loaded in lite mode.",
       "noVideo": "No video",
       "defaultInterior": "Night interior (illustrative)",
       "defaultFireplace": "Fireplace corner (illustrative)",
-      "heroIllustrative": "Label the cover as an illustrative image",
+      "heroIllustrative": "Say that the video is illustrative",
       "storyPoster": "Story image",
+      "storyPosterHint": "Shown on the home page, in the part about our story.",
+      "homeScene": "The café front on the home page",
+      "homeSceneHint": "It appears near the end of the home page, and “Step into ORIGEN” leads to Our place. If no chocolate bars are for sale, it appears right after the cover and the button shows the interior with the video.",
       "palette": "Colour palette",
-      "paletteHint": "Palettes with verified contrast to keep text readable.",
+      "paletteHint": "It changes the panel, Our story, Visit us, the cart, the checkout, accounts and the help pages. The home page, the menu, products, promotions and Our place have their own colours. All four palettes keep the text readable.",
+      "previewHome": "The home page, with its own colours.",
+      "previewPalette": "The pages that use the chosen palette.",
       "palettes": {
         "espresso": "Espresso",
         "cacao": "Cacao",
@@ -1135,9 +1144,9 @@
       "publish": "Publish changes",
       "saved_one": "{{count}} change published.",
       "saved_other": "{{count}} changes published.",
-      "streetScene": "\"From the street\" cover (façade and Location button)",
+      "streetScene": "Show the café front with the enter and location buttons",
       "facade": "Real façade photo",
-      "facadeHint": "Empty = the brand's illustrated façade. Upload a photo of the shop front in Images (type \"Premises\") and choose it here.",
+      "facadeHint": "Replaces the drawn café front on the home page and appears on the map card in Visit us. Upload it first in Images (type “Premises”).",
       "ordering": {
         "title": "Online orders",
         "subtitle": "Control when the website takes orders. The menu and information stay visible.",

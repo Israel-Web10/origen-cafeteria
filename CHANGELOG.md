@@ -8,22 +8,49 @@ La API pública está versionada en la URL (`/api/v1`). `/api` es un alias de la
 vigente para no romper clientes antiguos. Un cambio incompatible se publicará como `/api/v2`
 manteniendo `/api/v1` durante la transición y se anunciará aquí.
 
-## [Sin publicar]
+## [3.0.0, actualización] — 2026-12-24
+
+Publicada en Render sobre la 3.0.0. El número de versión no cambia.
 
 ### Añadido
-- **Inicio con estilo de anime de los 80**: ilustraciones propias en cel shading (portada por capas, barra de café, viaje
-  del grano, calle y fachada), paleta ochentera, líneas de velocidad, grano de cinta y scanlines, título con glitch RGB y
-  parallax con GSAP ScrollTrigger y Lenis. Las animaciones que ya tenía el inicio siguen, con el estilo nuevo. El resto de
-  la web y el panel no cambian.
+- **Estilo de anime de los 80.** Ilustraciones propias en cel shading, líneas de velocidad, grano de cinta y scanlines,
+  título con glitch RGB y capas que se mueven con GSAP ScrollTrigger y Lenis.
+  - **Inicio**, con la paleta completa: portada por capas, barra de café, viaje del grano, calle y fachada. Las animaciones
+    que ya tenía siguen, con el estilo nuevo.
+  - **Carta, ficha de producto, Promociones y Nuestro local**, en versión calmada: tinta sobre papel crema y un solo color
+    por página (naranja, rosa y turquesa). Las fotos de los productos conservan sus colores y el glitch va solo en el
+    título. Cada categoría es una repisa con su dibujo, cada promoción un boleto con su fecha y los días que quedan, y las
+    fotos del local van en viñetas.
+  - *Nuestra historia*, *Visítanos*, el carrito, el pago, el seguimiento, las cuentas, la ayuda y las páginas legales no
+    cambian.
 - **Osito barista en el inicio de sesión**, dibujado en SVG, con cuatro estados: sigue con la mirada el correo mientras se
   escribe, se tapa los ojos con la contraseña y con el código de dos pasos, celebra al entrar y se pone triste si algo
   falla. La forma de iniciar sesión y su seguridad son las mismas.
+- **Arquitectura**: sección «Dónde está publicada», que separa lo que hay hoy en Render de lo que es un plan; sección de
+  diseño con las cuatro portadas y el osito para probar sus estados; y el diagrama de estados del osito.
+- **Presentación**: diapositiva del estilo de los 80 (ahora son 11).
 - Con movimiento reducido o modo ligero no hay parallax, glitch ni movimientos del osito, y GSAP y Lenis no se descargan.
 
 ### Cambiado
-- El inicio usa siempre los colores de su estilo. La paleta que se elige en el panel se sigue viendo en las demás páginas.
-- Las animaciones del inicio se pausan mientras su sección no está en pantalla, para que el desplazamiento sea más fluido.
+- Las páginas con el estilo de los 80 usan siempre sus colores. La paleta que se elige en el panel se ve en las demás y en
+  el propio panel, y *Configuración → Identidad visual* ahora lo explica, dice dónde sale cada imagen y muestra las dos cosas.
+- Panel, diagramas y documentos al día con la versión 3: Canadá, Interac, Stripe, avisos en el celular y lo publicado en
+  Render. Las cifras son las medidas el 24 de diciembre y se escriben en un solo lugar (`admin/showcaseContent.ts`).
+- Capturas de la presentación rehechas con el diseño actual.
+- Las animaciones de cada portada se pausan mientras no está en pantalla, para que el desplazamiento sea más fluido.
 - **Vista previa en Render** (`render.yaml`) con las fotos guardadas en la base y el simulador de tarjeta. En Render se admite `STORAGE_DRIVER=db`.
+
+### Corregido
+- **Toques perdidos en «Agregar».** En las tarjetas de producto, muchos toques del celular (26 de 66 en la prueba) y algunos
+  clics no llegaban al botón: la inclinación en 3D de la tarjeta lo dejaba a la misma profundidad que el fondo.
+- Al abrir una categoría se veía un momento el título de la carta general.
+- *Identidad visual*: las muestras de las cuatro paletas y la vista previa enseñaban siempre los colores de la paleta en uso.
+- Los interruptores con texto largo se aplastaban en el celular.
+- `npm run test:load`: la prueba de carga no conocía los impuestos de la versión 3 y fallaba al crear el historial y al
+  comprobar los totales.
+
+### Eliminado
+- Videos de fondo de los encabezados de la carta, las promociones y Nuestro local: los reemplazan los dibujos.
 
 ## [3.0.0] — 2026-12-23
 

@@ -19,6 +19,7 @@ import { Checkout } from './pages/Checkout';
 import { OrderPage } from './pages/OrderPage';
 import { OrderTracking } from './pages/OrderTracking';
 import { ContentPage } from './pages/ContentPage';
+import { CafePage } from './pages/CafePage';
 import { Visit } from './pages/Visit';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
@@ -52,7 +53,7 @@ export default function App() {
                     <Route path="/producto/:slug" element={<ProductDetail />} />
                     <Route path="/promociones" element={<Promotions />} />
                     <Route path="/historia" element={<Suspense fallback={<PageLoading />}><HistoryPage /></Suspense>} />
-                    <Route path="/la-cafeteria" element={<ContentPage slug="facilities" />} />
+                    <Route path="/la-cafeteria" element={<CafePage />} />
                     <Route path="/preguntas-frecuentes" element={<ContentPage slug="faq" />} />
                     <Route path="/visitanos" element={<Visit />} />
                     <Route path="/legal/:slug" element={<ContentPage />} />

@@ -70,7 +70,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
   return (
     <label className="inline-flex items-center gap-2 cursor-pointer select-none text-sm">
       <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
-        className={`relative w-10 h-6 rounded-full transition-colors ${checked ? 'bg-olive' : 'bg-espresso/20'}`}>
+        className={`relative shrink-0 w-10 h-6 rounded-full transition-colors ${checked ? 'bg-olive' : 'bg-espresso/20'}`}>
         <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`} />
       </button>
       {label}

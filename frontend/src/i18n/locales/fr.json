@@ -132,7 +132,6 @@
     }
   },
   "menu": {
-    "eyebrow": "La carte",
     "title": "Notre carte",
     "subtitle": "Chocolats, cafés et pâtisseries préparés à la minute.",
     "categories": "Catégories",
@@ -496,11 +495,16 @@
     "timezone": "Horaires dans le fuseau {{tz}}."
   },
   "promos": {
-    "eyebrow": "Offres",
     "title": "Promotions",
     "subtitle": "Remises en cours, appliquées automatiquement au paiement.",
     "emptyTitle": "Aucune promotion en cours",
-    "emptyText": "Revenez bientôt ou parcourez toute la carte."
+    "emptyText": "Revenez bientôt ou parcourez toute la carte.",
+    "products": "Produits en promotion",
+    "see": "Voir les produits",
+    "daysLeft_one": "Plus que {{count}} jour",
+    "daysLeft_other": "Plus que {{count}} jours",
+    "lastDay": "Dernier jour",
+    "wholeMenu": "Toute la carte"
   },
   "content": {
     "updated": "Mis à jour le {{date}} · version {{version}}",
@@ -509,7 +513,6 @@
     "ctaText": "Commandez en ligne et récupérez sans attendre.",
     "eyebrow": {
       "history": "Du cacao et du grain à votre tasse",
-      "facilities": "L'espace",
       "faq": "Aide"
     }
   },
@@ -1092,16 +1095,22 @@
       "favicon": "Favicon",
       "uploadInImages": "Téléversez-le d'abord dans Images.",
       "none": "Aucun",
-      "heroPoster": "Image de couverture",
-      "heroVideo": "Vidéo de couverture",
-      "heroVideoHint": "Chargée en différé et masquée en mode léger.",
+      "heroPoster": "Image d'en-tête",
+      "heroPosterHint": "Visible en haut des Questions fréquentes.",
+      "heroVideo": "Vidéo de l'intérieur",
+      "heroVideoHint": "Utilisée seulement quand il n'y a pas de tablettes en vente. Non chargée en mode léger.",
       "noVideo": "Sans vidéo",
       "defaultInterior": "Intérieur de nuit (illustration)",
       "defaultFireplace": "Coin cheminée (illustration)",
-      "heroIllustrative": "Indiquer que la couverture est une image d'illustration",
+      "heroIllustrative": "Signaler que la vidéo est une illustration",
       "storyPoster": "Image de l'histoire",
+      "storyPosterHint": "Visible sur l'accueil, dans la partie sur notre histoire.",
+      "homeScene": "La façade du café sur l'accueil",
+      "homeSceneHint": "Elle apparaît presque à la fin de l'accueil, et « Entrer chez ORIGEN » mène à Notre lieu. S'il n'y a pas de tablettes de chocolat en vente, elle apparaît juste après la couverture et le bouton montre l'intérieur avec la vidéo.",
       "palette": "Palette de couleurs",
-      "paletteHint": "Palettes au contraste vérifié pour rester lisibles.",
+      "paletteHint": "Elle change le panneau, Notre histoire, Nous rendre visite, le panier, le paiement, les comptes et les pages d'aide. L'accueil, la carte, les produits, les promotions et Notre lieu ont leurs propres couleurs. Les quatre palettes gardent le texte lisible.",
+      "previewHome": "L'accueil, avec ses propres couleurs.",
+      "previewPalette": "Les pages qui utilisent la palette choisie.",
       "palettes": {
         "espresso": "Espresso",
         "cacao": "Cacao",
@@ -1135,9 +1144,9 @@
       "publish": "Publier les modifications",
       "saved_one": "{{count}} modification publiée.",
       "saved_other": "{{count}} modifications publiées.",
-      "streetScene": "Couverture « depuis la rue » (façade et bouton Localisation)",
+      "streetScene": "Afficher la façade avec les boutons d'entrée et d'adresse",
       "facade": "Vraie photo de la façade",
-      "facadeHint": "Vide = façade illustrée de la marque. Importez la photo de la devanture dans Images (type « Locaux ») puis choisissez-la ici.",
+      "facadeHint": "Remplace la façade dessinée de l'accueil et apparaît sur la fiche de la carte, dans Nous rendre visite. Importez-la d'abord dans Images (type « Locaux »).",
       "ordering": {
         "title": "Commandes en ligne",
         "subtitle": "Contrôlez ici quand le site accepte des commandes. La carte et les informations restent visibles.",

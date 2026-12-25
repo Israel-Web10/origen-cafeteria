@@ -38,7 +38,8 @@ export function Tilt3D({ children, className = '', max = 9, glare = true }: { ch
     <div ref={box} className={className} style={{ perspective: 900 }}>
       <motion.div
         className="relative h-full"
-        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        // Sin preserve-3d: con él, un botón que se mueve al pulsarlo queda a la misma profundidad que la tarjeta y el toque caía a veces en el fondo
+        style={{ rotateX, rotateY }}
         onPointerMove={(e) => {
           if (!isMouse(e)) return;
           const r = e.currentTarget.getBoundingClientRect();

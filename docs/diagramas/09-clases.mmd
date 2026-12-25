@@ -32,6 +32,7 @@ classDiagram
   class Pedido {
     +order_number
     +delivery_type: pickup | delivery
+    +tax_cents
     +total_cents
     +status
     +payment_status
@@ -44,7 +45,7 @@ classDiagram
     +subtotal_cents
   }
   class Pago {
-    +method_type: qr | cash | card
+    +method_type: card | interac | cash | terminal
     +amount_cents
     +status
     +proof_storage_key

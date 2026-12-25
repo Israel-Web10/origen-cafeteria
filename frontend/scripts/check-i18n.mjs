@@ -47,7 +47,7 @@ const DYNAMIC = {
   'currency.types': ['oficial', 'comercial', 'manual'],
   'menu.sorts': ['recommended', 'popular', 'price_asc', 'price_desc', 'newest', 'name'],
   'legal': ['privacy', 'cookies', 'terms', 'refunds', 'orderConditions'],
-  'content.eyebrow': ['history', 'facilities', 'faq'],
+  'content.eyebrow': ['history', 'faq'],
   'admin.period': ['daily', 'weekly', 'monthly', 'quarterly', 'semiannual', 'annual', 'custom'],
   'admin.fields': ['name', 'description', 'ingredients', 'allergens', 'product', 'category'],
   'admin.images.types': ['facility', 'gallery', 'banner', 'hero', 'logo', 'favicon', 'qr'],

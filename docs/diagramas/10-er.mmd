@@ -19,3 +19,8 @@ erDiagram
   products |o--o{ promotions : "promoción"
   categories |o--o{ promotions : "promoción"
   currencies ||--o{ exchange_rates : "tipos de cambio"
+  users |o--o{ chats : "conversa"
+  chats ||--o{ chat_messages : "mensajes"
+  users ||--o{ push_subscriptions : "avisos en el celular"
+  users |o--o{ jobs : "pide reportes"
+  users |o--o{ feedback : "atiende el buzón"

@@ -30,9 +30,10 @@ export function PublicLayout() {
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
 
-  // Páginas con escena de cabecera: la barra flota transparente sobre la imagen
+  // Páginas con escena de cabecera a toda pantalla: la barra flota transparente sobre la imagen.
+  // Carta, Promociones y Nuestro local empiezan en papel (components/anime/Tomo.tsx): ahí la barra va opaca.
   const isHome = location.pathname === '/';
-  const overlay = isHome || ['/carta', '/historia', '/la-cafeteria', '/visitanos', '/promociones', '/preguntas-frecuentes'].some((p) => location.pathname.startsWith(p));
+  const overlay = isHome || ['/historia', '/visitanos', '/preguntas-frecuentes'].some((p) => location.pathname.startsWith(p));
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-clip">

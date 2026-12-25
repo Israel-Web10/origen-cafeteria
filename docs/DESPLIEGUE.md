@@ -2,7 +2,8 @@
 
 > Precios verificados el **2026-11-15** (fuentes al final). Están en la moneda que publica cada proveedor y
 > **sin impuestos ni comisiones bancarias**. Equivalencia en bolivianos con el TCO del BCB de ese día:
-> **Bs 11,67 por USD**. **No se contrató ni activó ningún servicio.** Antes de pagar, vuelve a revisar los
+> **Bs 11,67 por USD**. Los de Render (servidor, base y almacenamiento) y la comisión de Stripe se volvieron a revisar el
+> **2026-12-24** y son los mismos. **No se contrató ningún servicio de pago.** Antes de pagar, vuelve a revisar los
 > precios: cambian. El plan de costos para quienes deciden y pagan resume esta sección.
 
 ## 1. Qué hay que publicar
@@ -33,6 +34,11 @@
   al mes más.
 - **C** cuesta casi lo mismo que B y además **tú haces** las actualizaciones, el firewall, los respaldos y la
   vigilancia. Hetzner, que era más barato, **no acepta hoy pedidos nuevos** de sus planes de entrada.
+
+**Para empezar, la opción B puede ir toda en Render**, como la vista previa de hoy: la API sirve también la web
+(`SERVE_FRONTEND`) y las fotos se guardan en la base (`STORAGE_DRIVER=db`). Cuesta lo mismo y son menos cuentas que
+administrar. Cloudflare Pages y R2 se agregan si crece: el plan Hobby incluye 5 GB de tráfico al mes, unas 8.000 primeras
+visitas al inicio (590 KB cada una, medido el 2026-12-24).
 
 **Recomendación:** **B**. Si un día no alcanza, el siguiente escalón de la API en Render cuesta USD 25 al mes
 (1 CPU, 2 GB).
@@ -77,7 +83,8 @@ Plantilla: `deploy/.env.production.example`. Se cargan en el panel del proveedor
 | `WEB_CONCURRENCY` / `DB_POOL_MAX` | 1 y 10 en Render Starter; en planes con pocas conexiones, `DB_POOL_MAX=5` |
 | `JOBS_WORKER` / `JOBS_DB_POOL_MAX` | La cola de reportes corre sola junto a la API (`JOBS_DB_POOL_MAX`, por defecto 3 conexiones). `JOBS_WORKER=off` solo si la ejecutas aparte con `npm run worker` |
 | `DEMO_MODE` | `false` (o sin definir). `true` es **solo** para la vista previa pública (sección 9) |
-| `SERVE_FRONTEND` / `ALLOW_EPHEMERAL_STORAGE` | Sin definir en el negocio real. Son de la vista previa: la API sirve también la web y acepta perder archivos subidos |
+| `SERVE_FRONTEND` | `../frontend/dist` si la API sirve también la web (todo en Render). Sin definir si la web va en Cloudflare Pages o Nginx |
+| `ALLOW_EPHEMERAL_STORAGE` | Sin definir en el negocio real: acepta perder los archivos subidos |
 
 `CLIENT_URL` sin barra final (`https://www.tu-dominio.com`); si la web se abre con y sin `www`, pon los dos separados
 por coma. La API comprueba al arrancar que sea `https://`, que no sea `localhost` ni el dominio de ejemplo, que

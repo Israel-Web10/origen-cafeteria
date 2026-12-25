@@ -1,0 +1,213 @@
+/* ---------- Páginas interiores: el estilo del inicio, impreso en papel (components/anime/Tomo.tsx) ----------
+   Tinta negra, papel crema y UN solo color por página (data-acento). Las fotos conservan sus colores.
+   Todo cuelga de .tomo80 (la página) o de .tomo-tonos (solo los colores y bordes de lo que vive fuera de ella: encabezado,
+   pie, ventanas y carrito, mientras se está en esas páginas). Las demás páginas y el panel no cambian. */
+.tomo80, .tomo-tonos:not(.anime-tonos) {
+  --tinta: #140a26;
+  --papel: #fff4e0;
+  --blanco: #fffaf0;
+  --arena: #ead9bf;
+  --indigo: #2b1f45;
+  --rosa: #ff5e8a;
+  --naranja: #ffb347;
+  --turquesa: #3ec1d3;
+  --crema: #fff4e0;
+  --c-espresso: 20 10 38;
+  --c-espresso-light: 59 45 87;
+  --c-cream: 255 244 224;
+  --c-cream-dark: 245 231 208;
+  --c-almond: 234 217 191;
+  --c-charcoal: 36 24 58;
+  --c-olive: 59 45 87;
+  --c-olive-dark: 43 31 69;
+  --c-rose: 171 28 62;
+}
+.tomo80[data-acento='naranja'], .tomo-tonos:not(.anime-tonos)[data-acento='naranja'] { --acento: #ffb347; --acento-claro: #ffdca6; --acento-oscuro: #e0763c; --c-gold: 255 179 71; --c-gold-dark: 148 72 14; --c-gold-light: 255 205 130; }
+.tomo80[data-acento='rosa'], .tomo-tonos:not(.anime-tonos)[data-acento='rosa'] { --acento: #ff5e8a; --acento-claro: #ffb3c6; --acento-oscuro: #c93a78; --c-gold: 255 94 138; --c-gold-dark: 171 35 82; --c-gold-light: 255 160 186; }
+.tomo80[data-acento='turquesa'], .tomo-tonos:not(.anime-tonos)[data-acento='turquesa'] { --acento: #3ec1d3; --acento-claro: #b4eaef; --acento-oscuro: #23809f; --c-gold: 62 193 211; --c-gold-dark: 14 102 114; --c-gold-light: 140 224 234; }
+
+.tomo80 { position: relative; background: var(--papel); color: rgb(var(--c-charcoal)); }
+.tomo80 :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+
+/* ---------- Encabezado y pie ---------- */
+.tomo-tonos:not(.anime-tonos) header.fixed { background-color: var(--papel); border-bottom: 3px solid var(--tinta); box-shadow: none; }
+.tomo-tonos:not(.anime-tonos) header.fixed, .tomo-tonos:not(.anime-tonos) header.fixed * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.tomo-tonos:not(.anime-tonos) footer { margin-top: 0; }
+
+/* ---------- Letra de cartel ---------- */
+.tomo80 :is(h1, h2, h3), .tomo-tonos:not(.anime-tonos) [role='dialog'].card h2 { font-family: 'Anton', Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.008em; color: var(--tinta); }
+
+/* ---------- Botones, filtros y campos ---------- */
+.tomo80 :is(.btn, .btn-primary, .btn-gold, .btn-outline), .tomo-tonos:not(.anime-tonos) [role='dialog'].card :is(.btn-primary, .btn-gold) {
+  border: 3px solid var(--tinta); border-radius: 0.4rem; box-shadow: none; font-weight: 800; letter-spacing: 0.01em;
+  transition: transform 0.14s, box-shadow 0.14s, background-color 0.2s, color 0.2s;
+}
+.tomo80 .btn-primary, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .btn-primary { background: var(--tinta); color: var(--papel); }
+.tomo80 .btn-gold, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .btn-gold { background: var(--acento); color: var(--tinta); }
+.tomo80 .btn-outline { background: var(--blanco); color: var(--tinta); }
+@media (hover: hover) {
+  .tomo80 :is(.btn-primary, .btn-gold, .btn-outline):not(:disabled):hover { background: var(--acento); color: var(--tinta); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--tinta); }
+}
+.tomo80 :is(.btn-primary, .btn-gold, .btn-outline):not(:disabled):active { transform: translate(2px, 2px); box-shadow: none; }
+.tomo80 .btn-sm { border-width: 2.5px; }
+.tomo80 .chip, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .chip { border: 2.5px solid var(--tinta); border-radius: 0.4rem; font-weight: 700; padding-block: 0.42rem; }
+.tomo80 .chip-off, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .chip-off { background: var(--blanco); color: var(--tinta); }
+.tomo80 .chip-off:hover { background: var(--arena); }
+.tomo80 .chip-on, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .chip-on { background: var(--acento); color: var(--tinta); }
+.tomo80 .chip:has(input:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.tomo80 .input { border: 2.5px solid var(--tinta); border-radius: 0.4rem; background-color: var(--blanco); color: var(--tinta); }
+.tomo80 .input::placeholder { color: rgb(var(--c-charcoal) / 0.62); }
+.tomo80 .input:focus { border-color: var(--tinta); box-shadow: 0 0 0 3px var(--acento); }
+
+.tomo80 .label, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .label { font-family: 'Inter Variable', ui-sans-serif, system-ui, sans-serif; font-size: 0.92rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--tinta); }
+.tomo80 .font-mono.text-gold-dark, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .font-mono.text-gold-dark { color: var(--tinta); }
+
+/* Los textos secundarios, un punto más oscuros que en el resto de la web: van sobre papel con líneas */
+.tomo80 :is(.text-charcoal\/50, .text-charcoal\/60, .text-charcoal\/70) { color: rgb(var(--c-charcoal) / 0.78); }
+
+/* ---------- Tarjetas: viñetas con contorno y sombra plana ---------- */
+.tomo80 .card { border-radius: 0; background: var(--blanco); border: 3px solid var(--tinta); box-shadow: 6px 6px 0 var(--arena); }
+.tomo80 .product-card { transition: box-shadow 0.25s; }
+.tomo80 .product-card > button { border-bottom: 3px solid var(--tinta); }
+.tomo80 .product-card > button > .left-3 { inset: 0.6rem 0.6rem auto; }
+.tomo80 .product-card h3 { font-size: clamp(1.06rem, 1.6vw, 1.3rem); line-height: 1.16; }
+@media (hover: hover) { .tomo80 .product-card:hover { box-shadow: 6px 6px 0 var(--acento); } }
+.tomo80 .rounded-card { border-radius: 0; }
+.tomo80 .badge, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .badge { border-radius: 0; border: 2px solid var(--tinta); padding: 0.16rem 0.5rem; font-weight: 700; }
+.tomo80 .badge.bg-rose, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .badge.bg-rose { background: var(--acento); color: var(--tinta); }
+.tomo80 .badge.bg-olive, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .badge.bg-olive { background: var(--tinta); color: var(--papel); }
+.tomo80 .badge.bg-gold, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .badge.bg-gold { background: var(--blanco); color: var(--tinta); }
+/* Vista rápida de un producto: la misma viñeta */
+.tomo-tonos:not(.anime-tonos) [role='dialog'].card { border-radius: 0; border: 4px solid var(--tinta); box-shadow: 9px 9px 0 rgb(20 10 38 / 0.55); }
+.tomo-tonos:not(.anime-tonos) [role='dialog'].card [data-product-visual] { border-radius: 0; border: 3px solid var(--tinta); }
+
+/* ---------- Portada: título sobre papel y cuadro dibujado ---------- */
+.portadilla { --alto: clamp(19rem, 48svh, 30rem); --corte: 5.5rem; --marco: 5px; position: relative; isolation: isolate; overflow: hidden; background: var(--papel); border-bottom: 5px solid var(--tinta); }
+.portadilla::before { content: ''; position: absolute; inset: 0; z-index: -2; background: url('/media/anime/tomo/lineas-derecha.svg') center / cover no-repeat; }
+.portadilla-caja { display: flex; align-items: center; min-height: var(--alto); padding-block: 2rem 2.4rem; }
+.portadilla-texto { position: relative; container-type: inline-size; width: 45%; }
+.portadilla-espera :is(.portadilla-texto, .portadilla-capa:not(:first-child)) { visibility: hidden; }
+.portadilla-cuadro { position: absolute; inset: 0 0 0 46%; z-index: -1; }
+.portadilla-cuadro::before { content: ''; position: absolute; inset: 0 0 0 calc(var(--marco) * -1.35); background: var(--tinta); clip-path: polygon(var(--corte) 0, 100% 0, 100% 100%, 0 100%); }
+.portadilla-lienzo { position: absolute; inset: 0; overflow: hidden; container-type: size; background: var(--acento-claro); clip-path: polygon(var(--corte) 0, 100% 0, 100% 100%, 0 100%); }
+.portadilla-capa { position: absolute; inset: 0; will-change: transform; }
+/* La lámina cubre siempre el cuadro; si sobra alto, se recorta más por arriba o por abajo según --foco */
+.portadilla-lamina { --w: max(100cqw, 160cqh); position: absolute; width: var(--w); aspect-ratio: 1.6; left: calc((100cqw - var(--w)) * var(--foco-x, 0.5)); top: calc((100cqh - var(--w) / 1.6) * var(--foco, 0.5)); }
+.portadilla-lamina > img { display: block; width: 100%; height: 100%; max-width: none; user-select: none; }
+.tomo80 .titulo80 { transform: skewX(-5deg); font-size: min(clamp(3.4rem, 7.6vw, 7.8rem), calc(100cqw / (var(--largo) * 0.49))); line-height: 1.06; margin: 0; padding-right: 0.08em; }
+/* Tinta y, corrida, la segunda pasada de color: como una impresión a dos tintas mal ajustada */
+.tomo80 .renglon { color: var(--tinta); -webkit-text-stroke: 0; text-shadow: 0.022em 0.026em 0 var(--papel), 0.056em 0.064em 0 var(--acento); }
+.portadilla-bajada { margin-top: 0.9rem; max-width: 32rem; font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.5; color: rgb(var(--c-charcoal) / 0.86); }
+/* La letra del título es más alta que su renglón: sin z-index se queda con los toques de medio enlace */
+.portadilla-volver { position: relative; z-index: 1; display: inline-block; margin-bottom: 0.7rem; padding-block: 0.2rem; font-size: 0.95rem; font-weight: 700; color: var(--tinta); text-decoration: underline; text-decoration-color: var(--acento); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.portadilla-volver:hover { text-decoration-color: var(--tinta); }
+@media (max-width: 767px) {
+  .portadilla { --corte: 2.4rem; }
+  .portadilla-cuadro { position: relative; inset: auto; height: clamp(12.5rem, 27svh, 17rem); }
+  .portadilla-cuadro::before { inset: 0 0 calc(var(--marco) * -1); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--corte)), 0 100%); }
+  .portadilla-lienzo { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--corte)), 0 100%); }
+  .portadilla-caja { min-height: 0; padding-block: 0.9rem 1.6rem; }
+  .portadilla-texto { width: 100%; }
+  .portadilla::before { background-image: url('/media/anime/tomo/lineas-centro.svg'); background-position: 50% 0; }
+  .tomo80 .titulo80 { font-size: min(4.6rem, calc(100cqw / (var(--largo) * 0.49))); }
+}
+
+/* Entrada: el fondo ya está y las cosas suben a su sitio */
+.portadilla-capa:nth-child(2) > .portadilla-lamina { animation: monta80 0.75s cubic-bezier(0.2, 0.9, 0.25, 1) both; --sube: 7%; }
+.portadilla-capa:nth-child(3) > .portadilla-lamina { animation: monta80 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) 0.05s both; --sube: 13%; }
+@keyframes monta80 { from { translate: 0 var(--sube); } }
+
+/* Portada de una categoría: su foto en una viñeta torcida y, encima, su dibujo */
+.portadilla-foto { --m: clamp(5px, 1cqw, 10px); --t: clamp(3px, 0.6cqw, 5px); position: absolute; left: 14%; top: 18%; width: 46%; aspect-ratio: 4 / 3; border: var(--m) solid var(--blanco); outline: var(--t) solid var(--tinta); box-shadow: calc(var(--t) * 3) calc(var(--t) * 3) 0 var(--t) var(--tinta); rotate: -5deg; }
+.portadilla-foto img { width: 100%; height: 100%; object-fit: cover; }
+.portadilla-lamina > .portadilla-figura { position: absolute; right: 9%; top: 25%; width: 44%; height: auto; }
+.portadilla-lamina > .portadilla-figura-sola { right: 26%; top: 11%; width: 48%; }
+/* Los granos flotan despacio delante de la escena */
+.portadilla-lamina.flota80 { animation: flota80 9s ease-in-out infinite alternate; }
+@keyframes flota80 { from { translate: 0 -0.7%; rotate: -0.5deg; } to { translate: 0 1.1%; rotate: 0.7deg; } }
+
+/* ---------- Título de sección sobre el mostrador ---------- */
+.mostrador { position: relative; display: flex; align-items: flex-end; flex-wrap: wrap; column-gap: 1.25rem; padding-bottom: 0.7rem; margin-bottom: 2rem; }
+.mostrador::after { content: ''; position: absolute; inset: auto 0 -10px; height: 14px; border: 4px solid var(--tinta); border-width: 4px 0 2px; background: var(--arena); }
+.mostrador-dibujo { width: clamp(4.6rem, 9vw, 7.4rem); margin-bottom: -1.15rem; margin-left: -0.35rem; }
+.tomo80 .mostrador-titulo { flex: 1 1 0; min-width: min-content; font-size: clamp(1.9rem, 4.4vw, 3.3rem); line-height: 1.08; }
+.mostrador-enlace { font-size: 0.95rem; font-weight: 700; color: var(--tinta); text-decoration: underline; text-decoration-color: var(--acento); text-decoration-thickness: 3px; text-underline-offset: 5px; padding-block: 0.35rem; }
+.mostrador-enlace:hover { text-decoration-color: var(--tinta); }
+
+/* ---------- Ficha de producto ---------- */
+/* La foto va al natural; detrás, líneas de velocidad en papel que apuntan a ella */
+.producto80 { position: relative; isolation: isolate; }
+.producto80::before { content: ''; position: absolute; inset: 0 0 auto; height: 54rem; max-height: 100%; z-index: -1; background: url('/media/anime/tomo/lineas-izquierda.svg') 50% 0 / cover no-repeat; -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+@media (max-width: 767px) { .producto80::before { height: 34rem; background-image: url('/media/anime/tomo/lineas-centro.svg'); } }
+.producto80-marco { border: 4px solid var(--tinta); box-shadow: 10px 10px 0 var(--acento); }
+.producto80-datos { position: relative; container-type: inline-size; }
+.tomo80 .producto80-datos .titulo80 { margin: 0.9rem 0 1.1rem; font-size: min(clamp(2.8rem, 5vw, 4.7rem), calc(100cqw / (var(--largo) * 0.49))); }
+.tomo80 .cantidad, .tomo-tonos:not(.anime-tonos) [role='dialog'].card .cantidad { border: 2.5px solid var(--tinta); border-radius: 0.4rem; background: var(--blanco); }
+
+/* ---------- Promociones: boletos recortables ---------- */
+.portadilla-promos { --foco: 0.32; }
+.cupon { --talon: clamp(8.5rem, 27%, 15rem); --r: 0.95rem; position: relative; display: grid; grid-template-columns: var(--talon) 1fr; background: var(--blanco); border: 4px solid var(--tinta); box-shadow: 8px 8px 0 var(--arena); }
+.cupon-valor { display: flex; align-items: center; justify-content: center; padding: 1.5rem 0.6rem; background: var(--acento); border-right: 4px dashed var(--tinta); font: 400 clamp(2.5rem, 5.4vw, 4.9rem)/1 'Anton', Impact, sans-serif; text-transform: uppercase; text-align: center; color: var(--tinta); }
+.cupon-datos { display: flex; flex-direction: column; min-width: 0; padding: 1.4rem 1.5rem 1.6rem 1.7rem; }
+.tomo80 .cupon-nombre { font-size: clamp(1.7rem, 3vw, 2.6rem); line-height: 1.1; }
+.cupon-fecha { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin-top: 0.75rem; font-size: 0.92rem; }
+.cupon-quedan { padding: 0.1rem 0.5rem; border: 2px solid var(--tinta); color: var(--tinta); }
+/* Muescas del corte: medio círculo de papel arriba y abajo */
+.cupon::before, .cupon::after { content: ''; position: absolute; left: calc(var(--talon) - var(--r) - 2px); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border: 4px solid var(--tinta); border-radius: 50%; background: var(--papel); }
+.cupon::before { top: calc(var(--r) * -1 - 4px); clip-path: inset(50% -4px -4px); }
+.cupon::after { bottom: calc(var(--r) * -1 - 4px); clip-path: inset(-4px -4px 50%); }
+@media (max-width: 479px) {
+  .cupon { grid-template-columns: 1fr; }
+  .cupon-valor { padding: 1rem; border-right: 0; border-bottom: 4px dashed var(--tinta); font-size: 3.6rem; }
+  .cupon::before, .cupon::after { left: auto; top: 5.6rem; bottom: auto; translate: 0 calc(-50% + 2px); }
+  .cupon::before { left: calc(var(--r) * -1 - 4px); clip-path: inset(-4px -4px -4px 50%); }
+  .cupon::after { right: calc(var(--r) * -1 - 4px); clip-path: inset(-4px 50% -4px -4px); }
+}
+
+/* ---------- Nuestro local ---------- */
+.portadilla-local { --alto: clamp(20rem, 56svh, 35rem); --foco: 0.7; }
+/* Lámparas colgadas del borde de arriba, que se mecen apenas */
+.lampara80 { position: absolute; top: 0; width: 12.5%; margin-left: -6.25%; transform-origin: 50% 0; animation: cuelga80 5s ease-in-out infinite alternate; }
+.lampara80 img { display: block; width: 100%; height: auto; }
+@keyframes cuelga80 { from { rotate: -1.7deg; } to { rotate: 1.7deg; } }
+.tomo80 .prosa80 { font-size: 1.06rem; }
+.tomo80 .prosa80 > p:first-child { font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.45; font-weight: 500; color: var(--tinta); text-wrap: pretty; }
+.tomo80 .prosa80 p, .tomo80 .prosa80 ul { color: rgb(var(--c-charcoal) / 0.88); }
+.tomo80 .prosa80 h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.12; margin: 2.2rem 0 0.9rem; }
+.tomo80 .prosa80 h3 { font-size: 1.45rem; }
+.tomo80 .prosa80 ul { list-style: none; padding-left: 0; }
+.tomo80 .prosa80 li { position: relative; padding: 0.4rem 0 0.4rem 1.9rem; }
+.tomo80 .prosa80 li::before { content: ''; position: absolute; left: 0.1rem; top: 0.78rem; width: 0.8rem; height: 0.8rem; background: var(--acento); border: 2.5px solid var(--tinta); rotate: 45deg; }
+.tomo80 .prosa80 blockquote { border: 3px solid var(--tinta); border-radius: 0; background: var(--blanco); }
+/* Fotos en viñetas: el corte en diagonal lo hace clip-path; el contorno es la viñeta de tinta que queda debajo */
+.tira80 { --calle: 0.75rem; --corte: clamp(1.6rem, 5vw, 4.4rem); --linea: 4px; display: grid; gap: var(--calle); }
+.tira80-fila { display: grid; height: clamp(11rem, 27vw, 21rem); }
+.tira80-ancha { height: clamp(13rem, 36vw, 28rem); }
+.tira80-der { grid-template-columns: 58fr 42fr; }
+.tira80-izq { grid-template-columns: 42fr 58fr; }
+.tira80-vineta { position: relative; display: block; background: var(--tinta); clip-path: var(--forma); }
+.tira80-foto { position: absolute; inset: var(--linea); overflow: hidden; clip-path: var(--forma); }
+.tira80-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.2, 1); }
+@media (hover: hover) { .tira80-vineta:hover img { transform: scale(1.04); } }
+.tira80-vineta:focus-visible { outline: 0; background: var(--acento); --linea: 7px; }
+.tira80-der > :nth-child(1) { --forma: polygon(0 0, 100% 0, calc(100% - var(--corte)) 100%, 0 100%); }
+.tira80-der > :nth-child(2) { --forma: polygon(var(--corte) 0, 100% 0, 100% 100%, 0 100%); margin-left: calc(var(--calle) - var(--corte)); }
+.tira80-izq > :nth-child(1) { --forma: polygon(0 0, calc(100% - var(--corte)) 0, 100% 100%, 0 100%); }
+.tira80-izq > :nth-child(2) { --forma: polygon(0 0, 100% 0, 100% 100%, var(--corte) 100%); margin-left: calc(var(--calle) - var(--corte)); }
+.tira80-nota { position: absolute; left: 0; bottom: 0; padding: 0.2rem 0.6rem; background: var(--tinta); color: var(--papel); font-size: 0.72rem; }
+.tira80-izq > :nth-child(2) .tira80-nota { left: auto; right: 0; }
+
+/* ---------- Barra de filtros ---------- */
+.filtros80 { background: var(--papel); border-bottom: 3px solid var(--tinta); }
+
+/* ---------- Cinta de tinta antes del pie ---------- */
+.cinta-tomo { margin: 3.5rem -1rem 1.4vw; background: var(--tinta); color: var(--papel); border: 0; box-shadow: 0 -7px 0 var(--acento), 0 calc(3vw + 0.5rem) 0 var(--tinta); } /* la segunda sombra une la cinta con el pie */
+.cinta-tomo b { color: var(--acento); -webkit-text-stroke: 0; }
+
+/* ---------- Grano y líneas de barrido, a menos de la mitad que en el inicio ---------- */
+.vhs-suave .vhs-grano { opacity: 0.26; }
+.vhs-suave .vhs-lineas { background: repeating-linear-gradient(180deg, rgb(20 10 38 / 0.032) 0 1px, transparent 1px 3px); }
+
+/* ---------- Movimiento reducido o modo ligero ---------- */
+[data-lite='true'] :is(.portadilla-lamina, .lampara80) { animation: none !important; }
+@media print { .portadilla-cuadro, .cinta-tomo { display: none; } }

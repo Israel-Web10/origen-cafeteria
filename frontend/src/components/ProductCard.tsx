@@ -209,7 +209,7 @@ export function AddToCartForm({ product, onAdded }: { product: Product; onAdded?
       )}
       <PriceTag product={product} variant={variant} size="lg" />
       <div className="flex items-center gap-3">
-        <div className="inline-flex items-center rounded-full border border-espresso/15 bg-white" role="group" aria-label={t('product.quantity')}>
+        <div className="cantidad inline-flex items-center rounded-full border border-espresso/15 bg-white" role="group" aria-label={t('product.quantity')}>
           <button className="w-10 h-10 rounded-full hover:bg-espresso/5" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={t('cart.decrease', { name: '' })}>−</button>
           <span className="w-8 text-center tabular-nums" aria-live="polite">{qty}</span>
           <button className="w-10 h-10 rounded-full hover:bg-espresso/5" onClick={() => setQty((q) => Math.min(max, q + 1))} aria-label={t('cart.increase', { name: '' })}>+</button>

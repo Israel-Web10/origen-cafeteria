@@ -23,7 +23,7 @@ Visitante ─▶ Nginx ─────────────▶ Node (N proces
 | Límites por acción | Login, pedidos, seguimiento, subidas y reportes con límites propios: por IP, por cliente (pedidos) y por intentos fallidos (ver abajo) | `backend/src/middleware/rateLimits.js` |
 | Pool de BD | `DB_POOL_MAX` conexiones por proceso; tiempo máximo por consulta (`DB_STATEMENT_TIMEOUT_MS`) | `backend/src/config/db.js` |
 | **Cola de trabajos** | Los reportes PDF/Excel se generan en un **proceso aparte** (cola en PostgreSQL con `FOR UPDATE SKIP LOCKED` y aviso inmediato con `LISTEN/NOTIFY`). Un Excel anual bloqueaba la API 1,1–1,6 s y un PDF grande usaba 7–11 s de CPU: ahora la API responde en milisegundos mientras tanto. Dos pedidos iguales en curso comparten el mismo trabajo; si el proceso cae, el trabajo vuelve a la cola | `backend/src/jobs/`, `services/jobService.js` |
-| Peticiones duplicadas | El navegador comparte las lecturas idénticas en curso y recuerda 20 s las públicas: la portada pasó de 12 a 6 llamadas y volver a ella no hace ninguna | `frontend/src/services/api.ts` |
+| Peticiones duplicadas | El navegador comparte las lecturas idénticas en curso y recuerda 20 s las públicas: la primera visita al inicio hace 7 llamadas, y volver a él antes de 20 s, 1 (medido el 2026-12-24) | `frontend/src/services/api.ts` |
 | Memoria del panel | Los cálculos lentos del dashboard (proyección, inventario, días) se recuerdan 5 min y el resumen 30 s | `services/analyticsService.js` |
 
 ## Configuración recomendada
@@ -61,7 +61,16 @@ Si aun así aparecen 429 legítimos en la hora pico, se sube `RATE_LIMIT_GENERAL
 En Nginx (`deploy/nginx/origen.conf`) el máximo de conexiones simultáneas por IP pasó de 40 a 150 por
 la misma razón: con HTTP/2 cada celular usa una conexión.
 
-## Medición con `npm run test:load` (2026-11-15, v2.5)
+## Medición con `npm run test:load` (2026-12-24, v3.0)
+
+| Escenario | Resultado |
+|---|---|
+| 1000 personas a la vez navegando y pidiendo, con el cajero y el gerente en el panel (1 proceso) | 21.585 peticiones, 0 errores, 0 bloqueos; p95 de 10 a 15 ms al navegar y 113 ms al pedir |
+| 40 clientes en el Wi-Fi del local (una sola IP) | 0 bloqueos |
+| 300 compras simultáneas con existencias para 200 | Exactamente 200 aceptadas, existencias en 0 |
+| 50 cajas creando pedidos sin pausa, 15 s | 2.149 pedidos, 140 por segundo, 0 errores |
+
+## Medición anterior (2026-11-15, v2.5)
 
 | Escenario | Resultado |
 |---|---|

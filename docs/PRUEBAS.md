@@ -8,9 +8,9 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 
 | Área | Comando / método | Resultado |
 |---|---|---|
-| Backend: unitarias + integración HTTP | `cd backend && npm test` | **56/56 OK** (2026-11-30): incluye cola de reportes, modo demostración de solo lectura, bloqueo de cuenta simultáneo, filtros de fechas, qué ve Google y la pausa de pedidos / cierre por horario |
+| Backend: unitarias + integración HTTP | `cd backend && npm test` | **67/67 OK** (2026-12-24): incluye impuestos de Canadá, aviso firmado de Stripe, chat y buzón, verificación en dos pasos, cola de reportes, modo demostración de solo lectura, bloqueo de cuenta simultáneo y la pausa de pedidos / cierre por horario |
 | Backend: lint | `npm run lint` | **0 problemas** |
-| Frontend: traducciones | `npm run check:i18n` | **OK** — 817 claves usadas, 927 por idioma, es/en/fr idénticos (2026-11-30) |
+| Frontend: traducciones | `npm run check:i18n` | **OK** — 1042 claves usadas, 1228 por idioma, es/en/fr idénticos (2026-12-24) |
 | Frontend: TypeScript | `npm run typecheck` | **0 errores** |
 | Frontend: lint | `npm run lint` | **0 problemas** |
 | Frontend: build | `npm run build` | **OK** (ver tamaños) |
@@ -33,6 +33,33 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 | Modo demostración en navegador | Login → "Entrar a la demostración" | Panel con datos; cambios → 403; comprobantes → 403; reporte Excel anual por la cola (365 filas) generado y descargado |
 | Roles de mínimo privilegio | `database/roles.sql` + migraciones | **Permisos correctos** |
 | Dependencias | `npm audit` | Ver [SEGURIDAD.md](SEGURIDAD.md) |
+
+## Revisión del 2026-12-24 (v3.0, estilo de los 80 y panel al día)
+
+Con la web compilada como en Render (un solo servicio) y datos de prueba, en Chrome a 1440×900 y a 390×844 táctil.
+
+| Qué | Resultado |
+|---|---|
+| 41 páginas (20 públicas, 2 de cuenta y 19 del panel) en los dos tamaños | Sin errores en la consola, sin desbordes y sin fotos rotas |
+| Páginas que no debían cambiar, comparadas punto por punto con la versión publicada | *Nuestra historia*, *Visítanos*, inicio, inicio de sesión, carrito, pago, seguimiento, cuentas, ayuda y legales: iguales. Las 16 pantallas de trabajo del panel, también, salvo dos interruptores corregidos en el celular |
+| Uso real con ratón, toques y teclado escrito | Categorías, búsqueda, orden, filtros, vista rápida con opciones, sumar y quitar en el carrito, fotos en grande y una compra completa con descuento: bien en los dos tamaños |
+| Toques en «Agregar» en el celular | Antes se perdían 26 de 66 (y 7 de 40 clics con ratón). Corregido: 0 |
+| Movimiento reducido y modo ligero | Nada se mueve solo; las capas van con la página; GSAP y Lenis no se descargan. En la presentación queda un fundido corto al cambiar de diapositiva |
+| Teclado | Cada parada tiene marca visible y queda a la vista |
+| Inglés y francés | Sin claves sin traducir ni desbordes |
+| Peso de la primera visita al inicio (gzip) | 593 KB en 41 archivos, de ellos 308 KB de código. 7 peticiones a la API; al volver, 1 |
+| Reporte Excel de un año (43.327 filas) mientras se usa la carta | 2,2 s en su propio proceso; la carta siguió respondiendo en 7 ms como máximo |
+
+Carga con `npm run test:load -- --users 1000 --duration 60 --wifi 40` (1 proceso, la misma PC, base de 47.530 pedidos):
+
+| Fase | Resultado |
+|---|---|
+| 1000 personas a la vez | 21.585 peticiones, **0 errores y 0 bloqueos**; p95 de 10 a 15 ms al navegar y 113 ms al pedir |
+| 300 compras simultáneas con existencias para 200 | **200 aceptadas, 100 rechazadas, existencias en 0** |
+| 50 cajas pidiendo sin pausa, 15 s | 2.149 pedidos, 140 por segundo, 0 errores |
+| 40 clientes en una sola IP | 0 bloqueos |
+
+No se midió en el servidor gratuito de Render ni con celulares reales.
 
 ## Pruebas automatizadas del backend (`backend/tests/`)
 

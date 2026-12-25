@@ -8,14 +8,14 @@ sequenceDiagram
   participant DB as PostgreSQL
   C->>W: Confirma el pedido
   W->>A: POST /api/v1/orders + Idempotency-Key
-  A->>A: Límite de pedidos por IP
+  A->>A: Límite de pedidos por cliente y por IP
   A->>V: Validar cuerpo (campos desconocidos = error)
   V-->>A: Datos limpios y tipados
   A->>S: Crear pedido
   S->>DB: BEGIN
   S->>DB: ¿Ya existe un pedido con esa clave?
   S->>DB: Bloquear productos (FOR UPDATE, por id)
-  S->>S: Calcular precios, promociones y envío
+  S->>S: Calcular precios, promociones, envío e impuestos
   S->>DB: INSERT pedido y líneas
   S->>DB: Descontar stock e insumos (movimientos)
   S->>DB: COMMIT

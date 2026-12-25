@@ -1,9 +1,18 @@
 flowchart LR
-  U["📱💻 Clientes y gerente"] -->|HTTPS| V["Vercel / Cloudflare Pages<br/>frontend estático (CDN)<br/>reescribe /api"]
-  V -->|/api/v1| R["Render<br/>API Node (procesos)<br/>salud /api/v1/health"]
-  R -->|SSL| P[("PostgreSQL gestionado<br/>Render Postgres o Neon<br/>respaldos")]
-  R --> R2[("Cloudflare R2<br/>imágenes")]
-  GH["GitHub<br/>repositorio"] --> CI["GitHub Actions<br/>pruebas · lint · build · secretos"]
-  CI -->|"verde ✔"| R
-  CI -->|"verde ✔"| V
-  MON["Monitor externo"] -.->|cada minuto| R
+  U["Clientes y gerente<br/>celular o computadora"] -->|HTTPS| R
+  GH["GitHub<br/>repositorio"] --> CI["GitHub Actions<br/>pruebas · lint<br/>compilación · secretos"]
+  CI -->|"en verde: se<br/>publica a mano"| R
+  subgraph HOY["Hoy: vista previa gratuita en Render (Virginia)"]
+    R["Un servicio web con Node.js 22<br/>web y API en un proceso<br/>cola de reportes en otro"]
+    P[("PostgreSQL 18<br/>pedidos, fotos y comprobantes<br/>vence el 30-dic-2026")]
+  end
+  R --> P
+  subgraph PLAN["Plan para abrir al público, todavía sin hacer"]
+    RP["Servicio de pago<br/>siempre encendido"]:::plan
+    PP[("PostgreSQL de pago<br/>restaura los últimos 3 días")]:::plan
+    EX["Dominio propio<br/>Stripe de la empresa"]:::plan
+    CF["Si crece: Cloudflare Pages para<br/>la web y R2 para las fotos"]:::plan
+  end
+  P -.-> RP & PP & EX & CF
+  classDef plan fill:#FFFFFF,stroke:#9A8C7C,stroke-dasharray:6 4,color:#2A1A12
+  style PLAN fill:#FFFFFF,stroke:#9A8C7C,stroke-dasharray:6 4

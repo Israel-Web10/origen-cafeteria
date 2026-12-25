@@ -132,7 +132,6 @@
     }
   },
   "menu": {
-    "eyebrow": "La carta",
     "title": "Nuestra carta",
     "subtitle": "Chocolates, cafés y repostería preparados al momento.",
     "categories": "Categorías",
@@ -496,11 +495,16 @@
     "timezone": "Horarios en la zona horaria {{tz}}."
   },
   "promos": {
-    "eyebrow": "Ofertas",
     "title": "Promociones",
     "subtitle": "Descuentos vigentes aplicados automáticamente al pagar.",
     "emptyTitle": "No hay promociones vigentes",
-    "emptyText": "Vuelve pronto o explora la carta completa."
+    "emptyText": "Vuelve pronto o explora la carta completa.",
+    "products": "Productos en promoción",
+    "see": "Ver productos",
+    "daysLeft_one": "Queda {{count}} día",
+    "daysLeft_other": "Quedan {{count}} días",
+    "lastDay": "Último día",
+    "wholeMenu": "Toda la carta"
   },
   "content": {
     "updated": "Actualizado el {{date}} · versión {{version}}",
@@ -509,7 +513,6 @@
     "ctaText": "Pide en línea y recoge sin esperar.",
     "eyebrow": {
       "history": "Del cacao y el grano a tu taza",
-      "facilities": "El espacio",
       "faq": "Ayuda"
     }
   },
@@ -1092,16 +1095,22 @@
       "favicon": "Favicon",
       "uploadInImages": "Súbelo antes en Imágenes.",
       "none": "Ninguno",
-      "heroPoster": "Imagen de portada",
-      "heroVideo": "Video de portada",
-      "heroVideoHint": "Se carga en diferido y no se muestra en modo ligero.",
+      "heroPoster": "Imagen de cabecera",
+      "heroPosterHint": "Se ve en la cabecera de Preguntas frecuentes.",
+      "heroVideo": "Video del interior",
+      "heroVideoHint": "Solo se usa cuando no hay tabletas a la venta. No se carga en modo ligero.",
       "noVideo": "Sin video",
       "defaultInterior": "Interior nocturno (ilustrativo)",
       "defaultFireplace": "Rincón con chimenea (ilustrativo)",
-      "heroIllustrative": "Marcar la portada como imagen ilustrativa",
+      "heroIllustrative": "Avisar que el video es ilustrativo",
       "storyPoster": "Imagen de la historia",
+      "storyPosterHint": "Se ve en el inicio, en la parte de nuestra historia.",
+      "homeScene": "La fachada del local en el inicio",
+      "homeSceneHint": "Sale casi al final del inicio, y «Entrar a ORIGEN» lleva a Nuestro local. Si no hay tabletas de chocolate a la venta, sale justo después de la portada y el botón muestra el interior con el video.",
       "palette": "Paleta de colores",
-      "paletteHint": "Paletas con contraste verificado para mantener la legibilidad.",
+      "paletteHint": "Cambia el panel, Nuestra historia, Visítanos, el carrito, el pago, las cuentas y las páginas de ayuda. El inicio, la carta, los productos, las promociones y Nuestro local tienen colores propios. Las cuatro paletas mantienen el texto legible.",
+      "previewHome": "El inicio, con sus colores propios.",
+      "previewPalette": "Las páginas que usan la paleta elegida.",
       "palettes": {
         "espresso": "Espresso",
         "cacao": "Cacao",
@@ -1135,9 +1144,9 @@
       "publish": "Publicar cambios",
       "saved_one": "{{count}} cambio publicado.",
       "saved_other": "{{count}} cambios publicados.",
-      "streetScene": "Portada «desde la calle» (fachada y botón Ubicación)",
+      "streetScene": "Mostrar la fachada con los botones de entrar y de ubicación",
       "facade": "Foto real de la fachada",
-      "facadeHint": "Vacío = fachada ilustrada de la marca. Sube la foto del frente del local en Imágenes (tipo «Instalaciones») y elígela aquí.",
+      "facadeHint": "Reemplaza la fachada dibujada del inicio y sale en la ficha del mapa de Visítanos. Súbela antes en Imágenes (tipo «Instalaciones»).",
       "ordering": {
         "title": "Pedidos en línea",
         "subtitle": "Controla desde aquí cuándo la web acepta pedidos. La carta y la información siguen visibles.",

@@ -1,0 +1,17 @@
+stateDiagram-v2
+  direction LR
+  state "Mira el correo" as mirar
+  state "Se tapa los ojos" as taparse
+  state "Celebra" as celebrar
+  state "Se pone triste" as triste
+  [*] --> mirar
+  mirar --> taparse: escribe la contraseña<br/>o el código
+  taparse --> mirar: vuelve al correo o<br/>sale de la contraseña
+  mirar --> celebrar: acceso correcto
+  taparse --> celebrar: acceso correcto
+  mirar --> triste: acceso fallido
+  taparse --> triste: acceso fallido
+  triste --> mirar: corrige el correo
+  triste --> taparse: escribe otra vez<br/>la contraseña
+  triste --> celebrar: acceso correcto
+  celebrar --> [*]: entra en su cuenta

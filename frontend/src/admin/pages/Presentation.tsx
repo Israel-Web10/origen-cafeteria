@@ -2,9 +2,13 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { PageHeader } from '../ui';
-import { showcase, type ShotId, type Slide } from '../showcaseContent';
+import { showcase, type ShotId, type Slide, type StylePage } from '../showcaseContent';
 import type { NodeId } from '../archModel';
+import type { BearState } from '../../lib/bearMachine';
+import { useCalmMotion } from '../../context/ConfigContext';
 import { LogoMark } from '../../components/Brand';
+import { LoginBear } from '../../components/LoginBear';
+import { StyleScene } from '../components/StyleScene';
 
 const Cup3D = lazy(() => import('../../components/Cup3D'));
 const Architecture3D = lazy(() => import('../components/Architecture3D'));
@@ -17,6 +21,8 @@ const SHOT_SRC: Record<ShotId, string> = {
 };
 const CYCLE: ShotId[] = ['portada', 'carta', 'producto', 'carrito', 'pago', 'pedido', 'panel'];
 const GALLERY: ShotId[] = ['carta', 'pago', 'pedido', 'panel'];
+const STYLE_PAGES: StylePage[] = ['inicio', 'carta', 'promos', 'local'];
+const BEAR_STATES: BearState[] = ['mirar', 'taparse', 'celebrar', 'triste'];
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -103,7 +109,7 @@ export function Presentation() {
               <SlideList slide={slide} full={full} />
             </div>
             <div className={`relative h-full min-h-0 ${slide.visual === 'cost' ? 'hidden md:block' : ''}`}>
-              <Visual slide={slide} archNodes={archNodes} full={full} shots={p.shots} />
+              <Visual slide={slide} archNodes={archNodes} zone={c.arch.zone} full={full} shots={p.shots} />
             </div>
           </motion.div>
         </AnimatePresence>
@@ -205,7 +211,28 @@ function CyclingPhone({ shots }: { shots: Record<ShotId, string> }) {
   );
 }
 
-function Visual({ slide, archNodes, full, shots }: { slide: Slide; archNodes: { id: NodeId; label: string; sub: string }[]; full: boolean; shots: Record<ShotId, string> }) {
+/** Página de tebeo con las cuatro portadas y, asomado al borde, el osito cambiando de estado. */
+function StylePages() {
+  const calm = useCalmMotion();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (calm) { setI(0); return; }
+    const id = setInterval(() => setI((n) => (n + 1) % BEAR_STATES.length), 2600);
+    return () => clearInterval(id);
+  }, [calm]);
+  return (
+    <div className="absolute inset-0 [container-type:size]" aria-hidden="true">
+      <div className="h-full mx-auto flex flex-col justify-center w-[min(100cqw,110cqh)] [&_.osito]:[--ancho:min(38cqw,45cqh)] [&_.osito-lugar]:!left-[calc(50%-var(--ancho)/2)]">
+        <LoginBear state={BEAR_STATES[i]} gaze={null} />
+        <div className="relative grid grid-cols-2 gap-1.5 sm:gap-2 bg-[#fff4e0] p-1.5 sm:p-2">
+          {STYLE_PAGES.map((id) => <StyleScene key={id} page={id} className="aspect-[16/10] border-2 border-[#140a26]" />)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Visual({ slide, archNodes, zone, full, shots }: { slide: Slide; archNodes: { id: NodeId; label: string; sub: string }[]; zone: string; full: boolean; shots: Record<ShotId, string> }) {
   const { t } = useTranslation();
   switch (slide.visual) {
     case 'cup':
@@ -213,20 +240,28 @@ function Visual({ slide, archNodes, full, shots }: { slide: Slide; archNodes: { 
     case 'arch':
       return (
         <div className="absolute inset-0 rounded-2xl overflow-hidden border border-cream/10">
-          <Suspense fallback={null}><Architecture3D nodes={archNodes} selected={null} onSelect={() => {}} flow={null} className="h-full" /></Suspense>
+          <Suspense fallback={null}><Architecture3D nodes={archNodes} zone={zone} selected={null} onSelect={() => {}} flow={null} className="h-full" /></Suspense>
         </div>
       );
-    case 'cost':
+    case 'style':
+      return <StylePages />;
+    case 'cost': {
+      const [main, ...rest] = slide.figures ?? [];
       return (
         <div className="absolute inset-0 grid place-items-center">
           <div className="text-center">
-            <p className={`font-display text-gold-light tabular-nums ${full ? 'text-8xl' : 'text-6xl lg:text-7xl'}`}>{slide.figures?.[0][0]}</p>
-            <p className="text-cream/70 mt-2">{slide.figures?.[0][1]}</p>
-            <p className="font-display text-3xl text-cream mt-8">{slide.figures?.[1][0]}</p>
-            <p className="text-cream/60 text-sm">{slide.figures?.[1][1]}</p>
+            <p className={`font-display text-gold-light tabular-nums ${full ? 'text-8xl' : 'text-6xl lg:text-7xl'}`}>{main?.[0]}</p>
+            <p className="text-cream/70 mt-2">{main?.[1]}</p>
+            {rest.map(([value, label]) => (
+              <div key={label} className="mt-6">
+                <p className="font-display text-3xl text-cream">{value}</p>
+                <p className="text-cream/60 text-sm">{label}</p>
+              </div>
+            ))}
           </div>
         </div>
       );
+    }
     case 'phone':
       return <CyclingPhone shots={shots} />;
     case 'gallery': {
