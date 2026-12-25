@@ -1,0 +1,29 @@
+flowchart TB
+  subgraph NAV["Navegador"]
+    direction LR
+    WEB["Web pública<br/>React · TypeScript · Framer Motion"]
+    ART["Estilo de los 80<br/>dibujos SVG propios · osito<br/>GSAP ScrollTrigger · Lenis"]
+    ADM["Panel del gerente<br/>(se descarga solo al entrar)<br/>modelo 3D con three.js"]
+    PWA["App instalable<br/>service worker · avisos"]
+  end
+  subgraph SRV["Un solo servicio en Render"]
+    ST["Web compilada con Vite"]
+    subgraph API["API (Node.js + Express)"]
+      MW["Middleware<br/>helmet · CORS · límites · micro-caché · JWT · zod"]
+      RT["Rutas<br/>auth · catálogo · pedidos · pagos · inventario · chat<br/>analítica · reportes · contenido · usuarios"]
+      SV["Servicios (reglas de negocio)<br/>precios · impuestos · stock · pagos · analítica"]
+      DA["Acceso a datos<br/>pg pool · consultas parametrizadas"]
+    end
+    JOB["Cola de reportes<br/>proceso aparte · PDF y Excel"]
+  end
+  DB[("PostgreSQL<br/>33 tablas · migraciones<br/>fotos y comprobantes")]
+  PAY["Stripe<br/>(en la vista previa, un simulador)"]:::ext
+  MAP["OpenFreeMap<br/>mapa de Visítanos"]:::ext
+  ART --- WEB
+  ST -->|"páginas, dibujos y fotos"| NAV
+  WEB & ADM -->|"/api/v1"| MW
+  MW --> RT --> SV --> DA --> DB
+  JOB --> DB
+  SV --> PAY
+  WEB --> MAP
+  classDef ext fill:#FFFFFF,stroke:#9A8C7C,color:#2A1A12
