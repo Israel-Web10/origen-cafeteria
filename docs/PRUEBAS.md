@@ -8,7 +8,7 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 
 | Área | Comando / método | Resultado |
 |---|---|---|
-| Backend: unitarias + integración HTTP | `cd backend && npm test` | **67/67 OK** (2026-12-24): incluye impuestos de Canadá, aviso firmado de Stripe, chat y buzón, verificación en dos pasos, cola de reportes, modo demostración de solo lectura, bloqueo de cuenta simultáneo y la pausa de pedidos / cierre por horario |
+| Backend: unitarias + integración HTTP | `cd backend && npm test` | **76/76 OK** (2026-12-26): incluye impuestos de Canadá, aviso firmado de Stripe, chat y buzón, verificación en dos pasos, cola de reportes, trabajador que se enciende al pedir un reporte, mudanza de la base, modo demostración de solo lectura, bloqueo de cuenta simultáneo y la pausa de pedidos / cierre por horario |
 | Backend: lint | `npm run lint` | **0 problemas** |
 | Frontend: traducciones | `npm run check:i18n` | **OK** — 1042 claves usadas, 1228 por idioma, es/en/fr idénticos (2026-12-24) |
 | Frontend: TypeScript | `npm run typecheck` | **0 errores** |
@@ -24,6 +24,8 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 | 1000 conexiones simultáneas | autocannon `-c 1000` (2026-10-23) | **0 errores**; 6.636 req/s con 4 procesos (ver [ESCALABILIDAD.md](ESCALABILIDAD.md)) |
 | Secretos en el repositorio | `node scripts/check-secrets.mjs --all` | **Sin secretos** |
 | Respaldo y restauración | `backup.ps1` → `restore.ps1` | **Datos idénticos** |
+| Mudanza de la base a Neon (2026-12-26) | Ensayo con `preview-start.js`: de un PostgreSQL local a Neon, 33 tablas y 5.706 filas, comparadas aparte con otro script | **Datos y estructura idénticos** (27 secuencias, 80 índices, 141 restricciones, 8 disparadores). Copia cortada a la mitad, base anterior apagada y clave equivocada: la base nueva queda vacía y la web no arranca con datos a medias |
+| Descanso de la base sin visitas (2026-12-26) | Web en marcha y sin tráfico, mirando `pg_stat_activity` | A los 35 s no queda **ninguna conexión abierta ni consulta**: la base gratuita puede dormirse |
 | Permisos tras restaurar (2026-11-30) | `backup.ps1` → `restore.ps1` con roles `origen_owner/app/backup` | `origen_app` lee y escribe, `origen_backup` lee; la suma SHA-256 de Windows se verifica con `sha256sum -c` |
 | Vista previa de producción (2026-11-30) | `npm run preview` con `NODE_ENV=production`, base vacía | Migra, siembra 463 pedidos simulados y sirve web + API en un puerto; CSP, HSTS y `Permissions-Policy` presentes; `/assets` inexistente → 404 |
 | Carga tras la versión 2.7 (2026-11-30) | `npm run test:load -- --users 300` (1 proceso, PC con Windows) | **Todas las comprobaciones OK**: 2901 pedidos completos, sin stock negativo, totales cuadrados, 0 errores internos. Saturación de la portada: 4545 req/s con 500 conexiones (p95 137 ms); con 2000 conexiones, p95 1,1 s y 0 errores. Con 1000 conexiones Windows rechazó 147 de 56.517 (0,26 %) al abrirlas de golpe |

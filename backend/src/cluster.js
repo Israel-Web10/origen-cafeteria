@@ -5,7 +5,7 @@
 // max_connections de PostgreSQL (100 por defecto), dejando margen para backups.
 //
 // Además, el proceso principal lanza UN proceso trabajador de la cola de reportes (src/jobs/worker.js),
-// aparte de los que atienden peticiones. JOBS_WORKER=off lo desactiva.
+// aparte de los que atienden peticiones. JOBS_WORKER decide cuándo corre (src/jobs/supervisor.js).
 require('dotenv').config();
 const cluster = require('node:cluster');
 const env = require('./config/env');

@@ -2,9 +2,9 @@ flowchart LR
   U["Clientes y gerente<br/>celular o computadora"] -->|HTTPS| R
   GH["GitHub<br/>repositorio"] --> CI["GitHub Actions<br/>pruebas · lint<br/>compilación · secretos"]
   CI -->|"en verde: se<br/>publica a mano"| R
-  subgraph HOY["Hoy: vista previa gratuita en Render (Virginia)"]
-    R["Un servicio web con Node.js 22<br/>web y API en un proceso<br/>cola de reportes en otro"]
-    P[("PostgreSQL 18<br/>pedidos, fotos y comprobantes<br/>vence el 30-dic-2026")]
+  subgraph HOY["Hoy: vista previa gratuita, en Virginia"]
+    R["Render: un servicio web<br/>con Node.js 22<br/>web y API en un proceso<br/>reportes en otro, al pedirlos"]
+    P[("Neon: PostgreSQL 18<br/>pedidos, fotos y comprobantes<br/>no vence")]
   end
   R --> P
   subgraph PLAN["Plan para abrir al público, todavía sin hacer"]

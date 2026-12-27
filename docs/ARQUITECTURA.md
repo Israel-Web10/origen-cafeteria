@@ -18,19 +18,20 @@ Un servicio en Render (Node.js 22)
    │     └── servicios: pedidos, pagos, impuestos, inventario, chat y buzón, analítica, reportes, auditoría
    └── cola de reportes en otro proceso (PDF y Excel)
    ▼
-PostgreSQL 18: 33 tablas, transacciones, migraciones versionadas; también guarda las fotos y los comprobantes
+PostgreSQL 18 en Neon: 33 tablas, transacciones, migraciones versionadas; también guarda las fotos y los comprobantes
 ```
 
 Un backend modular y una base administrada alcanzan para una cafetería. **No hay Redis ni microservicios**: la prueba de
 carga con 1000 personas a la vez no los pidió (ver [PRUEBAS.md](PRUEBAS.md)). La cola de reportes usa la misma base de
-datos, sin contratar nada.
+datos, sin contratar nada. En la vista previa su proceso se enciende solo cuando alguien pide un reporte
+(`JOBS_WORKER=on-demand`): así la base gratuita descansa cuando nadie usa la web.
 
 ## Qué está publicado y qué es un plan
 
 | | Hoy: vista previa | Plan para abrir al público, sin contratar |
 |---|---|---|
 | Web, API y cola | Un servicio gratuito de Render en Virginia. Sin visitas se duerme y la primera carga tarda cerca de un minuto | Render de pago, siempre encendido |
-| Base de datos | PostgreSQL 18 gratuita en Render. **Vence el 30 de diciembre de 2026** | Render de pago, con restauración de los últimos 3 días |
+| Base de datos | PostgreSQL 18 gratuita en Neon, también en Virginia. No vence; tiene hasta 400 horas de uso al mes | Render de pago, con restauración de los últimos 3 días |
 | Fotos y comprobantes | Dentro de la base (`STORAGE_DRIVER=db`) | Igual para empezar. Cloudflare R2 (`STORAGE_DRIVER=s3`) si son muchas |
 | Tarjeta | Simulador (`CARD_PROVIDER=test`), no cobra | Stripe con la cuenta de la empresa |
 | Datos | De ejemplo (`DEMO_MODE=true`) | Los del negocio, en una base limpia |
@@ -39,7 +40,8 @@ datos, sin contratar nada.
 | Costo al mes | USD 0 | USD 13,30 más el dominio |
 
 Si el tráfico crece mucho, la web puede salir de Cloudflare Pages en lugar de la API. Es una opción: hoy no se usa.
-Precios, pasos y alternativas en [DESPLIEGUE.md](DESPLIEGUE.md). La copia que hay en Vercel es anterior al estilo de los 80.
+Precios, pasos y alternativas en [DESPLIEGUE.md](DESPLIEGUE.md). La copia que hay en Vercel es anterior al
+estilo de los 80 y usa otra base dentro del mismo proyecto de Neon.
 
 ## Decisión 1 — Migrar de MySQL a PostgreSQL
 

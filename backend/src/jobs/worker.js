@@ -5,7 +5,7 @@
 // servicio independiente con `npm run worker` y JOBS_WORKER=off en la API (p. ej. un "Background Worker" de Render).
 //
 // Despierta al instante con LISTEN/NOTIFY; si la base no lo permite (p. ej. un pooler en modo transacción),
-// igual revisa la cola cada POLL_MS.
+// igual revisa la cola cada POLL_MS. Con JOBS_WORKER=on-demand no espera: vacía la cola y se apaga (ver supervisor.js).
 require('dotenv').config();
 const { Client } = require('pg');
 const { pool, buildConfig } = require('../config/db');
@@ -14,6 +14,7 @@ const logger = require('../utils/logger');
 
 const POLL_MS = Number(process.env.JOBS_POLL_MS || 2000);
 const HOUSEKEEPING_MS = 10 * 60_000;
+const ON_DEMAND = process.env.JOBS_WORKER === 'on-demand';
 
 let running = true;
 let current = null; // { job, done: Promise } del trabajo en curso
@@ -64,6 +65,7 @@ async function loop() {
         current = null;
         continue; // puede haber más en cola
       }
+      if (ON_DEMAND) return;
     } catch (err) {
       logger.error('jobs.loop_failed', { message: err.message });
     }
@@ -91,8 +93,9 @@ async function stop() {
 
 async function start() {
   logger.info('jobs.worker_started', { pid: process.pid });
-  await listen();
+  if (!ON_DEMAND) await listen();
   await loop();
+  if (ON_DEMAND) await pool.end().catch(() => {});
   process.exit(0);
 }
 

@@ -3,8 +3,8 @@
 > Precios verificados el **2026-11-15** (fuentes al final). Están en la moneda que publica cada proveedor y
 > **sin impuestos ni comisiones bancarias**. Equivalencia en bolivianos con el TCO del BCB de ese día:
 > **Bs 11,67 por USD**. Los de Render (servidor, base y almacenamiento) y la comisión de Stripe se volvieron a revisar el
-> **2026-12-24** y son los mismos. **No se contrató ningún servicio de pago.** Antes de pagar, vuelve a revisar los
-> precios: cambian. El plan de costos para quienes deciden y pagan resume esta sección.
+> **2026-12-24** y son los mismos; los límites gratuitos de Neon, el **2026-12-26**. **No se contrató ningún servicio de
+> pago.** Antes de pagar, vuelve a revisar los precios: cambian. El plan de costos para quienes deciden y pagan resume esta sección.
 
 ## 1. Qué hay que publicar
 
@@ -23,10 +23,12 @@
 | **B. Recomendada** | Cloudflare Pages + Render web 0,5 CPU (USD 7) + Render Postgres 256 MB (USD 6 + USD 0,30/GB) + R2 | **≈ USD 13,30** (≈ Bs 155) | ≈ USD 170 (≈ Bs 1.985) | Operación real sin nadie que administre servidores |
 | **C. VPS propio** | DigitalOcean, 1 CPU y 2 GB, con PostgreSQL, Nginx y disco propio | **USD 12** (≈ Bs 140) | ≈ USD 155 (≈ Bs 1.800) | Solo si quieren control total y alguien sabe Linux |
 
-- **A** es la más barata, pero Neon Free tiene topes: 1 GB de datos, 100 horas de cómputo al mes y 6 horas
-  de historial para restaurar; al pasarse **bloquea escrituras** en vez de cobrar. El *health check* de
-  Render debe apuntar a `/api/v1/version` (no toca la base), o la base nunca se duerme y las horas se acaban
-  a mitad de mes. Hay que programar un `pg_dump` propio.
+- **A** es la más barata, pero Neon Free tiene topes por proyecto: 1 GB de datos, 5 GB de tráfico y 100 horas de
+  cómputo al mes (hasta 400 horas encendida en el tamaño más chico), y 6 horas de historial para restaurar. No cobra
+  ni borra datos: con el espacio lleno **no deja guardar nada nuevo**, y sin horas o sin tráfico **se detiene hasta el mes
+  siguiente**. Se duerme a los 5 minutos sin uso, si nada la consulta: el *health check* de Render debe apuntar a
+  `/api/v1/version` (no toca la base) y hace falta `JOBS_WORKER=on-demand` (el trabajador de los reportes, siempre
+  encendido, la consulta cada 2 segundos). Hay que programar un `pg_dump` propio.
 - **B** incluye, en el plan Hobby de Render, restauración a un punto en el tiempo de **3 días** y 5 GB de
   tráfico al mes (después, USD 0,15 por GB). La API no se apaga sin tráfico. Con la web en Cloudflare, cada
   respuesta de la API pesa 0,5–1,8 KB. Render usa esta misma combinación en su guía de costos para pequeños
@@ -35,7 +37,7 @@
 - **C** cuesta casi lo mismo que B y además **tú haces** las actualizaciones, el firewall, los respaldos y la
   vigilancia. Hetzner, que era más barato, **no acepta hoy pedidos nuevos** de sus planes de entrada.
 
-**Para empezar, la opción B puede ir toda en Render**, como la vista previa de hoy: la API sirve también la web
+**Para empezar, la opción B puede ir toda en Render.** Como en la vista previa de hoy, la API sirve también la web
 (`SERVE_FRONTEND`) y las fotos se guardan en la base (`STORAGE_DRIVER=db`). Cuesta lo mismo y son menos cuentas que
 administrar. Cloudflare Pages y R2 se agregan si crece: el plan Hobby incluye 5 GB de tráfico al mes, unas 8.000 primeras
 visitas al inicio (590 KB cada una, medido el 2026-12-24).
@@ -81,7 +83,7 @@ Plantilla: `deploy/.env.production.example`. Se cargan en el panel del proveedor
 | `S3_PRIVATE_BUCKET` | Bucket **sin acceso público** para comprobantes de pago y reportes. Si falta, se usa `S3_BUCKET` y la API avisa en el log: no lo dejes así |
 | `CARD_PROVIDER` | `none` (el modo `test` está bloqueado en producción) |
 | `WEB_CONCURRENCY` / `DB_POOL_MAX` | 1 y 10 en Render Starter; en planes con pocas conexiones, `DB_POOL_MAX=5` |
-| `JOBS_WORKER` / `JOBS_DB_POOL_MAX` | La cola de reportes corre sola junto a la API (`JOBS_DB_POOL_MAX`, por defecto 3 conexiones). `JOBS_WORKER=off` solo si la ejecutas aparte con `npm run worker` |
+| `JOBS_WORKER` / `JOBS_DB_POOL_MAX` | La cola de reportes corre sola junto a la API (`JOBS_DB_POOL_MAX`, por defecto 3 conexiones). `JOBS_WORKER=on-demand` la enciende solo cuando alguien pide un reporte, para bases que se duermen sin uso (Neon gratis). `JOBS_WORKER=off` solo si la ejecutas aparte con `npm run worker` |
 | `DEMO_MODE` | `false` (o sin definir). `true` es **solo** para la vista previa pública (sección 9) |
 | `SERVE_FRONTEND` | `../frontend/dist` si la API sirve también la web (todo en Render). Sin definir si la web va en Cloudflare Pages o Nginx |
 | `ALLOW_EPHEMERAL_STORAGE` | Sin definir en el negocio real: acepta perder los archivos subidos |
@@ -233,8 +235,8 @@ Para **mostrar** la web antes de contratar nada: una copia con datos de ejemplo,
 
 **Qué incluye `render.yaml`** (raíz del repositorio):
 
-- Un servicio web gratuito que compila la web y la sirve **desde la propia API** (`SERVE_FRONTEND`), y una base
-  PostgreSQL gratuita en la red privada de Render.
+- Un servicio web gratuito que compila la web y la sirve **desde la propia API** (`SERVE_FRONTEND`). La base es un
+  PostgreSQL gratuito de Neon, que no vence: su dirección se pega en Render, en `NEON_DATABASE_URL`.
 - Al arrancar (`backend/scripts/preview-start.js`): migraciones, datos de referencia, catálogo y ~60 días de
   pedidos **simulados**, fechas puestas al día, y el administrador si diste `ADMIN_EMAIL`.
 - `DEMO_MODE=true`: el login muestra **"Entrar como gerente (demostración)"**, una sesión de 2 horas de **solo
@@ -246,20 +248,37 @@ Para **mostrar** la web antes de contratar nada: una copia con datos de ejemplo,
 **Cómo publicarla** (plan gratuito):
 
 1. Sube el repositorio a GitHub.
-2. En [dashboard.render.com](https://dashboard.render.com): *New → Blueprint* → elige el repositorio. Render lee
-   `render.yaml` y pide `ADMIN_EMAIL` (puede quedar vacío).
-3. Espera el primer build (unos minutos). La dirección aparece arriba del servicio.
+2. En [console.neon.tech](https://console.neon.tech) crea un proyecto gratuito (no pide tarjeta) en **AWS US East 1
+   (N. Virginia)**, la región del servicio de Render, y copia la dirección de conexión (*Connect*). Es una clave: va solo
+   en Render, nunca en el repositorio. La base que trae el proyecto ordena mal los acentos («Éclair» sale después de la z);
+   para evitarlo, crea otra desde su *SQL Editor* y usa la dirección de esa:
+   `CREATE DATABASE origen TEMPLATE template0 LOCALE_PROVIDER icu ICU_LOCALE 'es' LOCALE 'C.UTF-8';`
+3. En [dashboard.render.com](https://dashboard.render.com): *New → Blueprint* → elige el repositorio. Render lee
+   `render.yaml` y pide `NEON_DATABASE_URL` y `ADMIN_EMAIL` (este puede quedar vacío).
+4. Espera el primer build (unos minutos). La dirección aparece arriba del servicio.
 
 Las **actualizaciones automáticas** (cada `git push` a la rama publica sola) solo funcionan si la cuenta de Render
 tiene conectado GitHub (*Account Settings → Git providers*). Si el Blueprint se creó con la dirección pública del
 repositorio sin esa conexión, Render no se entera de los cambios: publica con *Manual Deploy → Deploy latest commit*.
 
-**Límites del plan gratuito** (política de Render; revísala antes, cambia): el servicio **se duerme** tras unos
-minutos sin visitas y la primera carga siguiente tarda cerca de un minuto. Las fotos subidas se guardan en la base
-(`STORAGE_DRIVER=db`). La base gratuita **vence a los 30 días** y se borra 14 días después
-([límites](https://render.com/docs/free)), salvo que se pase a un plan de pago: los datos se conservan. La actual,
-`origen-preview-db`, vence el **30 de diciembre de 2026**. Para el negocio real:
-opción B o C con `DEMO_MODE=false`.
+**Límites de los planes gratuitos** (revísalos antes, cambian): en Render, el servicio **se duerme** tras unos minutos
+sin visitas y la primera carga siguiente tarda cerca de un minuto. Las fotos subidas se guardan en la base
+(`STORAGE_DRIVER=db`), que en Neon tiene los topes de la opción A (sección 2). La base gratuita **de Render** ya no se usa:
+vence a los 30 días y se borra 14 días después ([límites](https://render.com/docs/free)). Para el negocio real: opción B o
+C con `DEMO_MODE=false`.
+
+**Mover los datos a otra base.** `scripts/copy-database.js` copia todo a una base PostgreSQL **vacía** y compara las dos
+(estructura, filas y contenido) antes de guardar: o queda idéntica, o no queda nada. Si la nueva ya tiene tablas, no la
+toca. En la vista previa lo hace el propio arranque cuando están puestas a la vez `DATABASE_URL` (la base anterior) y
+`NEON_DATABASE_URL` (la nueva); así se pasó de Render a Neon. Para otros casos:
+
+```powershell
+cd backend
+$env:COPY_FROM_DATABASE_URL="<dirección de la base actual>"; $env:DATABASE_URL="<dirección de la nueva>"
+node scripts/copy-database.js
+```
+
+Durante la copia nadie debe hacer cambios: lo que se guarde en la base anterior después de empezar no pasa a la nueva.
 
 **Probarla en tu PC antes** (misma configuración, con una base vacía `origen_preview` ya creada):
 
@@ -328,7 +347,7 @@ Fuentes: [Node.js en GoDaddy](https://www.godaddy.com/en-ca/hosting/nodejs),
 - Cloudflare Pages: [límites oficiales](https://developers.cloudflare.com/pages/platform/limits),
   [comparativa abril 2026](https://hostfleet.pages.dev/cf-pages-vs-vercel-vs-netlify-2026/)
 - Cloudflare R2: [precios oficiales](https://developers.cloudflare.com/r2/pricing/)
-- Neon: [límites del plan gratuito](https://neon.com/faqs/free-plan-limits-and-quotas)
+- Neon (2026-12-26): [precios](https://neon.com/pricing), [planes y límites](https://neon.com/docs/introduction/plans)
 - VPS: [DigitalOcean, precios](https://www.digitalocean.com/pricing/droplets);
   [Hetzner, planes](https://www.hetzner.com/cloud/regular-performance/) ("currently unavailable" el 15-11-2026)
 - Dominios: [Cloudflare .com](https://domainoffer.net/tld/com/cloudflare), [Porkbun](https://porkbun.com/products/domains), [NIC Bolivia](https://nic.bo/)

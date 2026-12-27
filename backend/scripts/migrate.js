@@ -10,13 +10,11 @@
 require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const { Client } = require('pg');
+const { DIR, CREATE_TABLE, checksum } = require('./lib/migration-files');
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'x'.repeat(32); // no se usa aquí
 const { buildConfig } = require('../src/config/db');
-
-const DIR = path.join(__dirname, '..', 'migrations');
 
 async function main() {
   const statusOnly = process.argv.includes('--status');
@@ -25,11 +23,7 @@ async function main() {
   try {
     // Solo se crea si falta: el usuario de la app (sin permiso CREATE) puede consultar el estado sin error
     const exists = (await client.query("SELECT to_regclass('public.schema_migrations') IS NOT NULL AS ok")).rows[0].ok;
-    if (!exists) await client.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
-      name VARCHAR(200) PRIMARY KEY,
-      checksum CHAR(64) NOT NULL,
-      applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    )`);
+    if (!exists) await client.query(CREATE_TABLE);
     // Evita que dos procesos migren a la vez (p. ej. dos instancias arrancando).
     await client.query('SELECT pg_advisory_lock(727001)');
 
@@ -41,9 +35,9 @@ async function main() {
     let pending = 0;
     for (const file of files) {
       const sql = fs.readFileSync(path.join(DIR, file), 'utf8');
-      const checksum = crypto.createHash('sha256').update(sql.replace(/\r\n/g, '\n')).digest('hex');
+      const sum = checksum(sql);
       if (applied.has(file)) {
-        if (applied.get(file) !== checksum) {
+        if (applied.get(file) !== sum) {
           throw new Error(`La migración ${file} cambió después de aplicarse. Crea una migración nueva en su lugar.`);
         }
         if (statusOnly) console.log(`  aplicada   ${file}`);
@@ -55,7 +49,7 @@ async function main() {
       await client.query('BEGIN');
       try {
         await client.query(sql);
-        await client.query('INSERT INTO schema_migrations (name, checksum) VALUES ($1, $2)', [file, checksum]);
+        await client.query('INSERT INTO schema_migrations (name, checksum) VALUES ($1, $2)', [file, sum]);
         await client.query('COMMIT');
         console.log('ok');
       } catch (err) {

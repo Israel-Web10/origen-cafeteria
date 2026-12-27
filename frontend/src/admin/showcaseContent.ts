@@ -6,9 +6,10 @@ import type { BearState } from '../lib/bearMachine';
 import type { NodeId } from './archModel';
 
 // ---------- Cifras medidas: cada una se escribe una sola vez y vale para las dos páginas y los tres idiomas ----------
-// Medidas el 24 de diciembre de 2026; el método y el detalle están en docs/PRUEBAS.md. Al repetir una prueba, se cambia aquí.
+// Medidas el 24 de diciembre de 2026 (las pruebas de la API, el 26); el método y el detalle están en docs/PRUEBAS.md.
+// Al repetir una prueba, se cambia aquí.
 /** Pruebas de la API que pasan: cd backend && npm test */
-const TESTS = 67;
+const TESTS = 76;
 /** Consultas a la API en la primera visita al inicio, y al volver a él antes de 20 segundos */
 const CALLS = { first: 7, back: 1 };
 /** KB comprimidos que descarga la primera visita al inicio, y cuántos son de código */
@@ -62,8 +63,8 @@ const es: Content = {
       { id: 'client', label: 'Clientes', sub: 'celular y computadora', what: 'La web que usan clientes y personal, instalable como app en el celular y en tres idiomas.', tech: 'React 18, TypeScript y Vite. Aplicación web instalable (PWA).', fact: `La primera visita al inicio hace ${CALLS.first} consultas a la API; al volver enseguida, ${CALLS.back}.` },
       { id: 'web', label: 'Web', sub: 'en Render, junto a la API', what: 'Entrega las páginas, los dibujos y las fotos de la carta.', tech: 'Archivos compilados con Vite. Los sirve la propia API, sin contratar otro servicio.', fact: `La primera visita al inicio descarga unos ${WEIGHT.total} KB; ${WEIGHT.code} son código.`, plan: 'Con muchas más visitas, servirla desde Cloudflare Pages, más cerca de cada cliente.' },
       { id: 'api', label: 'API', sub: 'Node.js en Render', what: 'Recibe los pedidos, calcula los totales y aplica las reglas: precios, stock, impuestos, pagos y límites por cliente.', tech: 'Node.js 22 y Express, micro-caché de 10 s y versión /api/v1. Hoy trabaja con un solo proceso.', fact: `${LOAD.people} personas a la vez sin un solo error, en una computadora de desarrollo. El plan gratuito no se ha probado con esa carga.`, plan: 'Para abrir al público, un servidor de pago que no se duerma cuando no hay visitas.' },
-      { id: 'db', label: 'Base de datos', sub: 'PostgreSQL en Render', what: 'Guarda pedidos, pagos, inventario y auditoría. Bloquea el stock al vender para no vender de más.', tech: `PostgreSQL 18 con ${TABLES} tablas, migraciones versionadas y scripts de respaldo que se comprueban con SHA-256.`, fact: `${LOAD.buyers} compras simultáneas con stock para ${LOAD.stock}: exactamente ${LOAD.stock} aceptadas.`, plan: 'La base gratuita vence el 30 de diciembre de 2026. Al pasarla a un plan de pago, los datos se conservan.' },
-      { id: 'worker', label: 'Cola de reportes', sub: 'proceso aparte', what: 'Genera los PDF y Excel grandes sin frenar la web. Si alguien pide dos veces el mismo, se reutiliza.', tech: 'Cola en PostgreSQL con reintentos y limpieza automática a las 24 horas.', fact: `Mientras se genera un Excel anual con ${BUSY.thousands} mil pedidos, la carta responde en menos de ${BUSY.ms} ms.` },
+      { id: 'db', label: 'Base de datos', sub: 'PostgreSQL en Neon', what: 'Guarda pedidos, pagos, inventario y auditoría. Bloquea el stock al vender para no vender de más.', tech: `PostgreSQL 18 con ${TABLES} tablas, migraciones versionadas y scripts de respaldo que se comprueban con SHA-256.`, fact: `${LOAD.buyers} compras simultáneas con stock para ${LOAD.stock}: exactamente ${LOAD.stock} aceptadas.`, plan: 'Para abrir al público, un plan de pago. El gratuito no vence, pero se detiene si se acaban sus horas de uso del mes.' },
+      { id: 'worker', label: 'Cola de reportes', sub: 'proceso aparte', what: 'Genera los PDF y Excel grandes sin frenar la web. Si alguien pide dos veces el mismo, se reutiliza.', tech: 'Cola en PostgreSQL con reintentos y limpieza a las 24 horas. El proceso se enciende al pedir un reporte y se apaga al terminar.', fact: `Mientras se genera un Excel anual con ${BUSY.thousands} mil pedidos, la carta responde en menos de ${BUSY.ms} ms.` },
       { id: 'storage', label: 'Archivos', sub: 'hoy, dentro de la base', what: 'Las fotos que sube el personal y los comprobantes de pago; los comprobantes son privados.', tech: 'Se guardan en PostgreSQL, porque el disco del plan gratuito se borra en cada publicación.', fact: 'Cada archivo se valida por su contenido real antes de guardarse.', plan: 'Con muchas fotos, pasarlas a Cloudflare R2. La conexión ya está programada, pero solo se probó con un simulador.' },
     ],
     flow: [
@@ -79,10 +80,10 @@ const es: Content = {
         title: 'Hoy: vista previa', text: 'Sirve para mostrarla. Los datos son de ejemplo y los pagos, simulados.',
         items: [
           ['Servidor', 'Un servicio gratuito de Render en Virginia, con la web, la API y la cola de reportes.'],
-          ['Base de datos', 'PostgreSQL 18 gratuita, también en Render. Vence el 30 de diciembre de 2026.'],
+          ['Base de datos', 'PostgreSQL 18 gratuita en Neon, también en Virginia. No tiene fecha de vencimiento.'],
           ['Fotos y comprobantes', 'Dentro de la base de datos.'],
           ['Cómo se publica', 'A mano desde Render, cuando las pruebas de GitHub salen en verde.'],
-          ['Límite', 'Sin visitas se duerme, y la primera carga puede tardar cerca de un minuto.'],
+          ['Límites', 'Sin visitas se duerme, y la primera carga puede tardar cerca de un minuto. La base tiene hasta 400 horas de uso al mes: si se acaban, la web se detiene hasta el mes siguiente, sin perder datos.'],
           ['Costo', 'USD 0 al mes.'],
         ],
       },
@@ -103,7 +104,7 @@ const es: Content = {
       ['React + TypeScript', 'Interfaz rápida, tipada y en tres idiomas.'],
       ['Node.js + Express', 'API versionada con validación estricta de cada dato.'],
       ['PostgreSQL', 'Transacciones y bloqueos que evitan vender de más.'],
-      ['Render', 'Publica la web, la API y la base de datos.'],
+      ['Render y Neon', 'Render publica la web y la API. Neon guarda la base de datos.'],
       ['Dibujos propios', 'Ilustraciones SVG en cel shading, hechas para ORIGEN.'],
       ['GSAP ScrollTrigger', 'Mueve cada capa de las portadas a su velocidad al bajar.'],
       ['Lenis', 'Desplazamiento suave con el ratón. En el celular se deja el natural.'],
@@ -150,13 +151,13 @@ const es: Content = {
       { visual: 'steps', title: 'Cómo pide un cliente', text: 'Cuatro pasos, desde el celular y sin crear una cuenta.', items: ['Elige en la carta', 'Confirma: el total lo calcula el servidor', 'Paga con tarjeta, Interac o efectivo', 'Sigue su pedido en vivo'] },
       { visual: 'style', title: 'Un estilo propio', text: 'Dibujos hechos para ORIGEN, al estilo del anime de los 80.', items: ['Un color por página: carta naranja, promociones rosa, local turquesa', 'Las capas del fondo se mueven al bajar', 'Un osito acompaña el inicio de sesión', 'Con movimiento reducido, todo queda quieto'] },
       { visual: 'panel', title: 'El panel del gerente', text: 'Todo lo del local en una pantalla.', items: ['Ventas del periodo y su ritmo', 'Mapa de calor de la demanda', 'Inventario con recetas y alertas', 'Reportes PDF y Excel en segundo plano', 'Impuestos GST/HST, chat y buzón de clientes'] },
-      { visual: 'arch', title: 'Cómo está construido', text: 'Un servicio en Render con la web y la API, una base de datos PostgreSQL y una cola para los trabajos largos.' },
-      { visual: 'numbers', title: 'Probado con datos', text: 'Medido el 24 de diciembre de 2026 en una computadora de desarrollo, con datos de prueba.', figures: [[String(LOAD.people), 'personas a la vez, sin errores'], [`${LOAD.stock} de ${LOAD.stock}`, 'ventas exactas con stock limitado'], [String(PAGES), 'páginas revisadas en computadora y celular'], [String(TESTS), 'pruebas automáticas']] },
+      { visual: 'arch', title: 'Cómo está construido', text: 'Un servicio en Render con la web y la API, una base de datos PostgreSQL en Neon y una cola para los trabajos largos.' },
+      { visual: 'numbers', title: 'Probado con datos', text: 'Medido en diciembre de 2026 en una computadora de desarrollo, con datos de prueba.', figures: [[String(LOAD.people), 'personas a la vez, sin errores'], [`${LOAD.stock} de ${LOAD.stock}`, 'ventas exactas con stock limitado'], [String(PAGES), 'páginas revisadas en computadora y celular'], [String(TESTS), 'pruebas automáticas']] },
       { visual: 'security', title: 'Seguro desde el diseño', text: 'Las reglas importantes viven en el servidor, no en el navegador.', items: ['Precios y totales siempre calculados en el servidor', 'Contraseñas protegidas, verificación en dos pasos y sesiones que se pueden cerrar', 'Límites por cliente contra abusos', 'Auditoría de cada cambio del personal'] },
       { visual: 'phone', title: 'En el bolsillo', text: 'Se instala desde el navegador, sin tienda de apps.', items: ['Español, inglés y francés', 'Precios en dólares canadienses', 'El panel también funciona en el celular'] },
       { visual: 'gallery', title: 'Así se ve en el celular', text: 'Capturas reales de la web en un teléfono. Las fotos de los productos son ilustrativas.', items: ['Carta con filtros y búsqueda', 'Pago con tarjeta o Interac', 'Seguimiento del pedido en vivo', 'Panel y pedidos del día'] },
-      { visual: 'cost', title: 'Cuánto cuesta', text: 'La vista previa de hoy no cuesta nada. Para abrir al público hace falta un plan de pago.', figures: [['USD 13,30', 'al mes en Render, más el dominio'], ['2,9 % + CA$0,30', 'por venta con tarjeta (Stripe)'], ['USD 0', 'hoy, con el plan gratuito']] },
-      { visual: 'next', title: 'Siguientes pasos', text: 'Lo que falta para abrir al público.', items: ['Pasar la base de datos a un plan de pago: la gratuita vence el 30 de diciembre', 'Comprar el dominio', 'Fotos reales del local y de los productos', 'Cuenta de Stripe de la empresa: hoy los pagos son simulados', 'Número de GST/HST y revisión del contador', 'Abrir al público'] },
+      { visual: 'cost', title: 'Cuánto cuesta', text: 'La vista previa de hoy no cuesta nada. Para abrir al público hace falta un plan de pago.', figures: [['USD 13,30', 'al mes en Render, más el dominio'], ['2,9 % + CA$0,30', 'por venta con tarjeta (Stripe)'], ['USD 0', 'hoy, con los planes gratuitos']] },
+      { visual: 'next', title: 'Siguientes pasos', text: 'Lo que falta para abrir al público.', items: ['Contratar el servidor y la base de datos de pago: los gratuitos se duermen y tienen límites', 'Comprar el dominio', 'Fotos reales del local y de los productos', 'Cuenta de Stripe de la empresa: hoy los pagos son simulados', 'Número de GST/HST y revisión del contador', 'Abrir al público'] },
     ],
   },
 };
@@ -173,8 +174,8 @@ const en: Content = {
       { id: 'client', label: 'Customers', sub: 'phone and computer', what: 'The site customers and staff use, installable as an app and in three languages.', tech: 'React 18, TypeScript and Vite. Installable web app (PWA).', fact: `The first visit to the home page makes ${CALLS.first} API calls; coming back right away makes ${CALLS.back}.` },
       { id: 'web', label: 'Website', sub: 'on Render, with the API', what: 'Delivers the pages, the drawings and the menu photos.', tech: 'Files built with Vite. The API itself serves them, with no other service to pay for.', fact: `The first visit to the home page downloads about ${WEIGHT.total} KB; ${WEIGHT.code} of them are code.`, plan: 'With many more visits, serve it from Cloudflare Pages, closer to each customer.' },
       { id: 'api', label: 'API', sub: 'Node.js on Render', what: 'Receives orders, calculates totals and enforces the rules: prices, stock, taxes, payments and per-customer limits.', tech: 'Node.js 22 and Express, 10 s micro-cache, versioned /api/v1. It runs as a single process today.', fact: `${LOAD.people} people at once without a single error, on a development computer. The free plan has not been tested under that load.`, plan: 'To open to the public, a paid server that does not go to sleep when there are no visits.' },
-      { id: 'db', label: 'Database', sub: 'PostgreSQL on Render', what: 'Stores orders, payments, inventory and the audit log. Locks stock when selling so nothing is oversold.', tech: `PostgreSQL 18 with ${TABLES} tables, versioned migrations and SHA-256-checked backup scripts.`, fact: `${LOAD.buyers} simultaneous purchases with stock for ${LOAD.stock}: exactly ${LOAD.stock} accepted.`, plan: 'The free database expires on 30 December 2026. Moving it to a paid plan keeps the data.' },
-      { id: 'worker', label: 'Report queue', sub: 'separate process', what: 'Builds large PDFs and spreadsheets without slowing the site. A repeated request reuses the same job.', tech: 'PostgreSQL queue with retries and automatic cleanup after 24 hours.', fact: `While a yearly spreadsheet with ${BUSY.thousands} thousand orders is built, the menu answers in under ${BUSY.ms} ms.` },
+      { id: 'db', label: 'Database', sub: 'PostgreSQL on Neon', what: 'Stores orders, payments, inventory and the audit log. Locks stock when selling so nothing is oversold.', tech: `PostgreSQL 18 with ${TABLES} tables, versioned migrations and SHA-256-checked backup scripts.`, fact: `${LOAD.buyers} simultaneous purchases with stock for ${LOAD.stock}: exactly ${LOAD.stock} accepted.`, plan: 'To open to the public, a paid plan. The free one does not expire, but it stops if its monthly hours run out.' },
+      { id: 'worker', label: 'Report queue', sub: 'separate process', what: 'Builds large PDFs and spreadsheets without slowing the site. A repeated request reuses the same job.', tech: 'PostgreSQL queue with retries and cleanup after 24 hours. The process starts when a report is requested and stops when it is done.', fact: `While a yearly spreadsheet with ${BUSY.thousands} thousand orders is built, the menu answers in under ${BUSY.ms} ms.` },
       { id: 'storage', label: 'Files', sub: 'in the database for now', what: 'Photos uploaded by staff and payment receipts; receipts are private.', tech: 'They are kept in PostgreSQL, because the free plan’s disk is wiped on every publication.', fact: 'Every file is checked by its real content before it is stored.', plan: 'With many photos, move them to Cloudflare R2. The connection is already written, but it has only been tested with a simulator.' },
     ],
     flow: [
@@ -190,10 +191,10 @@ const en: Content = {
         title: 'Today: preview', text: 'It is there to be shown. The data is sample data and payments are simulated.',
         items: [
           ['Server', 'One free Render service in Virginia, with the site, the API and the report queue.'],
-          ['Database', 'Free PostgreSQL 18, also on Render. It expires on 30 December 2026.'],
+          ['Database', 'Free PostgreSQL 18 on Neon, also in Virginia. It has no expiry date.'],
           ['Photos and receipts', 'Inside the database.'],
           ['How it is published', 'By hand from Render, once the GitHub tests are green.'],
-          ['Limit', 'It goes to sleep without visits, and the first load can take about a minute.'],
+          ['Limits', 'It goes to sleep without visits, and the first load can take about a minute. The database has up to 400 hours of use per month: if they run out, the site stops until the next month, without losing data.'],
           ['Cost', 'USD 0 per month.'],
         ],
       },
@@ -214,7 +215,7 @@ const en: Content = {
       ['React + TypeScript', 'Fast, typed interface in three languages.'],
       ['Node.js + Express', 'Versioned API with strict validation of every field.'],
       ['PostgreSQL', 'Transactions and locks that prevent overselling.'],
-      ['Render', 'Publishes the site, the API and the database.'],
+      ['Render and Neon', 'Render publishes the site and the API. Neon keeps the database.'],
       ['Original drawings', 'Cel-shaded SVG illustrations made for ORIGEN.'],
       ['GSAP ScrollTrigger', 'Moves each layer of the covers at its own speed on scroll.'],
       ['Lenis', 'Smooth scrolling with a mouse. Phones keep their natural scroll.'],
@@ -261,13 +262,13 @@ const en: Content = {
       { visual: 'steps', title: 'How a customer orders', text: 'Four steps, from a phone, no account needed.', items: ['Choose from the menu', 'Confirm: the server calculates the total', 'Pay by card, Interac or cash', 'Follow the order live'] },
       { visual: 'style', title: 'A style of its own', text: 'Drawings made for ORIGEN, in the style of 80s anime.', items: ['One colour per page: orange menu, pink promotions, turquoise for our place', 'The background layers move on scroll', 'A bear keeps you company when signing in', 'With reduced motion, everything stays still'] },
       { visual: 'panel', title: 'The manager’s panel', text: 'Everything about the shop on one screen.', items: ['Sales for the period and their pace', 'Demand heat map', 'Inventory with recipes and alerts', 'PDF and Excel reports in the background', 'GST/HST taxes, customer chat and mailbox'] },
-      { visual: 'arch', title: 'How it is built', text: 'One Render service with the site and the API, a PostgreSQL database and a queue for long jobs.' },
-      { visual: 'numbers', title: 'Tested with data', text: 'Measured on 24 December 2026 on a development computer, with test data.', figures: [[String(LOAD.people), 'people at once, no errors'], [`${LOAD.stock} of ${LOAD.stock}`, 'exact sales with limited stock'], [String(PAGES), 'pages checked on computer and phone'], [String(TESTS), 'automated tests']] },
+      { visual: 'arch', title: 'How it is built', text: 'One Render service with the site and the API, a PostgreSQL database on Neon and a queue for long jobs.' },
+      { visual: 'numbers', title: 'Tested with data', text: 'Measured in December 2026 on a development computer, with test data.', figures: [[String(LOAD.people), 'people at once, no errors'], [`${LOAD.stock} of ${LOAD.stock}`, 'exact sales with limited stock'], [String(PAGES), 'pages checked on computer and phone'], [String(TESTS), 'automated tests']] },
       { visual: 'security', title: 'Secure by design', text: 'The important rules live on the server, not in the browser.', items: ['Prices and totals always calculated on the server', 'Protected passwords, two-step verification and revocable sessions', 'Per-customer limits against abuse', 'Audit log of every staff change'] },
       { visual: 'phone', title: 'In your pocket', text: 'Installs from the browser, no app store.', items: ['Spanish, English and French', 'Prices in Canadian dollars', 'The panel works on phones too'] },
       { visual: 'gallery', title: 'How it looks on a phone', text: 'Real screenshots of the site on a phone. Product photos are illustrative.', items: ['Menu with filters and search', 'Pay by card or Interac', 'Live order tracking', 'Panel and today’s orders'] },
-      { visual: 'cost', title: 'What it costs', text: 'Today’s preview costs nothing. Opening to the public needs a paid plan.', figures: [['USD 13.30', 'per month on Render, plus the domain'], ['2.9% + CA$0.30', 'per card sale (Stripe)'], ['USD 0', 'today, on the free plan']] },
-      { visual: 'next', title: 'Next steps', text: 'What is left before opening to the public.', items: ['Move the database to a paid plan: the free one expires on 30 December', 'Buy the domain', 'Real photos of the shop and the products', 'The company’s Stripe account: payments are simulated today', 'GST/HST number and accountant review', 'Open to the public'] },
+      { visual: 'cost', title: 'What it costs', text: 'Today’s preview costs nothing. Opening to the public needs a paid plan.', figures: [['USD 13.30', 'per month on Render, plus the domain'], ['2.9% + CA$0.30', 'per card sale (Stripe)'], ['USD 0', 'today, on the free plans']] },
+      { visual: 'next', title: 'Next steps', text: 'What is left before opening to the public.', items: ['Pay for the server and the database: the free ones go to sleep and have limits', 'Buy the domain', 'Real photos of the shop and the products', 'The company’s Stripe account: payments are simulated today', 'GST/HST number and accountant review', 'Open to the public'] },
     ],
   },
 };
@@ -284,8 +285,8 @@ const fr: Content = {
       { id: 'client', label: 'Clients', sub: 'téléphone et ordinateur', what: 'Le site des clients et du personnel, installable comme une application et en trois langues.', tech: 'React 18, TypeScript et Vite. Application web installable (PWA).', fact: `La première visite de l’accueil fait ${CALLS.first} appels à l’API ; un retour immédiat en fait ${CALLS.back}.` },
       { id: 'web', label: 'Site', sub: 'sur Render, avec l’API', what: 'Livre les pages, les dessins et les photos de la carte.', tech: 'Fichiers compilés avec Vite. L’API les sert elle-même, sans autre service à payer.', fact: `La première visite de l’accueil télécharge environ ${WEIGHT.total} Ko, dont ${WEIGHT.code} de code.`, plan: 'Avec beaucoup plus de visites, le servir depuis Cloudflare Pages, plus près de chaque client.' },
       { id: 'api', label: 'API', sub: 'Node.js sur Render', what: 'Reçoit les commandes, calcule les totaux et applique les règles : prix, stock, taxes, paiements et limites par client.', tech: 'Node.js 22 et Express, micro-cache de 10 s, /api/v1 versionnée. Elle tourne aujourd’hui dans un seul processus.', fact: `${LOAD.people} personnes à la fois sans aucune erreur, sur un ordinateur de développement. L’offre gratuite n’a pas été testée avec cette charge.`, plan: 'Pour ouvrir au public, un serveur payant qui ne s’endort pas quand il n’y a pas de visites.' },
-      { id: 'db', label: 'Base de données', sub: 'PostgreSQL sur Render', what: 'Conserve commandes, paiements, stock et journal d’audit. Verrouille le stock à la vente pour ne jamais survendre.', tech: `PostgreSQL 18 avec ${TABLES} tables, migrations versionnées et scripts de sauvegarde vérifiés par SHA-256.`, fact: `${LOAD.buyers} achats simultanés pour un stock de ${LOAD.stock} : exactement ${LOAD.stock} acceptés.`, plan: 'La base gratuite expire le 30 décembre 2026. En passant à une offre payante, les données sont conservées.' },
-      { id: 'worker', label: 'File de rapports', sub: 'processus séparé', what: 'Génère les grands PDF et tableurs sans ralentir le site. Une demande répétée réutilise la même tâche.', tech: 'File PostgreSQL avec reprises et nettoyage automatique après 24 heures.', fact: `Pendant la génération d’un tableur annuel de ${BUSY.thousands} mille commandes, la carte répond en moins de ${BUSY.ms} ms.` },
+      { id: 'db', label: 'Base de données', sub: 'PostgreSQL sur Neon', what: 'Conserve commandes, paiements, stock et journal d’audit. Verrouille le stock à la vente pour ne jamais survendre.', tech: `PostgreSQL 18 avec ${TABLES} tables, migrations versionnées et scripts de sauvegarde vérifiés par SHA-256.`, fact: `${LOAD.buyers} achats simultanés pour un stock de ${LOAD.stock} : exactement ${LOAD.stock} acceptés.`, plan: 'Pour ouvrir au public, une offre payante. La gratuite n’expire pas, mais elle s’arrête si ses heures du mois sont épuisées.' },
+      { id: 'worker', label: 'File de rapports', sub: 'processus séparé', what: 'Génère les grands PDF et tableurs sans ralentir le site. Une demande répétée réutilise la même tâche.', tech: 'File PostgreSQL avec reprises et nettoyage après 24 heures. Le processus démarre quand un rapport est demandé et s’arrête à la fin.', fact: `Pendant la génération d’un tableur annuel de ${BUSY.thousands} mille commandes, la carte répond en moins de ${BUSY.ms} ms.` },
       { id: 'storage', label: 'Fichiers', sub: 'dans la base pour l’instant', what: 'Les photos envoyées par le personnel et les justificatifs de paiement ; les justificatifs sont privés.', tech: 'Ils sont gardés dans PostgreSQL, car le disque de l’offre gratuite est effacé à chaque publication.', fact: 'Chaque fichier est vérifié selon son contenu réel avant d’être enregistré.', plan: 'Avec beaucoup de photos, les déplacer vers Cloudflare R2. La connexion est déjà programmée, mais testée seulement avec un simulateur.' },
     ],
     flow: [
@@ -301,10 +302,10 @@ const fr: Content = {
         title: 'Aujourd’hui : aperçu', text: 'Il sert à montrer le projet. Les données sont des exemples et les paiements sont simulés.',
         items: [
           ['Serveur', 'Un service gratuit de Render en Virginie, avec le site, l’API et la file de rapports.'],
-          ['Base de données', 'PostgreSQL 18 gratuite, aussi sur Render. Elle expire le 30 décembre 2026.'],
+          ['Base de données', 'PostgreSQL 18 gratuite sur Neon, aussi en Virginie. Elle n’a pas de date d’expiration.'],
           ['Photos et justificatifs', 'Dans la base de données.'],
           ['Publication', 'À la main depuis Render, quand les tests de GitHub sont au vert.'],
-          ['Limite', 'Sans visites, il s’endort, et le premier chargement peut prendre environ une minute.'],
+          ['Limites', 'Sans visites, il s’endort, et le premier chargement peut prendre environ une minute. La base dispose de 400 heures d’utilisation par mois au maximum : une fois épuisées, le site s’arrête jusqu’au mois suivant, sans perte de données.'],
           ['Coût', '0 USD par mois.'],
         ],
       },
@@ -325,7 +326,7 @@ const fr: Content = {
       ['React + TypeScript', 'Interface rapide, typée, en trois langues.'],
       ['Node.js + Express', 'API versionnée avec validation stricte de chaque champ.'],
       ['PostgreSQL', 'Transactions et verrous qui empêchent la survente.'],
-      ['Render', 'Publie le site, l’API et la base de données.'],
+      ['Render et Neon', 'Render publie le site et l’API. Neon garde la base de données.'],
       ['Dessins originaux', 'Illustrations SVG en cel shading, faites pour ORIGEN.'],
       ['GSAP ScrollTrigger', 'Déplace chaque plan des couvertures à sa vitesse au défilement.'],
       ['Lenis', 'Défilement fluide à la souris. Le téléphone garde le sien.'],
@@ -372,13 +373,13 @@ const fr: Content = {
       { visual: 'steps', title: 'Comment un client commande', text: 'Quatre étapes, depuis un téléphone, sans compte.', items: ['Choisir sur la carte', 'Confirmer : le serveur calcule le total', 'Payer par carte, Interac ou en espèces', 'Suivre la commande en direct'] },
       { visual: 'style', title: 'Un style à soi', text: 'Des dessins faits pour ORIGEN, dans le style des animes des années 80.', items: ['Une couleur par page : carte orange, promotions roses, lieu turquoise', 'Les plans du fond bougent au défilement', 'Un ourson accompagne la connexion', 'Avec le mouvement réduit, tout reste immobile'] },
       { visual: 'panel', title: 'Le panneau du gérant', text: 'Tout le commerce sur un seul écran.', items: ['Ventes de la période et leur rythme', 'Carte de chaleur de la demande', 'Stock avec recettes et alertes', 'Rapports PDF et Excel en arrière-plan', 'Taxes TPS/TVH, clavardage et boîte à idées'] },
-      { visual: 'arch', title: 'Comment c’est construit', text: 'Un service sur Render avec le site et l’API, une base PostgreSQL et une file pour les longues tâches.' },
-      { visual: 'numbers', title: 'Testé avec des données', text: 'Mesuré le 24 décembre 2026 sur un ordinateur de développement, avec des données de test.', figures: [[String(LOAD.people), 'personnes à la fois, sans erreur'], [`${LOAD.stock} sur ${LOAD.stock}`, 'ventes exactes avec stock limité'], [String(PAGES), 'pages vérifiées sur ordinateur et téléphone'], [String(TESTS), 'tests automatiques']] },
+      { visual: 'arch', title: 'Comment c’est construit', text: 'Un service sur Render avec le site et l’API, une base PostgreSQL sur Neon et une file pour les longues tâches.' },
+      { visual: 'numbers', title: 'Testé avec des données', text: 'Mesuré en décembre 2026 sur un ordinateur de développement, avec des données de test.', figures: [[String(LOAD.people), 'personnes à la fois, sans erreur'], [`${LOAD.stock} sur ${LOAD.stock}`, 'ventes exactes avec stock limité'], [String(PAGES), 'pages vérifiées sur ordinateur et téléphone'], [String(TESTS), 'tests automatiques']] },
       { visual: 'security', title: 'Sûr dès la conception', text: 'Les règles importantes vivent sur le serveur, pas dans le navigateur.', items: ['Prix et totaux toujours calculés sur le serveur', 'Mots de passe protégés, vérification en deux étapes et sessions révocables', 'Limites par client contre les abus', 'Audit de chaque modification du personnel'] },
       { visual: 'phone', title: 'Dans la poche', text: 'S’installe depuis le navigateur, sans magasin d’applications.', items: ['Espagnol, anglais et français', 'Prix en dollars canadiens', 'Le panneau fonctionne aussi sur téléphone'] },
       { visual: 'gallery', title: 'Sur un téléphone', text: 'Captures réelles du site sur un téléphone. Les photos des produits sont illustratives.', items: ['Carte avec filtres et recherche', 'Paiement par carte ou Interac', 'Suivi de la commande en direct', 'Panneau et commandes du jour'] },
-      { visual: 'cost', title: 'Ce que ça coûte', text: 'L’aperçu d’aujourd’hui ne coûte rien. Pour ouvrir au public, il faut une offre payante.', figures: [['13,30 USD', 'par mois sur Render, plus le domaine'], ['2,9 % + 0,30 $ CA', 'par vente par carte (Stripe)'], ['0 USD', 'aujourd’hui, avec l’offre gratuite']] },
-      { visual: 'next', title: 'Prochaines étapes', text: 'Ce qui reste avant l’ouverture au public.', items: ['Passer la base de données à une offre payante : la gratuite expire le 30 décembre', 'Acheter le domaine', 'De vraies photos du café et des produits', 'Compte Stripe de l’entreprise : les paiements sont simulés aujourd’hui', 'Numéro de TPS/TVH et vérification du comptable', 'Ouvrir au public'] },
+      { visual: 'cost', title: 'Ce que ça coûte', text: 'L’aperçu d’aujourd’hui ne coûte rien. Pour ouvrir au public, il faut une offre payante.', figures: [['13,30 USD', 'par mois sur Render, plus le domaine'], ['2,9 % + 0,30 $ CA', 'par vente par carte (Stripe)'], ['0 USD', 'aujourd’hui, avec les offres gratuites']] },
+      { visual: 'next', title: 'Prochaines étapes', text: 'Ce qui reste avant l’ouverture au public.', items: ['Payer le serveur et la base de données : les gratuits s’endorment et ont des limites', 'Acheter le domaine', 'De vraies photos du café et des produits', 'Compte Stripe de l’entreprise : les paiements sont simulés aujourd’hui', 'Numéro de TPS/TVH et vérification du comptable', 'Ouvrir au public'] },
     ],
   },
 };

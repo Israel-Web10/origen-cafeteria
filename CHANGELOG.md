@@ -8,6 +8,20 @@ La API pública está versionada en la URL (`/api/v1`). `/api` es un alias de la
 vigente para no romper clientes antiguos. Un cambio incompatible se publicará como `/api/v2`
 manteniendo `/api/v1` durante la transición y se anunciará aquí.
 
+## [3.0.0, actualización] — 2026-12-26
+
+El número de versión no cambia.
+
+### Añadido
+- `backend/scripts/copy-database.js`: mueve los datos a otra base PostgreSQL vacía y comprueba la copia antes de guardarla.
+- `JOBS_WORKER=on-demand`: el proceso de los reportes se enciende cuando alguien pide uno y se apaga al terminar.
+
+### Cambiado
+- **La base de la vista previa pasa a Neon**, gratis y sin fecha de vencimiento; la gratuita de Render vencía el 30 de
+  diciembre. En Render se pone su dirección en `NEON_DATABASE_URL` y el primer arranque copia todo lo guardado. Si algo
+  falla no queda nada a medias, y Render deja en línea la versión anterior.
+- Panel, diagrama de despliegue y documentos al día con la base nueva.
+
 ## [3.0.0, actualización] — 2026-12-24
 
 Publicada en Render sobre la 3.0.0. El número de versión no cambia.

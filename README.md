@@ -52,13 +52,14 @@ Guía paso a paso para personas no técnicas: **[docs/GUIA-VSCODE.md](docs/GUIA-
 
 | Dónde | Comando | Qué hace |
 |---|---|---|
-| backend | `npm test` | 67 pruebas (unitarias + integración HTTP contra una base `_test`) |
+| backend | `npm test` | 76 pruebas (unitarias + integración HTTP contra una base `_test`) |
 | backend | `npm run preview` | Arranque de la vista previa pública (solo con `DEMO_MODE=true`; ver [DESPLIEGUE.md](docs/DESPLIEGUE.md) §9) |
 | backend | `npm run test:load` | Prueba de carga: 300–1000 usuarios a la vez, con base y API propias |
 | backend | `npm run lint` | ESLint |
 | backend | `npm run migrate:status` | Estado de migraciones |
 | backend | `npm run create-admin -- --email ...` | Primer administrador de producción |
 | backend | `scripts/backup.ps1` / `backup.sh` | Respaldo con verificación y rotación |
+| backend | `node scripts/copy-database.js` | Mudar los datos a otra base vacía y comprobar la copia ([DESPLIEGUE.md](docs/DESPLIEGUE.md) §9) |
 | frontend | `npm run build` | Verifica traducciones + TypeScript + build |
 | frontend | `npm run lint` / `check:i18n` | ESLint / integridad de es-en-fr |
 

@@ -13,6 +13,7 @@ const storage = require('./storageService');
 const audit = require('./auditService');
 const settingsService = require('./settingsService');
 const logger = require('../utils/logger');
+const { wakeJobWorker } = require('../jobs/supervisor');
 const { notFound, forbidden } = require('../utils/errors');
 
 const MAX_ATTEMPTS = 3;
@@ -52,7 +53,10 @@ async function enqueueReport({ type, format, params, user, req }) {
   const key = fingerprint(user.id, payload);
   const active = () => one(`SELECT * FROM jobs WHERE dedupe_key = $1 AND status IN ('queued', 'running')`, [key]);
   const existing = await active();
-  if (existing) return { job: view(existing), reused: true };
+  if (existing) {
+    wakeJobWorker(); // por si quedó a medias al caerse el trabajador
+    return { job: view(existing), reused: true };
+  }
   let job;
   try {
     job = await one(
@@ -68,6 +72,7 @@ async function enqueueReport({ type, format, params, user, req }) {
   // Sin proceso trabajador (Vercel): el reporte se genera en esta misma petición
   if (process.env.JOBS_WORKER === 'inline') { await runNow(job.id); return { job: view(await one('SELECT * FROM jobs WHERE id = $1', [job.id])), reused: false }; }
   await query(`NOTIFY ${CHANNEL}`).catch(() => {}); // despierta al trabajador al instante; si falla, igual lo toma al sondear
+  wakeJobWorker();
   return { job: view(job), reused: false };
 }
 
