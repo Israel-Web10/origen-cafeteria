@@ -16,7 +16,8 @@ nuevos y la auditoría.
 3. **Imágenes**: sube el logotipo (tipo *Logotipo*), el favicon y fotos reales del local (*Instalaciones*): salen en
    *Nuestro local* y en el inicio. Indica fuente y licencia; marca "ilustrativa" si no es el local.
 4. **Configuración → Identidad visual**: elige logo, favicon, imágenes, paleta de colores y los textos de la portada en
-   los tres idiomas. Revisa la vista previa y pulsa **Publicar cambios** (ver [El diseño de la web](#el-diseño-de-la-web)).
+   los tres idiomas. Revisa la vista previa y pulsa **Publicar cambios**. En **Estilos** eliges el diseño de la web (ver
+   [El diseño de la web](#el-diseño-de-la-web)).
 5. **Configuración → Métodos de pago**: escribe el **correo de Interac** registrado en el banco de la empresa y revisa las
    instrucciones de efectivo y datáfono. La tarjeta se activa cuando esté conectada la cuenta de Stripe de la empresa.
    En **Configuración → Impuestos** escribe el número de GST/HST y la provincia: sin número no se cobran impuestos.
@@ -162,22 +163,74 @@ completa para una parte de la página: gira el teléfono para verla más grande.
 
 ## El diseño de la web
 
-El inicio, la carta, los productos, las promociones y *Nuestro local* tienen el **estilo de los 80** con sus colores
-propios. *Nuestra historia*, *Visítanos*, el carrito, el pago, las cuentas, las páginas de ayuda y este panel usan la
-**paleta** que eliges. Todo se ajusta en *Configuración → Identidad visual*:
+**Panel → Estilos** es el catálogo de diseños de la web. Hay tres, con los mismos productos, precios y pedidos:
 
-- **Paleta de colores**: cuatro opciones. Cada muestra enseña sus colores, y la vista previa de abajo, cómo queda. No cambia las
-  páginas con el estilo de los 80.
+- **Elegante**: el de siempre. La portada es la envoltura de una tableta de chocolate en 3D, y cada categoría de la carta
+  tiene su objeto en 3D, que se gira con la mano.
+- **Original**: el primer diseño de la web, todo chocolate. Va bien en invierno, con sabores nuevos y en las fechas del
+  chocolate.
+- **Anime de los 80**: para campañas, lanzamientos y fechas especiales.
+
+### Cambiar de estilo
+
+- **Usar ahora**: la web cambia en el momento y ese pasa a ser el estilo de siempre.
+- **Programar fechas**: la web cambia sola el primer día y, al terminar el último, vuelve al estilo de siempre.
+- **Ver antes**: abre la web con ese estilo solo para ti. Los clientes no lo ven. Para volver, **Salir de la prueba**.
+
+Quien ya tiene la web abierta ve el cambio al volver a entrar o al recargar la página.
+
+### Épocas: que cambie sola en unas fechas
+
+1. En **Estilos → Añadir época**, ponle un nombre y elige el estilo.
+2. Elige si es **solo una vez**, **cada mes** (por ejemplo, del 1 al 5) o **cada año** (por ejemplo, del 8 al 14 de febrero).
+3. Marca el primer y el último día y guarda.
+
+Hay ideas listas para empezar, como fin de mes, San Valentín, Halloween o Navidad: al tocar una, la ficha sale rellena y
+puedes cambiar los días. El **calendario** enseña qué estilo toca cada día; toca un día para crear o cambiar una época.
+
+- Si dos épocas coinciden, manda la que empezó más tarde.
+- Si pulsas *Usar ahora* durante una época, esa época queda en pausa hasta que termine.
+- Si te gusta cómo quedó la web durante una época y quieres que siga así, pulsa **Usar siempre**.
+- Las fechas son las del negocio, según la zona horaria de *Configuración*.
+
+### Los objetos en 3D del estilo elegante
+
+Cada categoría tiene el suyo: taza (Cafés), tabletas, chocolatera (Chocolate y cacao), vaso frío (Bebidas frías), croissant
+(Repostería) y huevo (Desayunos). Una caja de bombones abre *Promociones* y una mazorca de cacao acompaña la historia en el
+inicio. Puedes verlos y girarlos todos en **Arquitectura → Los objetos en 3D**.
+
+- **Usar tu propia foto**: en *Categorías → Editar → Imagen*, sube la foto y guarda. Sale en lugar del objeto.
+- **Volver al objeto**: en el mismo sitio, **Quitar foto** y guarda. En los estilos original y de los 80 la categoría queda sin
+  foto hasta que subas otra.
+- **Una categoría nueva** lleva la mazorca de cacao mientras no tenga foto.
+- **La taza de Nuestro local** se llena si el local está abierto y espera boca abajo si está cerrado: sigue el horario de
+  *Configuración*.
+- **El color** de la loza, de la caja y del papel es el de la paleta elegida.
+
+### Colores, textos e imágenes
+
+En *Configuración → Identidad visual*:
+
+- **Paleta de colores**: cuatro opciones. En el estilo elegante, cada una tiene su papel (verde botella, burdeos, café
+  tostado o azul petróleo) y tiñe casi toda la web. En el original también se ve en casi toda la web, menos en la portada y
+  el acceso, que son de chocolate. En el de los 80 las páginas principales tienen colores propios, y la
+  paleta se ve en el carrito, el pago, las cuentas y la ayuda. *Nuestra historia*, *Visítanos* y este panel usan la paleta
+  siempre. La vista previa de abajo enseña cómo queda.
 - **Título y subtítulo de portada**, en los tres idiomas: el título del inicio se escribe grande, así que conviene corto.
-- **Imagen de cabecera**: Preguntas frecuentes. **Imagen de la historia**: el inicio, en la parte de nuestra historia.
-- **Foto real de la fachada**: súbela en *Imágenes* (tipo *Instalaciones*) y elígela. Reemplaza la fachada dibujada del inicio y
-  sale en la ficha del mapa de *Visítanos*.
-- **La fachada del local en el inicio**: puedes ocultarla. El video del interior solo se usa cuando no hay tabletas a la venta.
+  Salen en el estilo elegante y en el de los 80; la portada del original lleva el nombre de cada sabor.
+- **Imagen de cabecera**: Preguntas frecuentes. **Imagen de la historia**: el inicio, en la parte de nuestra historia (en el
+  estilo elegante, solo si es una foto subida por ti).
+- **Foto real de la fachada**: súbela en *Imágenes* (tipo *Instalaciones*) y elígela. Sale en la ficha del mapa de *Visítanos*
+  y, en los estilos original y de los 80, reemplaza la fachada dibujada del inicio.
+- **La fachada del local en el inicio** (estilos original y de los 80): puedes ocultarla. Allí el video del interior se usa
+  únicamente cuando no hay tabletas a la venta.
 
-Cada **promoción** se ve como un boleto con su descuento, su fecha y los días que quedan: salen de *Promociones*, no hay que
-diseñar nada. Las **fotos del local** se ven en viñetas; con un número impar, la primera sale a lo ancho.
+Los sabores de la portada elegante son tus productos de la categoría de tabletas: si uno se agota o cambia de precio, la
+portada también. Cada **promoción** se dibuja sola con su descuento y su fecha: salen de *Promociones*. La primera **foto del
+local** abre la página *Nuestro local* en el estilo elegante; marca como *ilustrativa* la que no sea del local.
 
-Las animaciones se apagan solas si la persona tiene activado el movimiento reducido o el modo ligero.
+Las animaciones se apagan solas si la persona tiene activado el movimiento reducido o el modo ligero; los objetos en 3D se
+ven entonces como fotos.
 
 ## Seguridad básica
 

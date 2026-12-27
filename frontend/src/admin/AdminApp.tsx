@@ -31,6 +31,7 @@ import { Users } from './pages/Users';
 import { Images } from './pages/Images';
 import { Content } from './pages/Content';
 import { SettingsPage } from './pages/Settings';
+import { StylesPage } from './pages/Styles';
 import { Currencies } from './pages/Currencies';
 import { Audit } from './pages/Audit';
 import { Architecture } from './pages/Architecture';
@@ -59,6 +60,7 @@ const GROUPS: { key: string; items: Item[] }[] = [
     { to: '/admin/monedas', key: 'admin.nav.currencies', icon: 'currencies' },
   ] },
   { key: 'site', items: [
+    { to: '/admin/estilos', key: 'admin.nav.styles', icon: 'styles' },
     { to: '/admin/imagenes', key: 'admin.nav.images', icon: 'images' },
     { to: '/admin/contenido', key: 'admin.nav.content', icon: 'content' },
     { to: '/admin/configuracion', key: 'admin.nav.settings', icon: 'settings' },
@@ -182,6 +184,7 @@ function Shell() {
               <Route path="contenido" element={<Content />} />
               <Route path="monedas" element={<Currencies />} />
               <Route path="configuracion" element={<SettingsPage />} />
+              <Route path="estilos" element={<StylesPage />} />
               <Route path="presentacion" element={<Presentation />} />
               <Route path="arquitectura" element={<Architecture />} />
               <Route path="usuarios" element={<ProtectedRoute roles={['admin']}><Users /></ProtectedRoute>} />

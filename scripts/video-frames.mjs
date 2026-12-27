@@ -1,4 +1,4 @@
-// Convierte un video en la secuencia de cuadros que la portada reproduce al desplazar (components/LatteSequence.tsx).
+// Convierte un video en la secuencia de cuadros que la portada reproduce al desplazar (themes/ochenta/LatteSequence.tsx).
 // Usa Chrome sin ventana (protocolo DevTools): no necesita ffmpeg ni dependencias.
 //
 //   node scripts/video-frames.mjs <url-del-video> <carpeta-salida> [cuadros-compu=64] [cuadros-celular=48] [centro-x=0.55]

@@ -8,9 +8,9 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 
 | Área | Comando / método | Resultado |
 |---|---|---|
-| Backend: unitarias + integración HTTP | `cd backend && npm test` | **76/76 OK** (2026-12-26): incluye impuestos de Canadá, aviso firmado de Stripe, chat y buzón, verificación en dos pasos, cola de reportes, trabajador que se enciende al pedir un reporte, mudanza de la base, modo demostración de solo lectura, bloqueo de cuenta simultáneo y la pausa de pedidos / cierre por horario |
+| Backend: unitarias + integración HTTP | `cd backend && npm test` | **87/87 OK** (2026-12-27): incluye estilos de la web por fechas, impuestos de Canadá, aviso firmado de Stripe, chat y buzón, verificación en dos pasos, cola de reportes, trabajador que se enciende al pedir un reporte, mudanza de la base, modo demostración de solo lectura, bloqueo de cuenta simultáneo y la pausa de pedidos / cierre por horario |
 | Backend: lint | `npm run lint` | **0 problemas** |
-| Frontend: traducciones | `npm run check:i18n` | **OK** — 1042 claves usadas, 1228 por idioma, es/en/fr idénticos (2026-12-24) |
+| Frontend: traducciones | `npm run check:i18n` | **OK** — 1128 claves usadas, 1315 por idioma, es/en/fr idénticos (2026-12-27) |
 | Frontend: TypeScript | `npm run typecheck` | **0 errores** |
 | Frontend: lint | `npm run lint` | **0 problemas** |
 | Frontend: build | `npm run build` | **OK** (ver tamaños) |
@@ -35,6 +35,36 @@ ejecutando los comandos indicados; lo que no se pudo ejecutar figura al final.
 | Modo demostración en navegador | Login → "Entrar a la demostración" | Panel con datos; cambios → 403; comprobantes → 403; reporte Excel anual por la cola (365 filas) generado y descargado |
 | Roles de mínimo privilegio | `database/roles.sql` + migraciones | **Permisos correctos** |
 | Dependencias | `npm audit` | Ver [SEGURIDAD.md](SEGURIDAD.md) |
+
+## Revisión del 2026-12-27 (tres estilos, su catálogo y los objetos en 3D)
+
+Con la web compilada como en Render (un solo servicio) y datos de prueba, en Chrome a 1440×900 y a 390×844 táctil.
+
+| Qué | Resultado |
+|---|---|
+| 45 páginas en el estilo elegante (21 públicas, 2 de cuenta y 22 del panel) en los dos tamaños; en el celular, también en inglés y francés | Sin errores en la consola, sin desbordes, sin fotos rotas y sin claves sin traducir |
+| Las 21 páginas públicas en el estilo original, en los dos tamaños; en el celular, también en inglés y francés | Ídem |
+| Las 21 páginas públicas en el estilo de los 80, en los dos tamaños | Ídem |
+| Las cuatro paletas en el estilo elegante, 12 páginas de cada una | Ídem, y el texto se lee bien sobre fondos lisos (contraste de 4,5 o más, y de 3 en los títulos grandes) |
+| Compra completa con toques y clics reales: elegante en celular y computadora (español, inglés y francés), original en celular (inglés) y computadora (español), años 80 en celular y computadora (español e inglés) | El pedido se crea en todos los casos, con el mismo total |
+| Panel → Estilos, de principio a fin: crear una época desde una idea, una que empieza hoy, ponerla en pausa con «Usar ahora», una mensual y eliminar | 15 comprobaciones, todas bien. La web cambia al guardar |
+| El osito del inicio de sesión en los tres estilos, escribiendo de verdad: correo, contraseña, datos incorrectos y correctos | Hace sus cuatro gestos en los tres. El grabado del elegante, además, en las cuatro paletas, en el celular y sin WebGL (queda la imagen fija) |
+| Fluidez del oso grabado, con la tarjeta gráfica integrada | 117 cuadros por segundo en reposo y 4 % del procesador; con el procesador frenado cuatro veces, 111 |
+| Los ocho objetos en 3D con ratón, dedo y teclado | Arrastrar la mesa la gira y no abre el enlace; un clic o un toque sí. Con el dedo hacia arriba o abajo la página baja normal. El teclado los recorre y *Intro* abre |
+| La mesa con una foto propia, todas propias, una categoría nueva sin foto, dos categorías y una sola | Bien en todos. La foto propia reemplaza al objeto, y al quitarla el objeto vuelve |
+| Los objetos en las cuatro paletas, en los tres idiomas y en 11 anchos de pantalla (360 a 1920) | La loza y el papel toman el color de la marca. Sin textos encima de los objetos |
+| Fluidez al girar la mesa | 8,4 ms por cuadro en computadora y 11 ms en celular con el procesador frenado cuatro veces. La primera vuelta tiene un tirón de hasta 0,1 s en computadora y 0,4 s en el celular frenado. En reposo o fuera de la vista no dibuja nada |
+| Equipos lentos o sin tarjeta gráfica | Con el procesador frenado ocho veces baja la nitidez; sin tarjeta gráfica vuelve a la foto fija |
+| Memoria tras 14 vueltas por las páginas con objetos | De 14,5 a 18,6 MB, cada vez más despacio. Uno o dos dibujos WebGL abiertos a la vez, y se sueltan al salir |
+| Páginas que no debían cambiar, comparadas con la versión publicada (59 capturas) | Todo el estilo de los 80, *Nuestra historia* y *Visítanos*: iguales punto por punto. Con el estilo elegante puesto, en esas dos solo cambian la barra, el pie y el botón de ayuda |
+| Movimiento reducido, en los tres estilos | Todo quieto; no se descargan three.js, GSAP ni Lenis (*Nuestra historia* trae los dos últimos, pero no los usa) |
+| Teclado | Cada parada tiene marca visible y queda a la vista, también dentro de la portada que se queda fija |
+| Peso de la primera visita al inicio elegante, sin bajar en la página (gzip) | 670 KB en 26 archivos, de ellos 450 KB de código (132 son three.js, para la tableta); el estilo de los 80 pide 825 KB en 41. 7 peticiones a la API; al volver enseguida, 3 comprobaciones de 1 KB |
+| Peso de los objetos en 3D | 942 KB los siete del inicio. Llegan solo si se baja hasta ellos, de uno en uno, y no se piden con movimiento reducido, modo ligero o ahorro de datos |
+| Servir la página con el estilo escrito | 1.126 por segundo con 40 personas a la vez (antes, 1.284) |
+
+No se repitió la prueba de carga del 24 de diciembre: los pedidos y los pagos no cambiaron. No se midió en el servidor
+gratuito de Render ni con celulares reales; el camino de carga de Safari 16 y 17 y de Chrome para iPhone solo se simuló.
 
 ## Revisión del 2026-12-24 (v3.0, estilo de los 80 y panel al día)
 
@@ -96,6 +126,7 @@ el esquema se borra y se recrea con las migraciones reales en cada ejecución.
 | privacidad | Exportación de datos propia; eliminación anonimiza pedidos y revoca la sesión |
 | unitarias | Dinero sin errores de coma flotante; conversión exacta con redondeo; límites de periodos (semana ISO, trimestre, semestre, bisiesto); detección de imágenes por firma; agrupación de líneas; media móvil y anomalías |
 | **inyección SQL** | Cargas maliciosas en búsqueda, categoría, login, seguimiento, slug, orden y filtros del personal → se tratan como texto (0 resultados, 400 o 401), la tabla `orders` sigue existiendo y no se crean usuarios |
+| estilos de la web (`themes.test.js`) | Épocas de una vez, cada mes y cada año, también las que cruzan el fin de mes o de año y las que caen en un día que no existe (31 de abril, 29 de febrero); si coinciden dos, gana la que empezó más tarde; fechas y formatos inválidos rechazados; próximo cambio y calendario. En la API: solo el personal programa, y los clientes ven únicamente el estilo de hoy |
 | versionado | `/api/v1` y `/api` devuelven lo mismo; cabecera `API-Version`; `/version`; 404 dentro de v1 |
 | micro-caché (`cache.test.js`) | HIT en lecturas repetidas; nunca cachea peticiones autenticadas ni errores; `clear()` y TTL 0; tamaño acotado; **50 peticiones simultáneas → 1 sola consulta**; una lectura iniciada antes de una edición no guarda datos viejos |
 | recomendaciones | Reglas del panel: detecta stock bajo, caída de ventas, hora pico, día flojo, concentración y productos sin ventas; **no concluye nada con menos de 10 pedidos** |

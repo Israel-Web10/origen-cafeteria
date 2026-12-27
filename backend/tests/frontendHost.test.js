@@ -11,7 +11,7 @@ const { mountFrontend } = require('../src/frontendHost');
 function fakeDist() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'origen-dist-'));
   fs.mkdirSync(path.join(dir, 'assets'));
-  fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><title>ORIGEN</title>');
+  fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><html lang="es"><title>ORIGEN</title></html>');
   fs.writeFileSync(path.join(dir, 'assets', 'app-abc123.js'), 'console.log(1)');
   fs.writeFileSync(path.join(dir, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /admin\n');
   fs.writeFileSync(path.join(dir, 'sitemap.xml'), '<urlset></urlset>');
@@ -19,10 +19,10 @@ function fakeDist() {
   return dir;
 }
 
-function build(demo) {
+function build(demo, theme) {
   const app = express();
   app.get('/api/v1/ping', (req, res) => res.json({ ok: true }));
-  mountFrontend(app, fakeDist(), { demo });
+  mountFrontend(app, fakeDist(), { demo, theme });
   return app;
 }
 
@@ -49,4 +49,14 @@ test('vista previa (DEMO_MODE): Google no la indexa', async () => {
   assert.equal(robots.text, 'User-agent: *\nDisallow: /\n');
   assert.equal((await request(app).get('/sitemap.xml')).status, 404);
   assert.equal((await request(app).get('/assets/app-abc123.js')).headers['x-robots-tag'], 'noindex, nofollow');
+});
+
+test('la página sale con el estilo en uso ya escrito, y sin él si no se sabe', async () => {
+  const html = async (theme) => (await request(build(false, theme)).get('/carta')).text;
+  assert.match(await html(async () => 'ochenta'), /<html data-theme="ochenta" lang="es">/);
+  for (const theme of [undefined, async () => null, async () => { throw new Error('sin base'); }]) {
+    const text = await html(theme);
+    assert.match(text, /<html lang="es">/);
+    assert.match(text, /ORIGEN/);
+  }
 });

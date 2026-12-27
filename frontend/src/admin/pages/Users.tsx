@@ -36,7 +36,7 @@ export function Users() {
   return (
     <div className="max-w-5xl">
       <PageHeader title={t('admin.nav.users')} subtitle={t('admin.users.subtitle')} actions={<button className="btn-primary" onClick={() => setCreating({ name: '', email: '', role: 'manager' })}>+ {t('admin.users.newStaff')}</button>} />
-      <div className="flex gap-2 mb-4">{(['', 'admin', 'manager', 'client'] as const).map((r) => <button key={r || 'all'} className={`chip ${role === r ? 'chip-on' : 'chip-off'}`} onClick={() => { setOffset(0); setRole(r); }}>{r ? t(`roles.${r}`) : t('menu.all')}</button>)}</div>
+      <div className="flex flex-wrap gap-2 mb-4">{(['', 'admin', 'manager', 'client'] as const).map((r) => <button key={r || 'all'} className={`chip ${role === r ? 'chip-on' : 'chip-off'}`} onClick={() => { setOffset(0); setRole(r); }}>{r ? t(`roles.${r}`) : t('menu.all')}</button>)}</div>
       <div className="card overflow-x-auto">
         <table className="table-base">
           <thead><tr><th>{t('admin.fields.name')}</th><th>Email</th><th>{t('admin.users.role')}</th><th>{t('admin.fields.status')}</th><th></th></tr></thead>

@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CityMap } from '../components/StreetScene';
+import { CityMap } from '../components/CityMap';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { useConfig, useCalmMotion } from '../context/ConfigContext';
 import { DAYS, openStatus, parseHours } from '../lib/hours';

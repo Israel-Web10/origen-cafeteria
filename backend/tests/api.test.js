@@ -113,6 +113,11 @@ test('el personal crea catálogo con variantes, receta y stock', async () => {
     .send({ name: 'Cafés', translations: { en: { name: 'Coffee' } } });
   assert.equal(res.status, 201);
   ctx.catId = res.body.category.id;
+  // La foto de una categoría se pone y se quita; un cambio que no la menciona la deja como está
+  const photo = async (body) => (await request(app).put(`/api/categories/${ctx.catId}`).set(auth(ctx.managerToken)).send(body)).body.category.image_url;
+  assert.equal(await photo({ image_url: '/uploads/cafes.webp' }), '/uploads/cafes.webp');
+  assert.equal(await photo({ display_order: 1 }), '/uploads/cafes.webp');
+  assert.equal(await photo({ image_url: null }), null);
   res = await request(app).post('/api/products').set(auth(ctx.managerToken))
     .send({ category_id: ctx.catId, name: 'Espresso', price_cents: 1200, cost_cents: 300 });
   assert.equal(res.status, 201);
@@ -342,6 +347,37 @@ test('configuración: claves desconocidas o inválidas se rechazan', async () =>
   res = await request(app).put('/api/settings').set(auth(ctx.managerToken)).send({ business_name: 'ORIGEN Café', currency_display_enabled: 'true' });
   assert.equal(res.status, 200);
   assert.deepEqual(res.body.changed.sort(), ['business_name', 'currency_display_enabled']);
+});
+
+test('estilos de la web: el gerente los programa y los clientes solo ven el de hoy', async () => {
+  const put = (body) => request(app).put('/api/settings').set(auth(ctx.managerToken)).send(body);
+  const list = [{ id: 'a1', name: 'Todos los días', theme: 'ochenta', repeat: 'monthly', from: '01', to: '31' }];
+  assert.equal((await request(app).get('/api/settings')).body.theme, 'elegante');
+  try {
+    let res = await put({ site_theme: 'elegante', site_theme_schedule: JSON.stringify(list) });
+    assert.equal(res.status, 200);
+    // Los clientes reciben el estilo que toca hoy, no las épocas que el gerente tiene preparadas
+    for (const session of [{}, auth(ctx.clientToken)]) {
+      res = await request(app).get('/api/settings').set(session);
+      assert.equal(res.body.theme, 'ochenta');
+      assert.ok(!('site_theme' in res.body.settings) && !('site_theme_schedule' in res.body.settings));
+    }
+    res = await request(app).get('/api/settings').set(auth(ctx.managerToken));
+    assert.equal(res.body.settings.site_theme, 'elegante');
+    res = await request(app).get('/api/settings/theme').set(auth(ctx.managerToken));
+    assert.equal(res.status, 200);
+    assert.deepEqual([res.body.theme, res.body.period, res.body.always, res.body.schedule.length], ['ochenta', 'a1', 'elegante', 1]);
+    assert.equal((await request(app).get('/api/settings/theme')).status, 401);
+    assert.equal((await request(app).get('/api/settings/theme').set(auth(ctx.clientToken))).status, 403);
+    // Lo que no vale se rechaza con el motivo y no cambia nada
+    res = await put({ site_theme_schedule: JSON.stringify([{ ...list[0], name: '' }]) });
+    assert.equal(res.status, 400);
+    assert.match(JSON.stringify(res.body), /Ponle un nombre a la época/);
+    assert.equal((await put({ site_theme: 'otro' })).status, 400);
+    assert.equal((await request(app).get('/api/settings')).body.theme, 'ochenta');
+  } finally {
+    await put({ site_theme: 'elegante', site_theme_schedule: '[]' });
+  }
 });
 
 test('monedas: tasa manual con fuente y pedido que la registra', async () => {

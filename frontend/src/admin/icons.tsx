@@ -15,6 +15,8 @@ const P: Record<string, React.ReactNode> = {
   images: <><rect x="3" y="4" width="18" height="16" rx="2.500" /><circle cx="8.500" cy="9.500" r="1.500" /><path d="M4 18l5.500-5 4 3.500 2.500-2 4 3.500" /></>,
   content: <><path d="M4 20l1-4L16 5l3 3L8 19z" /><path d="M14 7l3 3" /></>,
   currencies: <><circle cx="12" cy="12" r="9" /><path d="M15 9c-.6-1.200-1.700-1.700-3-1.700-1.600 0-2.900.8-2.900 2.200 0 3.200 6 1.500 6 4.800 0 1.500-1.400 2.400-3.100 2.400-1.500 0-2.700-.7-3.200-2M12 5.500v13" /></>,
+  // Un rodillo de pintura
+  styles: <><rect x="4" y="3.500" width="14" height="6" rx="1.500" /><path d="M18 6.500h2.500v5H11v3" /><rect x="9" y="14.500" width="4" height="6" rx="1" /></>,
   settings: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
   presentation: <><path d="M3 4h18M5 4v11h14V4M12 15v3M8 21l4-3 4 3" /><path d="M10.500 7.500l4 2-4 2z" /></>,
   architecture: <><rect x="9" y="3" width="6" height="5" rx="1" /><rect x="3" y="16" width="6" height="5" rx="1" /><rect x="15" y="16" width="6" height="5" rx="1" /><path d="M12 8v4M6 16v-4h12v4" /></>,

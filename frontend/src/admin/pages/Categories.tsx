@@ -61,8 +61,14 @@ export function Categories() {
             <TranslationFields value={editing.translations || {}} onChange={(v) => setEditing({ ...editing, translations: v })} />
             <div>
               <span className="label">{t('admin.products.tabImage')}</span>
-              {editing.image_url && <img src={assetUrl(editing.image_url)} alt="" className="w-32 h-32 object-cover rounded-lg mb-2" />}
+              {editing.image_url && (
+                <div className="mb-2 flex items-end gap-3">
+                  <img src={assetUrl(editing.image_url)} alt="" className="w-32 h-32 object-cover rounded-lg" />
+                  <button type="button" className="btn-ghost btn-sm text-rose" onClick={() => setEditing({ ...editing, image_url: null })}>{t('admin.categories.removeImage')}</button>
+                </div>
+              )}
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+              <p className="mt-2 text-xs text-charcoal/60">{t('admin.categories.imageHint')}</p>
             </div>
           </div>
           <div className="flex justify-end gap-2 mt-6"><button className="btn-ghost" onClick={() => setEditing(null)}>{t('common.cancel')}</button><button className="btn-primary" onClick={save}>{t('common.save')}</button></div>

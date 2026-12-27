@@ -14,12 +14,14 @@ import { LogoMark } from '../../components/Brand';
 import { Modal } from '../../components/Modal';
 import { Field, PageHeader, Tabs, Toggle } from '../ui';
 import { StyleScene } from '../components/StyleScene';
-import '../../styles/anime.css'; // letra de cartel, para la muestra del inicio
+import '../../themes/ochenta/cartel.css'; // para la muestra del inicio
 
 type Tab = 'business' | 'hours' | 'brand' | 'orders' | 'payments' | 'taxes' | 'privacy';
 const TABS: Tab[] = ['business', 'hours', 'brand', 'orders', 'payments', 'taxes', 'privacy'];
 const PROVINCES = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE', 'YT', 'NT', 'NU'];
 const PALETTES = ['espresso', 'cacao', 'olivo', 'noche'];
+/** El papel del estilo Elegante con cada paleta (--e-tinta en themes/elegante/elegante.css) */
+const PAPERS: Record<string, string> = { espresso: '#143526', cacao: '#4a1520', olivo: '#3b2417', noche: '#0f2f36' };
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -227,13 +229,17 @@ function BrandEditor({ draft, set }: { draft: Settings; set: (k: string) => (v: 
           {PALETTES.map((p) => (
             <button key={p} onClick={() => set('brand_palette')(p)} data-palette={p} className={`rounded-xl p-3 border-2 ${draft.brand_palette === p ? 'border-gold' : 'border-transparent'}`} aria-pressed={draft.brand_palette === p}>
               <span className="flex gap-1">{['espresso', 'gold', 'cream', 'olive'].map((c) => <span key={c} className="w-6 h-6 rounded-full border border-black/10" style={{ background: `rgb(var(--c-${c}))` }} />)}</span>
-              <span className="text-xs mt-1 block">{t(`admin.settings.palettes.${p}`)}</span>
+              <span className="mt-2 flex items-center gap-2 text-left">
+                <span aria-hidden className="h-8 w-6 shrink-0 rounded-[2px] ring-1 ring-inset ring-[#c9a25a] ring-offset-0" style={{ background: PAPERS[p] }} />
+                <span className="text-xs"><span className="block font-semibold">{t(`admin.settings.palettes.${p}`)}</span>{t(`admin.settings.papers.${p}`)}</span>
+              </span>
             </button>
           ))}
         </div>
         <p className="text-sm text-charcoal/70 mt-3 max-w-3xl">{t('admin.settings.paletteHint')}</p>
       </div>
       <div className="card p-6 grid gap-4">
+        <p className="text-sm text-charcoal/70 max-w-3xl">{t('admin.settings.heroTexts')}</p>
         {(['es', 'en', 'fr'] as const).map((l) => (
           <div key={l} className="grid sm:grid-cols-3 gap-3">
             <Field label={`${t('admin.settings.heroTitle')} (${l.toUpperCase()})`}><input className="input" maxLength={160} value={draft[`hero_title_${l}`] || ''} onChange={(e) => set(`hero_title_${l}`)(e.target.value)} /></Field>
@@ -244,17 +250,28 @@ function BrandEditor({ draft, set }: { draft: Settings; set: (k: string) => (v: 
       </div>
       <div className="card p-6">
         <p className="label">{t('admin.content.preview')}</p>
-        <div className="grid lg:grid-cols-2 gap-6">
-          {/* El inicio tiene colores propios y la paleta se ve en las demás páginas: por eso son dos muestras */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Las dos portadas que llevan este título, con sus colores propios, y la paleta en las demás páginas */}
+          <figure>
+            <div className="relative h-60 rounded-xl overflow-hidden text-[#f5f6f1]" style={{ background: PAPERS.espresso }}>
+              <div className="absolute inset-2 border border-[#c9a25a]/70 pointer-events-none" />
+              <img src="/media/elegante/portada-cacao.webp" alt="" loading="lazy" className="absolute right-0 top-[38%] h-[92%] w-auto max-w-none translate-x-[18%]" />
+              <div className="relative p-6">
+                <p className="font-display font-light text-2xl leading-[1.1] line-clamp-3">{draft.hero_title_es}</p>
+                <p className="text-xs mt-3 max-w-[8.5rem] line-clamp-5">{draft.hero_subtitle_es}</p>
+              </div>
+            </div>
+            <figcaption className="text-sm text-charcoal/70 mt-2">{t('admin.settings.previewHome', { name: t('admin.styles.themes.elegante.name') })}</figcaption>
+          </figure>
           <figure>
             <div className="relative h-60 rounded-xl overflow-hidden text-[#fff4e0]">
               <StyleScene page="inicio" className="h-full" />
-              <div className="absolute inset-0 p-5 bg-gradient-to-r from-[#1a0f4a] via-[#1a0f4a]/70 to-transparent pointer-events-none">
-                <p className="font-cartel text-3xl sm:text-4xl leading-[1.1] max-w-[15rem] line-clamp-3">{draft.hero_title_es}</p>
-                <p className="text-sm mt-3 max-w-[17rem] line-clamp-3">{draft.hero_subtitle_es}</p>
+              <div className="absolute inset-0 p-5 bg-gradient-to-r from-[#1a0f4a] via-[#1a0f4a]/80 to-[#1a0f4a]/20 pointer-events-none">
+                <p className="font-cartel text-3xl leading-[1.1] max-w-[15rem] line-clamp-3">{draft.hero_title_es}</p>
+                <p className="text-xs mt-3 max-w-[12rem] line-clamp-4">{draft.hero_subtitle_es}</p>
               </div>
             </div>
-            <figcaption className="text-sm text-charcoal/70 mt-2">{t('admin.settings.previewHome')}</figcaption>
+            <figcaption className="text-sm text-charcoal/70 mt-2">{t('admin.settings.previewHome', { name: t('admin.styles.themes.ochenta.name') })}</figcaption>
           </figure>
           <figure>
             <div className="h-60 rounded-xl overflow-hidden border border-espresso/10 bg-cream text-charcoal" data-palette={draft.brand_palette}>

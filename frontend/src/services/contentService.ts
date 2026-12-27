@@ -1,9 +1,16 @@
 import api from './api';
-import type { Currency, DeliveryZone, ExchangeRate, ImageAsset, Locale, Page, PublicConfig, Settings } from '../types';
+import type { Currency, DeliveryZone, ExchangeRate, ImageAsset, Locale, Page, PublicConfig, Settings, StyleOverview, StylePeriod } from '../types';
 
 export const getConfig = () => api.get<PublicConfig>('/settings').then((r) => r.data);
 export const updateSettings = (payload: Settings) =>
   api.put<{ settings: Settings; changed: string[] }>('/settings', payload).then((r) => r.data);
+
+/** Estilos de la web (Panel → Estilos) */
+export const getStyles = () => api.get<StyleOverview>('/settings/theme').then((r) => r.data);
+export const saveStyles = (change: { always?: string; schedule?: StylePeriod[] }) => updateSettings({
+  ...(change.always && { site_theme: change.always }),
+  ...(change.schedule && { site_theme_schedule: JSON.stringify(change.schedule.map(({ id, name, theme, repeat, from, to }) => ({ id, name, theme, repeat, from, to }))) }),
+});
 
 export const saveZone = (id: number | null, z: Omit<DeliveryZone, 'id'>) =>
   (id ? api.put<{ deliveryZone: DeliveryZone }>(`/settings/delivery-zones/${id}`, z) : api.post<{ deliveryZone: DeliveryZone }>('/settings/delivery-zones', z))

@@ -1,20 +1,28 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
 import type { BearState } from '../../lib/bearMachine';
-import { LoginBear } from '../../components/LoginBear';
+import type { BearProps } from '../../hooks/useLoginBear';
+import { THEME_IDS, type ThemeId } from '../../themes/registry';
 import { Modal } from '../../components/Modal';
 import { PageHeader } from '../ui';
 import { showcase, type StylePage } from '../showcaseContent';
 import { ORDER_FLOW, type NodeId } from '../archModel';
 import { StyleScene } from '../components/StyleScene';
+import { ObjectsDemo } from '../components/ObjectsDemo';
 
 const Architecture3D = lazy(() => import('../components/Architecture3D'));
 const FLOW_STEP_MS = 1820; // tiempo que tarda la esfera en recorrer un tramo del modelo 3D
 const STYLE_PAGES: StylePage[] = ['inicio', 'carta', 'promos', 'local'];
 const BEAR_STATES: BearState[] = ['mirar', 'taparse', 'celebrar', 'triste'];
+/** El osito de cada estilo: las mismas figuras de la web, que se descargan al elegirlas. */
+const BEARS: Record<ThemeId, ComponentType<BearProps>> = {
+  elegante: lazy(() => import('../../themes/elegante/EngravedBear')),
+  original: lazy(() => import('../../themes/original/ChocolateBear').then((m) => ({ default: m.ChocolateBear }))),
+  ochenta: lazy(() => import('../../themes/ochenta/LoginBear').then((m) => ({ default: m.LoginBear }))),
+};
 
 /** Arquitectura del sistema para el gerente: modelo 3D interactivo, estado en vivo, dónde está publicada, tecnología, diseño y diagramas UML. */
 export function Architecture() {
@@ -129,17 +137,26 @@ export function Architecture() {
       </ul>
 
       <h2 className="text-2xl">{c.design.title}</h2>
-      <p className="text-charcoal/75 mt-1 mb-5 max-w-3xl">{c.design.text}</p>
-      <ul className="grid sm:grid-cols-2 xl:grid-cols-4 gap-x-5 gap-y-6">
-        {STYLE_PAGES.map((id) => (
-          <li key={id}>
-            <StyleScene page={id} className="aspect-[16/10] border-2 border-[#140a26]" />
-            <h3 className="font-semibold font-sans text-base text-espresso mt-3">{c.design.pages[id][0]}</h3>
-            <p className="text-sm text-charcoal/70 mt-0.5">{c.design.pages[id][1]}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="text-sm text-charcoal/75 mt-5 max-w-3xl">{c.design.rest} <Link to="/admin/configuracion?tab=brand" className="font-semibold text-espresso underline underline-offset-2">{c.design.restCta}</Link></p>
+      <p className="text-charcoal/75 mt-1 max-w-3xl">{c.design.text} <Link to="/admin/estilos" className="font-semibold text-espresso underline underline-offset-2">{c.design.choose}</Link></p>
+      {THEME_IDS.map((style) => (
+        <section key={style} className="mt-7">
+          <h3 className="text-xl">{c.design[style].title}</h3>
+          <p className="text-sm text-charcoal/75 mt-1 mb-4 max-w-3xl">{c.design[style].text}</p>
+          <ul className="grid sm:grid-cols-2 xl:grid-cols-4 gap-x-5 gap-y-6">
+            {STYLE_PAGES.map((id) => (
+              <li key={id}>
+                {style === 'ochenta'
+                  ? <StyleScene page={id} className="aspect-[16/10] border-2 border-[#140a26]" />
+                  : <img src={`/media/estilos/${style}-${id}-pc.webp`} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover ring-1 ring-espresso/10" />}
+                <h4 className="font-semibold text-base text-espresso mt-3">{c.design[style].pages[id][0]}</h4>
+                <p className="text-sm text-charcoal/70 mt-0.5">{c.design[style].pages[id][1]}</p>
+              </li>
+            ))}
+          </ul>
+          {style === 'elegante' && <ObjectsDemo design={c.design} />}
+        </section>
+      ))}
+      <p className="text-sm text-charcoal/75 mt-6 max-w-3xl">{c.design.rest} <Link to="/admin/configuracion?tab=brand" className="font-semibold text-espresso underline underline-offset-2">{c.design.restCta}</Link></p>
       <BearDemo design={c.design} />
 
       <h2 className="text-2xl">{c.umlTitle}</h2>
@@ -161,26 +178,36 @@ export function Architecture() {
   );
 }
 
-/** El osito del inicio de sesión con sus cuatro estados: se elige uno y la tarjeta cuenta cuándo aparece. */
+/** El osito del inicio de sesión: se elige el estilo y uno de sus cuatro estados, y la tarjeta cuenta cuándo aparece. */
 function BearDemo({ design }: { design: ReturnType<typeof showcase>['arch']['design'] }) {
+  const { t } = useTranslation();
+  const [style, setStyle] = useState<ThemeId>('elegante');
   const [state, setState] = useState<BearState>('mirar');
   const [gaze, setGaze] = useState<number | null>(null);
+  const Bear = BEARS[style];
+  const chip = (on: boolean) => `chip ${on ? 'bg-gold text-espresso border-gold' : 'border-cream/30 text-cream hover:bg-cream/10'}`;
   return (
     <section className="mt-8 mb-10 rounded-card bg-espresso text-cream px-5 py-6 sm:p-8 grid lg:grid-cols-2 gap-x-10 gap-y-8 items-center" onPointerLeave={() => setGaze(null)}
       onPointerMove={(e) => { const box = e.currentTarget.getBoundingClientRect(); setGaze(Math.round((((e.clientX - box.left) / box.width) * 2 - 1) * 20) / 20); }}>
       <div>
         <h2 className="text-2xl text-cream">{design.bearTitle}</h2>
         <p className="text-cream/75 mt-1">{design.bearText}</p>
-        <div className="flex flex-wrap gap-2 mt-5">
-          {BEAR_STATES.map((id) => (
-            <button key={id} onClick={() => setState(id)} aria-pressed={state === id}
-              className={`chip ${state === id ? 'bg-gold text-espresso border-gold' : 'border-cream/30 text-cream hover:bg-cream/10'}`}>{design.bear[id][0]}</button>
-          ))}
+        <div className="flex flex-wrap gap-2 mt-5" role="group" aria-label={t('admin.styles.form.style')}>
+          {THEME_IDS.map((id) => <button key={id} onClick={() => setStyle(id)} aria-pressed={style === id} className={chip(style === id)}>{t(`admin.styles.themes.${id}.name`)}</button>)}
+        </div>
+        <div className="flex flex-wrap gap-2 mt-3" role="group" aria-label={design.bearTitle}>
+          {BEAR_STATES.map((id) => <button key={id} onClick={() => setState(id)} aria-pressed={state === id} className={chip(state === id)}>{design.bear[id][0]}</button>)}
         </div>
         <p className="text-sm text-cream/70 mt-5 max-w-lg">{design.calm}</p>
       </div>
       <div className="w-full max-w-md mx-auto [&_.osito-lugar]:!left-[calc(50%-var(--ancho)/2)]">
-        <LoginBear state={state} gaze={gaze} />
+        <div className="flex h-72 flex-col justify-end">
+          <Suspense fallback={null}>
+            {style === 'elegante'
+              ? <div className="mb-4 grid flex-1 rounded-xl bg-[#143526] ring-1 ring-inset ring-[#c9a35c]/60"><Bear state={state} gaze={gaze} /></div>
+              : <Bear key={style} state={state} gaze={gaze} />}
+          </Suspense>
+        </div>
         <div className="relative rounded-2xl border border-cream/20 bg-espresso-light px-5 py-4 min-h-[6.5rem]" aria-live="polite">
           <p className="font-semibold text-gold-light">{design.bear[state][0]}</p>
           <p className="text-cream/85 mt-1">{design.bear[state][1]}</p>

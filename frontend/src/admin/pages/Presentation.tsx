@@ -2,13 +2,13 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { PageHeader } from '../ui';
-import { showcase, type ShotId, type Slide, type StylePage } from '../showcaseContent';
+import { showcase, type ShotId, type Slide } from '../showcaseContent';
 import type { NodeId } from '../archModel';
-import type { BearState } from '../../lib/bearMachine';
-import { useCalmMotion } from '../../context/ConfigContext';
 import { LogoMark } from '../../components/Brand';
-import { LoginBear } from '../../components/LoginBear';
-import { StyleScene } from '../components/StyleScene';
+import { useCalmMotion } from '../../context/ConfigContext';
+import { THEME_IDS } from '../../themes/registry';
+import type { ObjectId } from '../../themes/elegante/objetos/objetos';
+import { ObjectsTable, type Turn } from '../components/ObjectsTable';
 
 const Cup3D = lazy(() => import('../../components/Cup3D'));
 const Architecture3D = lazy(() => import('../components/Architecture3D'));
@@ -21,8 +21,6 @@ const SHOT_SRC: Record<ShotId, string> = {
 };
 const CYCLE: ShotId[] = ['portada', 'carta', 'producto', 'carrito', 'pago', 'pedido', 'panel'];
 const GALLERY: ShotId[] = ['carta', 'pago', 'pedido', 'panel'];
-const STYLE_PAGES: StylePage[] = ['inicio', 'carta', 'promos', 'local'];
-const BEAR_STATES: BearState[] = ['mirar', 'taparse', 'celebrar', 'triste'];
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -70,7 +68,7 @@ export function Presentation() {
   // Deslizar con el dedo (no sobre los modelos 3D, que se giran arrastrando)
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
-    if (e.pointerType === 'mouse' || (e.target as HTMLElement).closest('canvas, button, a')) { swipe.current = null; return; }
+    if (e.pointerType === 'mouse' || (e.target as HTMLElement).closest('canvas, .escena, button, a')) { swipe.current = null; return; }
     swipe.current = { x: e.clientX, y: e.clientY };
   };
   const onPointerUp = (e: React.PointerEvent) => {
@@ -109,7 +107,7 @@ export function Presentation() {
               <SlideList slide={slide} full={full} />
             </div>
             <div className={`relative h-full min-h-0 ${slide.visual === 'cost' ? 'hidden md:block' : ''}`}>
-              <Visual slide={slide} archNodes={archNodes} zone={c.arch.zone} full={full} shots={p.shots} />
+              <Visual slide={slide} archNodes={archNodes} zone={c.arch.zone} full={full} shots={p.shots} objects={Object.keys(c.arch.design.objects) as ObjectId[]} />
             </div>
           </motion.div>
         </AnimatePresence>
@@ -211,28 +209,38 @@ function CyclingPhone({ shots }: { shots: Record<ShotId, string> }) {
   );
 }
 
-/** Página de tebeo con las cuatro portadas y, asomado al borde, el osito cambiando de estado. */
-function StylePages() {
-  const calm = useCalmMotion();
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (calm) { setI(0); return; }
-    const id = setInterval(() => setI((n) => (n + 1) % BEAR_STATES.length), 2600);
-    return () => clearInterval(id);
-  }, [calm]);
+/** El inicio en cada estilo, uno delante del otro (las mismas capturas del catálogo de Estilos). */
+function StyleStack() {
   return (
-    <div className="absolute inset-0 [container-type:size]" aria-hidden="true">
-      <div className="h-full mx-auto flex flex-col justify-center w-[min(100cqw,110cqh)] [&_.osito]:[--ancho:min(38cqw,45cqh)] [&_.osito-lugar]:!left-[calc(50%-var(--ancho)/2)]">
-        <LoginBear state={BEAR_STATES[i]} gaze={null} />
-        <div className="relative grid grid-cols-2 gap-1.5 sm:gap-2 bg-[#fff4e0] p-1.5 sm:p-2">
-          {STYLE_PAGES.map((id) => <StyleScene key={id} page={id} className="aspect-[16/10] border-2 border-[#140a26]" />)}
-        </div>
+    <div className="absolute inset-0 grid place-items-center [container-type:size]" aria-hidden="true">
+      <div className="relative aspect-[16/12] w-[min(100cqw,125cqh)]">
+        {THEME_IDS.map((id, i) => (
+          <motion.img key={id} src={`/media/estilos/${id}-inicio-pc.webp`} alt="" className="absolute w-[62%] rounded-lg sm:rounded-xl shadow-[0_24px_60px_-12px_rgb(0_0_0/0.65)] ring-1 ring-cream/25" style={{ left: `${i * 19}%`, top: `${i * 24}%` }}
+            initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.3, duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
+        ))}
       </div>
     </div>
   );
 }
 
-function Visual({ slide, archNodes, zone, full, shots }: { slide: Slide; archNodes: { id: NodeId; label: string; sub: string }[]; zone: string; full: boolean; shots: Record<ShotId, string> }) {
+/** Los objetos del estilo elegante: la mesa gira sola hasta que alguien la mueve con la mano. */
+function ObjectsStage({ ids }: { ids: ObjectId[] }) {
+  const calm = useCalmMotion();
+  const [on, setOn] = useState<Turn>({ i: 0 });
+  const count = ids.length;
+  useEffect(() => {
+    if (calm || on.own) return;
+    const id = setTimeout(() => setOn({ i: (on.i + 1) % count }), 4200);
+    return () => clearTimeout(id);
+  }, [calm, on, count]);
+  return (
+    <div className="papel-e absolute inset-0 overflow-hidden rounded-2xl bg-[rgb(var(--e-hoja))]">
+      <ObjectsTable className="h-full [--aire:1.12]" ids={ids} on={on} setOn={setOn} />
+    </div>
+  );
+}
+
+function Visual({ slide, archNodes, zone, full, shots, objects }: { slide: Slide; archNodes: { id: NodeId; label: string; sub: string }[]; zone: string; full: boolean; shots: Record<ShotId, string>; objects: ObjectId[] }) {
   const { t } = useTranslation();
   switch (slide.visual) {
     case 'cup':
@@ -244,7 +252,9 @@ function Visual({ slide, archNodes, zone, full, shots }: { slide: Slide; archNod
         </div>
       );
     case 'style':
-      return <StylePages />;
+      return <StyleStack />;
+    case 'objects':
+      return <ObjectsStage ids={objects} />;
     case 'cost': {
       const [main, ...rest] = slide.figures ?? [];
       return (

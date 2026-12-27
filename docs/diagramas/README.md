@@ -1,7 +1,7 @@
 # Diagramas UML de ORIGEN
 
 Fuentes editables de los diagramas del informe de análisis y diseño. Se elaboraron a partir del código y la
-base de datos reales (versión 3.0.0, revisados el 24 de diciembre de 2026). Si cambia el sistema, actualiza el diagrama
+base de datos reales (versión 3.0.0, revisados el 27 de diciembre de 2026). Si cambia el sistema, actualiza el diagrama
 correspondiente y su imagen en `frontend/public/diagramas/`, que es la que se ve en Panel → Arquitectura.
 
 - `.mmd`: [Mermaid](https://mermaid.js.org). Se pueden ver y editar en GitHub (lo muestra como diagrama), en
@@ -26,3 +26,4 @@ correspondiente y su imagen en `frontend/public/diagramas/`, que es la que se ve
 | 13 | Diagrama de actividades: control de calidad en cada cambio | `13-ci.mmd` |
 | 14 | Administración desde el celular: opciones sobre la misma API | `14-movil.mmd` |
 | 15 | Diagrama de estados: osito del inicio de sesión | `15-osito.mmd` |
+| 16 | Diagrama de actividades: qué estilo usa la web hoy | `16-estilos.mmd` |

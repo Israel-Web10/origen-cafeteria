@@ -1,0 +1,12 @@
+/* Objetos en 3D. La foto fija y la escena ocupan lo mismo: cuando la escena está lista la releva sin que se note.
+   Con :where, la página que la usa pone su sitio y su tamaño sin pelearse con esta hoja. */
+:where(.escena) { position: relative; isolation: isolate; display: block; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.escena[data-agarrado] { cursor: grabbing; }
+.escena > img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.escena > img[data-on] { opacity: 1; }
+.escena-foto { object-fit: contain; scale: calc(1.25 / var(--aire, 1)); } /* lleva un cuarto más de aire, para que no se corte la sombra; --aire: el que quiere su sitio */
+.escena-propia { z-index: 1; object-fit: cover; transition: opacity 0.55s; } /* encima de la mesa: el hilo no la cruza */
+.escena-viva { position: absolute; inset: 0; opacity: 0; pointer-events: none; mask: linear-gradient(transparent, #000 8%); } /* el vapor se pierde antes del borde */
+@media (min-width: 1024px) { .escena-viva:not(.suelta) { mask: linear-gradient(transparent, #000 8%) intersect, linear-gradient(90deg, transparent, #000 6% 94%, transparent); } } /* entran y salen sin corte */
+.escena-viva.suelta { inset: -12.5%; } /* un objeto solo: el mismo aire de más que su foto */
+.escena[data-viva] .escena-viva { opacity: 1; }

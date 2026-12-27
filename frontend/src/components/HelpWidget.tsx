@@ -8,6 +8,9 @@ import { ApiError, errorMessage } from '../services/api';
 import { useCalmMotion } from '../context/ConfigContext';
 import { useAuth } from '../context/AuthContext';
 import type { HelpTab } from '../lib/help';
+import { useTheme } from '../themes/ThemeContext';
+import { THEMES } from '../themes/registry';
+import { LogoMark } from './Brand';
 import { inline } from './Markdown';
 
 // Ayuda flotante: chat (primero responde el asistente; si no basta, sigue una persona) y buzón de sugerencias.
@@ -52,7 +55,7 @@ export function HelpWidget() {
           >
             <header className="relative bg-espresso text-cream px-5 pt-4 pb-7">
               <div className="flex items-center gap-3">
-                <Bean className="w-9 h-9" />
+                <Mascot className="w-9 h-9" />
                 <div className="min-w-0 flex-1">
                   <h2 className="font-display text-lg leading-tight text-cream">{t('help.title')}</h2>
                   <p className="text-xs text-cream/65">{t('help.subtitle')}</p>
@@ -77,7 +80,7 @@ export function HelpWidget() {
       <motion.button
         ref={button} type="button" onClick={() => { setOpen((o) => !o); setUnread(0); }} aria-expanded={open} aria-label={open ? t('common.close') : t('help.open')}
         whileHover={calm ? undefined : { scale: 1.07, rotate: -4 }} whileTap={{ scale: 0.93 }}
-        className={`fixed right-4 bottom-4 sm:right-5 sm:bottom-5 z-[45] h-14 w-14 sm:h-16 sm:w-16 place-items-center rounded-full bg-espresso text-cream shadow-lift ring-2 ring-gold/70 ${open ? 'hidden sm:grid' : 'grid'}`}
+        className={`ayuda-boton fixed right-4 bottom-4 sm:right-5 sm:bottom-5 z-[45] h-14 w-14 sm:h-16 sm:w-16 place-items-center rounded-full bg-espresso text-cream shadow-lift ring-2 ring-gold/70 ${open ? 'hidden sm:grid' : 'grid'}`}
       >
         <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           {open ? <path d="M6 9l6 6 6-6" /> : <><path d="M4 5.5h16v11H11l-5 3.5v-3.5H4z" /><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" strokeWidth="2.6" /></>}
@@ -260,7 +263,7 @@ function Mailbox() {
   if (state === 'sent') {
     return (
       <div className="flex flex-1 flex-col items-center justify-center p-8 text-center" role="status">
-        <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 11 }}><Bean className="h-20 w-20" /></motion.div>
+        <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 11 }}><Mascot className="h-20 w-20" /></motion.div>
         <p className="mt-4 font-display text-2xl">{t('mailbox.thanks')}</p>
         <p className="mt-1 text-sm text-charcoal/65">{t(f.contact ? 'mailbox.thanksContact' : 'mailbox.thanksText')}</p>
         <button className="btn-outline btn-sm mt-6" onClick={() => { setF({ ...f, message: '' }); setState('idle'); }}>{t('mailbox.another')}</button>
@@ -305,6 +308,12 @@ export function KindIcon({ kind, className }: { kind: FeedbackKind; className?: 
   );
 }
 
+/** Quien saluda es el granito; en los estilos discretos, el sello de la marca. */
+function Mascot({ className }: { className?: string }) {
+  const { id } = useTheme();
+  return id && THEMES[id].quiet ? <LogoMark className={className} /> : <Bean className={className} />;
+}
+
 /** Mascota: un grano de cacao con cara. */
 function Bean({ className }: { className?: string }) {
   return (
@@ -316,5 +325,5 @@ function Bean({ className }: { className?: string }) {
 }
 
 function Drip() {
-  return <svg className="absolute inset-x-0 top-full -mt-3 h-5 w-full text-cream" viewBox="0 0 390 20" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 20V9C20 2 34 3 52 9s30 7 52 0 34-6 56 1 34 7 58-1 36-6 56 1 34 6 54-1 38-5 62 2v9z" /></svg>;
+  return <svg className="goteo absolute inset-x-0 top-full -mt-3 h-5 w-full text-cream" viewBox="0 0 390 20" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 20V9C20 2 34 3 52 9s30 7 52 0 34-6 56 1 34 7 58-1 36-6 56 1 34 6 54-1 38-5 62 2v9z" /></svg>;
 }

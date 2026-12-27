@@ -29,7 +29,7 @@ export function CartLines({ editable = true }: { editable?: boolean }) {
               <p className="text-xs text-charcoal/60 mt-0.5">{!editable && <strong className="font-semibold text-espresso">{l.quantity} × </strong>}{displayMoney(l.unit_price_cents)}{editable && <> · {t('cart.each')}</>}</p>
               {editable && (
                 <div className="flex items-center gap-2 mt-2">
-                  <div className="inline-flex items-center rounded-full border border-espresso/15 bg-white">
+                  <div className="cantidad inline-flex items-center rounded-full border border-espresso/15 bg-white">
                     <button className="w-8 h-8 rounded-full hover:bg-espresso/5" onClick={() => setQuantity(l.key, l.quantity - 1)} aria-label={t('cart.decrease', { name: l.name })}>−</button>
                     <span className="w-7 text-center text-sm tabular-nums" aria-live="polite">{l.quantity}</span>
                     <button className="w-8 h-8 rounded-full hover:bg-espresso/5" onClick={() => setQuantity(l.key, l.quantity + 1)} aria-label={t('cart.increase', { name: l.name })}>+</button>

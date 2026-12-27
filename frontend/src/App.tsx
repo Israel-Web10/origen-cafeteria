@@ -9,19 +9,14 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { PageLoading } from './components/Loading';
 import { PublicLayout } from './layouts/PublicLayout';
 import { StaffAppRedirect } from './components/StaffAppRedirect';
+import { Themed, ThemeProvider } from './themes/ThemeContext';
 
-import { Home } from './pages/Home';
-import { Menu } from './pages/Menu';
-import { ProductDetail } from './pages/ProductDetail';
-import { Promotions } from './pages/Promotions';
 import { CartPage } from './pages/CartPage';
 import { Checkout } from './pages/Checkout';
 import { OrderPage } from './pages/OrderPage';
 import { OrderTracking } from './pages/OrderTracking';
 import { ContentPage } from './pages/ContentPage';
-import { CafePage } from './pages/CafePage';
 import { Visit } from './pages/Visit';
-import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { MyOrders } from './pages/MyOrders';
 import { Profile } from './pages/Profile';
@@ -42,44 +37,46 @@ export default function App() {
       <ConfigProvider>
         <Motion>
           <AuthProvider>
-            <CartProvider>
-              <ToastProvider>
-                <StaffAppRedirect />
-                <Routes>
-                  <Route element={<PublicLayout />}>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/carta" element={<Menu />} />
-                    <Route path="/carta/:category" element={<Menu />} />
-                    <Route path="/producto/:slug" element={<ProductDetail />} />
-                    <Route path="/promociones" element={<Promotions />} />
-                    <Route path="/historia" element={<Suspense fallback={<PageLoading />}><HistoryPage /></Suspense>} />
-                    <Route path="/la-cafeteria" element={<CafePage />} />
-                    <Route path="/preguntas-frecuentes" element={<ContentPage slug="faq" />} />
-                    <Route path="/visitanos" element={<Visit />} />
-                    <Route path="/legal/:slug" element={<ContentPage />} />
-                    <Route path="/carrito" element={<CartPage />} />
-                    <Route path="/checkout" element={<Checkout />} />
-                    <Route path="/pedido/:orderNumber" element={<OrderPage />} />
-                    <Route path="/seguimiento" element={<OrderTracking />} />
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/registro" element={<Register />} />
-                    <Route path="/mis-pedidos" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
-                    <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-                    {/* Rutas anteriores, se conservan como redirección */}
-                    <Route path="/menu" element={<Navigate to="/carta" replace />} />
-                    <Route path="*" element={<NotFound />} />
-                  </Route>
-                  <Route
-                    path="/admin/*"
-                    element={
-                      <ProtectedRoute staff>
-                        <Suspense fallback={<PageLoading />}><AdminApp /></Suspense>
-                      </ProtectedRoute>
-                    }
-                  />
-                </Routes>
-              </ToastProvider>
-            </CartProvider>
+            <ThemeProvider>
+              <CartProvider>
+                <ToastProvider>
+                  <StaffAppRedirect />
+                  <Routes>
+                    <Route element={<PublicLayout />}>
+                      <Route path="/" element={<Themed page="Home" />} />
+                      <Route path="/carta" element={<Themed page="Menu" />} />
+                      <Route path="/carta/:category" element={<Themed page="Menu" />} />
+                      <Route path="/producto/:slug" element={<Themed page="ProductDetail" />} />
+                      <Route path="/promociones" element={<Themed page="Promotions" />} />
+                      <Route path="/historia" element={<Suspense fallback={<PageLoading />}><HistoryPage /></Suspense>} />
+                      <Route path="/la-cafeteria" element={<Themed page="CafePage" />} />
+                      <Route path="/preguntas-frecuentes" element={<ContentPage slug="faq" />} />
+                      <Route path="/visitanos" element={<Visit />} />
+                      <Route path="/legal/:slug" element={<ContentPage />} />
+                      <Route path="/carrito" element={<CartPage />} />
+                      <Route path="/checkout" element={<Checkout />} />
+                      <Route path="/pedido/:orderNumber" element={<OrderPage />} />
+                      <Route path="/seguimiento" element={<OrderTracking />} />
+                      <Route path="/login" element={<Themed page="Login" />} />
+                      <Route path="/registro" element={<Register />} />
+                      <Route path="/mis-pedidos" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
+                      <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                      {/* Rutas anteriores, se conservan como redirección */}
+                      <Route path="/menu" element={<Navigate to="/carta" replace />} />
+                      <Route path="*" element={<NotFound />} />
+                    </Route>
+                    <Route
+                      path="/admin/*"
+                      element={
+                        <ProtectedRoute staff>
+                          <Suspense fallback={<PageLoading />}><AdminApp /></Suspense>
+                        </ProtectedRoute>
+                      }
+                    />
+                  </Routes>
+                </ToastProvider>
+              </CartProvider>
+            </ThemeProvider>
           </AuthProvider>
         </Motion>
       </ConfigProvider>

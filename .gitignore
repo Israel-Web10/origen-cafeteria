@@ -36,6 +36,9 @@ deploy/.env
 # Caché de TypeScript
 *.tsbuildinfo
 
+# Caché de Python (guiones de Blender y del oso grabado)
+__pycache__/
+
 # Capturas de npm run check:mobile
 mobile-check/
 

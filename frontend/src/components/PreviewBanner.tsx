@@ -3,16 +3,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useConfig } from '../context/ConfigContext';
+import { useTheme } from '../themes/ThemeContext';
 
 const KEY = 'origen_preview_banner_closed';
 
 export function PreviewBanner() {
   const { t } = useTranslation();
   const { config } = useConfig();
+  const { previewing } = useTheme();
   const [closed, setClosed] = useState(() => {
     try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; }
   });
-  if (!config?.demo || closed) return null;
+  if (!config?.demo || closed || previewing) return null; // al probar un estilo ese sitio es de StylePreviewBar
 
   const close = () => {
     setClosed(true);

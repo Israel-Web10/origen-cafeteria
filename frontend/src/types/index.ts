@@ -1,3 +1,5 @@
+import type { ThemeId } from '../themes/registry';
+
 export type Role = 'client' | 'manager' | 'admin';
 export type Locale = 'es' | 'en' | 'fr';
 
@@ -275,8 +277,34 @@ export interface PublicConfig {
   deliveryZones: DeliveryZone[];
   currencies: Currency[];
   exchangeRates: ExchangeRate[];
+  /** Estilo de la web en uso hoy (themes/registry.ts) */
+  theme: string;
   /** Vista previa pública (DEMO_MODE): no se deben ingresar datos reales */
   demo?: boolean;
+}
+
+/** Época en que la web usa otro estilo. Fechas según se repita: AAAA-MM-DD (una vez), MM-DD (cada año) o DD (cada mes). */
+export interface StylePeriod {
+  id: string;
+  name: string;
+  theme: ThemeId;
+  repeat: 'once' | 'yearly' | 'monthly';
+  from: string;
+  to: string;
+}
+export interface StyleDay { day: string; theme: ThemeId; period: string | null }
+/** Estilo de hoy, próximo cambio, épocas guardadas y qué toca cada día de los próximos meses. */
+export interface StyleOverview {
+  today: string;
+  theme: ThemeId;
+  period: string | null;
+  /** Último día del estilo de hoy; null si no hay cambios a la vista */
+  until: string | null;
+  next: StyleDay | null;
+  always: ThemeId;
+  /** start y end: la vez en curso o la próxima; null si ya pasó */
+  schedule: (StylePeriod & { start: string | null; end: string | null })[];
+  days: StyleDay[];
 }
 
 export interface ImageAsset {

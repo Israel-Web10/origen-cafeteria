@@ -10,7 +10,7 @@ interface Layer { file: string; move: number; w?: string; bottom?: string }
 const page = (name: string, files: string[]): Layer[] => files.map((f, i) => ({ file: `tomo/${name}-${f}.svg`, move: [-3, -7, -12, 16][i] }));
 
 const SCENES: Record<StylePage, Layer[]> = {
-  // Las mismas medidas de la portada del inicio (styles/anime.css), respecto al cuadro en vez de a la ventana
+  // Las mismas medidas de la portada del inicio (themes/ochenta/anime.css), respecto al cuadro en vez de a la ventana
   inicio: [
     { file: 'cielo.svg', move: 0 },
     { file: 'nubes.svg', move: -3, w: 'max(108cqw, 189.5cqh)', bottom: '24cqh' },

@@ -4,6 +4,8 @@ import './i18n';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { initPwa } from './lib/pwa';
+import { servedTheme } from './themes/ThemeContext';
+import { loadTheme } from './themes/registry';
 import './index.css';
 
 initPwa();
@@ -18,6 +20,9 @@ window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault();
   window.location.reload();
 });
+
+// El estilo en uso empieza a descargarse ya, sin esperar a la configuración
+if (servedTheme && !window.location.pathname.startsWith('/admin')) loadTheme(servedTheme).catch(() => {});
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

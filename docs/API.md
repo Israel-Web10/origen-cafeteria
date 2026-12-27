@@ -35,7 +35,7 @@ devuelve `{api, version}`. Un cambio incompatible se publicará como `/api/v2` s
 |---|---|---|---|
 | GET | `/categories` | público (`?include_inactive=true` personal) | Categorías con número de productos |
 | GET | `/categories/:idOrSlug` | público | |
-| POST/PUT/DELETE | `/categories[/:id]` | personal | `translations: {en:{name,description}, fr:{...}}` |
+| POST/PUT/DELETE | `/categories[/:id]` | personal | `translations: {en:{name,description}, fr:{...}}`. `image_url: null` quita la foto |
 | GET | `/products` | público | `?category=slug&search=&sort=recommended|popular|price_asc|price_desc|newest|name&featured=&new=&promo=&limit=&offset=` |
 | GET | `/products/:idOrSlug` | público (personal ve costo y receta) | Incluye variantes, imágenes y promoción vigente |
 | POST | `/products` | personal | Campos en `schemas.productCreate`; `variants: [{name, price_delta_cents}]` |
@@ -82,8 +82,9 @@ Estados del pago (separados): `pendiente`, `en_verificacion`, `pagado`, `rechaza
 
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
-| GET | `/settings` | público | Configuración, zonas, monedas y tasas vigentes (si la conversión está activa) |
-| PUT | `/settings` | personal | Solo claves conocidas y validadas (`settingsService.DEFINITIONS`). Pedidos en línea: `orders_enabled` (`false` = pausa), `orders_within_hours` (`true` = solo dentro de `opening_hours`), `orders_paused_message_es/en/fr` |
+| GET | `/settings` | público | Configuración, zonas, monedas, tasas vigentes (si la conversión está activa) y `theme`: el estilo de la web que toca hoy |
+| GET | `/settings/theme` | personal | Estilos: el de hoy y hasta cuándo, el próximo cambio, las épocas guardadas y qué toca cada día de los próximos meses |
+| PUT | `/settings` | personal | Solo claves conocidas y validadas (`settingsService.DEFINITIONS`). Pedidos en línea: `orders_enabled` (`false` = pausa), `orders_within_hours` (`true` = solo dentro de `opening_hours`), `orders_paused_message_es/en/fr`. Estilos: `site_theme` (`elegante` u `ochenta`) y `site_theme_schedule` (JSON con hasta 40 épocas `{id, name, theme, repeat: once\|monthly\|yearly, from, to}`); los clientes no reciben estas dos |
 | POST/PUT | `/settings/delivery-zones[/:id]` | personal | `{name, cost_cents, estimated_time_minutes, active}` |
 | GET | `/currencies` | personal | Monedas y tasas vigentes |
 | PUT | `/currencies/:code` | personal | `{enabled, name, symbol}` |

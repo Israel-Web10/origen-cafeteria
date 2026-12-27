@@ -28,7 +28,11 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
   const location = useLocation();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    // Una portada puede pedir la barra clara hasta que termina (data-portada); si no, cambia al empezar a bajar
+    const onScroll = () => {
+      const cover = document.querySelector<HTMLElement>('[data-portada]');
+      setScrolled(window.scrollY > (cover ? cover.offsetHeight - 70 : 40));
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -51,7 +55,7 @@ export function Navbar({ overlay = false }: { overlay?: boolean }) {
   }, []);
 
   return (
-    <header ref={headerRef} className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${transparent ? 'bg-transparent' : 'bg-cream/90 backdrop-blur-md border-b border-espresso/10 shadow-soft'}`}>
+    <header ref={headerRef} data-sobre={transparent || undefined} className={`barra fixed top-0 inset-x-0 z-40 transition-all duration-500 ${transparent ? 'bg-transparent' : 'bg-cream/90 backdrop-blur-md border-b border-espresso/10 shadow-soft'}`}>
       {orderingMessage && (
         <div role="status" className="bg-gold text-espresso text-xs font-medium text-center py-1.5 px-4">{orderingMessage}</div>
       )}

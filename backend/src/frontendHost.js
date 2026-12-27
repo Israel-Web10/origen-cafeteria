@@ -7,6 +7,7 @@
 // - sw.js, manifest e index.html: sin caché, para que cada despliegue llegue enseguida.
 // - Cualquier otra ruta (que no sea /api ni /uploads) → index.html: la web es una SPA.
 // - La CSP de las páginas es la de frontend/dist/_headers (la misma que usa Cloudflare Pages), no la de la API.
+// - index.html sale con el estilo de la web en uso escrito en <html data-theme>: así no se ve un momento otro diseño.
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
@@ -30,7 +31,8 @@ function cspFromHeaders(dist) {
 // Vista previa pública (DEMO_MODE): datos de ejemplo que Google no debe mostrar como si fueran la cafetería real
 const NO_INDEX_ROBOTS = 'User-agent: *\nDisallow: /\n';
 
-function mountFrontend(app, distDir, { demo = false } = {}) {
+/** `theme`: función que dice el estilo de la web en uso (o null si no se sabe; entonces lo averigua la propia web). */
+function mountFrontend(app, distDir, { demo = false, theme = async () => null } = {}) {
   const dist = path.resolve(distDir);
   const index = path.join(dist, 'index.html');
   if (!fs.existsSync(index)) {
@@ -64,10 +66,13 @@ function mountFrontend(app, distDir, { demo = false } = {}) {
   // Un archivo de /assets que no existe es un 404 (no la SPA)
   app.use('/assets', (req, res) => res.status(404).type('text/plain').send('Not found'));
 
-  app.get(/^\/(?!api(?:\/|$)|uploads\/).*/, (req, res) => {
-    pageHeaders(res);
-    res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(index);
+  app.get(/^\/(?!api(?:\/|$)|uploads\/).*/, async (req, res, next) => {
+    try {
+      const [html, inUse] = await Promise.all([fs.promises.readFile(index, 'utf8'), theme().catch(() => null)]);
+      pageHeaders(res);
+      res.setHeader('Cache-Control', 'no-cache');
+      res.type('html').send(inUse ? html.replace(/<html\b/i, `<html data-theme="${inUse}"`) : html);
+    } catch (err) { next(err); }
   });
 }
 

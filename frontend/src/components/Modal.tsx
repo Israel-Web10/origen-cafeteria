@@ -51,7 +51,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg' }:
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[80] flex items-start sm:items-center justify-center bg-espresso/50 backdrop-blur-sm px-4 py-8 overflow-y-auto"
+          className="velo fixed inset-0 z-[80] flex items-start sm:items-center justify-center bg-espresso/50 backdrop-blur-sm px-4 py-8 overflow-y-auto"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
         >
@@ -108,7 +108,7 @@ export function Drawer({ open, onClose, title, children, footer }: {
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[70]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-espresso/50 backdrop-blur-sm" onClick={onClose} />
+          <div className="velo absolute inset-0 bg-espresso/50 backdrop-blur-sm" onClick={onClose} />
           <motion.aside
             ref={ref}
             role="dialog"

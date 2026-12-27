@@ -43,10 +43,11 @@ async function updateCategory(id, data, req) {
     const after = await one(
       `UPDATE categories SET
          name = COALESCE($2, name), slug = $3, description = COALESCE($4, description),
-         image_url = COALESCE($5, image_url), display_order = COALESCE($6, display_order),
+         image_url = CASE WHEN $9::boolean THEN $5 ELSE image_url END, display_order = COALESCE($6, display_order),
          active = COALESCE($7, active), translations = COALESCE($8, translations)
        WHERE id = $1 RETURNING *`,
-      [id, data.name ?? null, slug, data.description ?? null, data.image_url ?? null, data.display_order ?? null, data.active ?? null, data.translations ?? null],
+      // image_url: null quita la foto; si no se envía, se queda la que había
+      [id, data.name ?? null, slug, data.description ?? null, data.image_url ?? null, data.display_order ?? null, data.active ?? null, data.translations ?? null, data.image_url !== undefined],
       client
     );
     await audit.record({ req, action: 'category.update', entity: 'category', entityId: id, before, after }, client);

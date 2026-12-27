@@ -1,6 +1,6 @@
 # Arquitectura de ORIGEN
 
-Versión 3.0.0 con el estilo de los 80, revisada el 24 de diciembre de 2026. Lo mismo, con un modelo en 3D, los
+Versión 3.0.0 con tres estilos de la web, revisada el 27 de diciembre de 2026. Lo mismo, con un modelo en 3D, los
 diagramas y el osito para probar, está en **Panel → Arquitectura**. Los diagramas se editan en
 [diagramas/](diagramas/README.md).
 
@@ -40,8 +40,8 @@ datos, sin contratar nada. En la vista previa su proceso se enciende solo cuando
 | Costo al mes | USD 0 | USD 13,30 más el dominio |
 
 Si el tráfico crece mucho, la web puede salir de Cloudflare Pages en lugar de la API. Es una opción: hoy no se usa.
-Precios, pasos y alternativas en [DESPLIEGUE.md](DESPLIEGUE.md). La copia que hay en Vercel es anterior al
-estilo de los 80 y usa otra base dentro del mismo proyecto de Neon.
+Precios, pasos y alternativas en [DESPLIEGUE.md](DESPLIEGUE.md). La copia que hay en Vercel es anterior a
+los estilos de la web y usa otra base dentro del mismo proyecto de Neon.
 
 ## Decisión 1 — Migrar de MySQL a PostgreSQL
 
@@ -110,8 +110,8 @@ vigente está en `backend/migrations/`.
 
 - `react-i18next` con archivos JSON por idioma y fallback a español.
 - `framer-motion` para transiciones entre rutas y apariciones.
-- **three.js** solo donde hay algo en 3D que mostrar: tabletas de chocolate del inicio, taza del inicio de sesión y modelo
-  de Arquitectura. Se descarga aparte, cuando hace falta.
+- **three.js** solo donde hay algo en 3D que mostrar: la tableta de chocolate del inicio, la taza de la Presentación y el
+  modelo de Arquitectura. Se descarga aparte, cuando hace falta.
 - Mapa de *Visítanos* con MapLibre y OpenFreeMap (sin clave), también descargado aparte.
 - Gráficos del dashboard en SVG propio (sin librería de gráficos pesada).
 - Panel administrativo cargado de forma diferida (code splitting).
@@ -119,33 +119,85 @@ vigente está en `backend/migrations/`.
   el shell (`index.html`, `/assets`, imágenes de `/media`) y no intercepta `/api` ni `/uploads`. Los avisos del personal
   usan **Web Push** con claves propias, sin servicio externo (`pushService.js`).
 
-## Decisión 8 — Diseño y animaciones
+## Decisión 8 — Diseño, estilos y animaciones
 
-**Dos familias de páginas.** Las que tienen el estilo de los 80 traen sus propios colores; las demás usan la paleta que
-elige el gerente en *Configuración → Identidad visual*.
+**La web tiene varios estilos completos y el gerente elige cuál se usa**, siempre o en unas fechas. Un estilo es el diseño
+de seis páginas: inicio, carta, producto, promociones, *Nuestro local* e inicio de sesión. Los datos y el comportamiento son
+los mismos en todos (`hooks/useMenu`, `useProduct`, `useLogin`…); cada estilo solo decide cómo se ven.
 
-| Página | Colores | Dónde está |
-|---|---|---|
-| Inicio | Paleta completa: `#FF5E8A` `#2D1B69` `#FFB347` `#3EC1D3` `#FFF4E0` | `styles/anime.css`, `components/anime/AnimeHero.tsx` |
-| Carta y ficha de producto | Tinta sobre crema + naranja | `styles/tomo.css`, `components/anime/Tomo.tsx` |
-| Promociones | Tinta sobre crema + rosa | ídem |
-| Nuestro local | Tinta sobre crema + turquesa | ídem |
-| Nuestra historia, Visítanos, carrito, pago, seguimiento, cuentas, ayuda, legales y panel | Paleta elegida en el panel | `index.css` (variables `--c-*`) |
+| Estilo | Para qué | Cómo es | Dónde está |
+|---|---|---|---|
+| **Elegante** | Todo el año | La portada es la envoltura de una tableta: papel de color, hilo dorado y el chocolate en 3D, que se abre y se parte al bajar. Cada categoría tiene su objeto en 3D. Lo demás es letra fina, fotos grandes y espacio | `frontend/src/themes/elegante/` |
+| **Original** | Invierno, sabores nuevos y fechas del chocolate | El primer diseño de la web: la tableta en 3D sobre el nombre de su sabor, letras grandes, videos y fotos a toda pantalla | `frontend/src/themes/original/` |
+| **Anime de los 80** | Campañas y fechas especiales | Dibujos propios por capas, letra de cartel y viñetas | `frontend/src/themes/ochenta/` |
+
+- **Qué estilo toca hoy** lo calcula `themeService.js` con dos ajustes: `site_theme` (el de siempre) y `site_theme_schedule`
+  (épocas: una vez, cada mes o cada año, en días del negocio). No hay tarea programada: sale de la fecha cada vez que
+  alguien abre la web. Si dos épocas coinciden, manda la que empezó más tarde. Ver el [diagrama 16](diagramas/16-estilos.mmd).
+- **Sin ver un momento el otro diseño:** el servidor escribe el estilo en la página (`<html data-theme>`) y el navegador
+  descarga solo ese. Lo hace con los ajustes que ya tiene en memoria, para que los robots no despierten la base.
+- **Ver antes de activar:** `/?estilo=<id>` enseña un estilo solo a quien tiene sesión del panel.
+- **Las épocas guardadas solo las ve el personal.** La configuración pública dice únicamente el estilo de hoy.
+- **Añadir otro estilo** es una carpeta con las seis páginas, su entrada en `themes/registry.ts`, su id en
+  `themeService.js`, sus textos y sus capturas. No hay que tocar pedidos, pagos ni la base.
+- **Lo que no cambia:** *Nuestra historia* y *Visítanos* son iguales en los tres. El carrito, el pago, el seguimiento, las
+  cuentas, la ayuda y las páginas legales son las mismas páginas, con los colores y la letra del estilo en uso.
+
+| Colores | Elegante | Original | Anime de los 80 |
+|---|---|---|---|
+| Páginas principales | El papel de la paleta elegida en el panel: verde botella `#143526`, burdeos `#4A1520`, café tostado `#3B2417` o azul petróleo `#0F2F36`, con hilo dorado | La portada, del color de cada sabor; el acceso, chocolate; las demás, la paleta elegida en el panel | Fijos. Inicio: `#FF5E8A` `#2D1B69` `#FFB347` `#3EC1D3` `#FFF4E0`. Carta, naranja; promociones, rosa; local, turquesa |
+| Carrito, pago, cuentas, ayuda y legales | El mismo papel | Paleta elegida en el panel | Paleta elegida en el panel |
+| *Nuestra historia*, *Visítanos* y panel | Paleta elegida en el panel | Paleta elegida en el panel | Paleta elegida en el panel |
+
+**Elegante**
+
+- **Tableta en 3D** con three.js: cinco sabores, que son los productos reales de la categoría de tabletas, con su precio y
+  sus existencias. La foto fija se ve desde el primer instante y el 3D la releva sin salto. Sin 3D, se queda la foto.
+- **Ocho objetos en 3D** (`themes/elegante/objetos/`): taza, tabletas, chocolatera, vaso frío, croissant, huevo, caja de
+  bombones y mazorca. Los de las categorías van en una mesa que gira al pasar por la lista o con la mano; promociones,
+  *Nuestro local* y el inicio llevan otro suelto. En *Nuestro local* la taza se llena si está abierto y espera boca abajo si
+  está cerrado.
+  - *Cómo se hacen:* con Blender 5.2, desde un guion por objeto (`frontend/scripts/blender/`). Para cambiar uno se edita su
+    guion y se vuelve a pasar; no hay archivos hechos a mano. El color de la loza y del papel lo pone la paleta.
+  - *Cómo se mueven:* con muelles y gravedad, no con animaciones grabadas. El café se mece cuando la mesa arranca, los
+    hielos chocan, los granos caen y rebotan. En reposo o fuera de la vista no se dibuja nada.
+  - *Cómo llegan:* primero la foto fija, hecha desde la misma escena; el 3D, cuando la sección está cerca, y los demás
+    objetos de uno en uno, mientras la persona no está bajando. Pesan entre 67 y 188 KB cada uno.
+  - *Un solo dibujante WebGL* para todas las mesas (`lampara.ts`), que se suelta al salir. Si el equipo va justo, baja la
+    nitidez; si ni así llega, se queda la foto.
+  - *Qué objeto toca* lo decide `objetos.ts`: una foto del gerente manda sobre el objeto, y una categoría nueva sin foto
+    lleva la mazorca.
+- **Letra:** Fraunces para títulos y precios, Inter para lo demás.
+
+**Original**
+
+- **La tableta cuenta la historia:** la misma pieza en 3D se abre, se parte y cambia de lado mientras se baja
+  (`ChocolateHero.tsx`). Los sabores también son los productos reales; pasan solos hasta que la persona elige uno.
+- **Videos** en las cabeceras de carta, promociones y local, y un latte que se dibuja cuadro a cuadro al bajar.
+
+**Anime de los 80**
 
 - **Dibujos propios** en SVG con cel shading: contorno de tinta y sombras planas de dos tonos. Son 43 archivos en
   `public/media/anime/`, 23 de ellos para las páginas interiores (`tomo/`). Sin personajes ni marcas de otras obras.
 - **Un solo color por página interior.** El título lleva el único glitch; el grano y las scanlines son más tenues que en
   el inicio y no reciben clics. Las fotos de los productos conservan sus colores.
-- **Capas al bajar:** GSAP ScrollTrigger mueve cada capa de la portada a su velocidad (`lib/animeScroll.ts`) y Lenis
+- **Capas al bajar:** GSAP ScrollTrigger mueve cada capa de la portada a su velocidad (`animeScroll.ts`) y Lenis
   suaviza la rueda del ratón. En el celular se deja el desplazamiento natural. Los dos se descargan aparte.
-- **Todo cuelga de una clase** (`.tomo80` en la página, `.tomo-tonos` en `<body>` para el encabezado y el pie), así que
-  las páginas que no la llevan no cambian.
-- **Osito del inicio de sesión:** SVG con una máquina de cuatro estados (`lib/bearMachine.ts`): mira, se tapa los ojos,
-  celebra y se pone triste. Solo reacciona al formulario; no ve ni guarda lo que se escribe. Ver el
-  [diagrama 15](diagramas/15-osito.mmd).
-- **Movimiento reducido o modo ligero:** sin parallax, glitch, vapor ni movimientos del osito, y GSAP y Lenis no se
-  descargan. Se activa con el ajuste del sistema, con la casilla *Modo ligero* del pie o solo, si hay ahorro de datos, conexión 2G
-  o muy poca memoria.
+
+**En los tres**
+
+- **Osito del inicio de sesión:** una máquina de cuatro estados (`bearMachine.ts`): mira, se tapa los ojos, celebra y se
+  pone triste. Solo reacciona al formulario; no ve ni guarda lo que se escribe. Ver el [diagrama 15](diagramas/15-osito.mmd).
+  Los estados son los mismos (`useLoginBear.ts`) y cada estilo pone su figura:
+  - *Elegante*: un oso grabado en oro sobre el papel de la envoltura (`EngravedBear.tsx`). Son 6.400 trazos en 3D que
+    siguen el pelo; la luz acompaña al ratón. Lo dibuja WebGL 2 sin three.js (7 KB de código y 158 KB de dibujo). Sin
+    WebGL queda una imagen fija.
+  - *Original*: una figura de chocolate moldeado con lazo dorado, en SVG (`ChocolateBear.tsx`).
+  - *Anime de los 80*: el osito barista, en SVG (`LoginBear.tsx`).
+
+- **Movimiento reducido o modo ligero:** todo queda quieto y los objetos en 3D son fotos. No se descargan three.js, GSAP ni Lenis; solo *Nuestra
+  historia* trae los dos últimos, y no los usa. Se activa con el ajuste del sistema, con la casilla *Modo ligero* del pie o
+  solo, si hay ahorro de datos, conexión 2G o muy poca memoria.
 - Lo que no está en pantalla descansa: las animaciones de cada portada se pausan al salir de la vista.
 
 ## Decisión 9 — Reportes

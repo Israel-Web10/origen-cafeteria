@@ -1,5 +1,5 @@
-// Máquina de estados del osito del acceso (components/LoginBear.tsx). Son cuatro estados y una tabla: lo que no está
-// en la tabla no cambia nada, así un evento a destiempo nunca deja al osito en una pose equivocada.
+// Máquina de estados del osito del acceso, común a todos los estilos de la web (hooks/useLoginBear.ts). Son cuatro estados y
+// una tabla: lo que no está en la tabla no cambia nada, así un evento a destiempo nunca deja al osito en una pose equivocada.
 export type BearState = 'mirar' | 'taparse' | 'celebrar' | 'triste';
 /** correo / clave: se entra o se escribe en ese campo · salir: se deja la contraseña · bien / mal: respuesta del servidor */
 export type BearEvent = 'correo' | 'clave' | 'salir' | 'bien' | 'mal';

@@ -12,7 +12,7 @@ Precios en dólares canadienses. Español, inglés y francés. Guía para vender
 
 | Área | Resumen |
 |---|---|
-| Cliente | Inicio, carta, promociones y local con ilustraciones propias al estilo del anime de los 80, por capas que se mueven al bajar (quietas con movimiento reducido), y osito animado en el inicio de sesión; carta con búsqueda/filtros/orden, detalle con variantes, carrito lateral, checkout con totales calculados por el servidor, seguimiento seguro, historial, perfil con descarga/eliminación de datos |
+| Cliente | Tres diseños completos que el gerente elige o programa por fechas: **elegante**, cuya portada es la envoltura de una tableta de chocolate en 3D y donde cada categoría tiene un objeto en 3D que se gira con la mano; **original**, con la tableta que se abre y se parte al bajar, y **anime de los 80**, con ilustraciones propias por capas. En los tres, un osito acompaña el inicio de sesión (todo queda quieto con movimiento reducido); carta con búsqueda/filtros/orden, detalle con variantes, carrito lateral, checkout con totales calculados por el servidor, seguimiento seguro, historial, perfil con descarga/eliminación de datos |
 | Pagos | Tarjeta con Stripe confirmada por aviso firmado; Interac e-Transfer con referencia y verificación del personal; datáfono y efectivo (redondeo a 5 centavos). Simulador de tarjeta solo en pruebas y vista previa |
 | Panel | Dashboard profesional (franja de ventas con meta y comparación, actividad en vivo, mapa de calor día×hora, mezcla de pagos, indicadores con mini-gráficos; periodos diario→anual, comparación hasta la fecha, media móvil, anomalías, ABC, proyección marcada como estimación), pedidos, pagos, productos/variantes/recetas, categorías, promociones, inventario (insumos, movimientos inmutables, alertas, proveedores), reportes PDF/Excel, clientes, imágenes, contenido editable con borrador y publicación, monedas y tipos de cambio manuales, configuración, usuarios/roles, auditoría; **Presentación** del proyecto (diapositivas a pantalla completa) y **Arquitectura** con modelo 3D interactivo y diagramas UML |
 | Rendimiento | Cola de trabajos para reportes pesados (proceso aparte), peticiones duplicadas compartidas, micro-caché, multiproceso; probado con 1000 usuarios a la vez |
@@ -52,7 +52,7 @@ Guía paso a paso para personas no técnicas: **[docs/GUIA-VSCODE.md](docs/GUIA-
 
 | Dónde | Comando | Qué hace |
 |---|---|---|
-| backend | `npm test` | 76 pruebas (unitarias + integración HTTP contra una base `_test`) |
+| backend | `npm test` | 87 pruebas (unitarias + integración HTTP contra una base `_test`) |
 | backend | `npm run preview` | Arranque de la vista previa pública (solo con `DEMO_MODE=true`; ver [DESPLIEGUE.md](docs/DESPLIEGUE.md) §9) |
 | backend | `npm run test:load` | Prueba de carga: 300–1000 usuarios a la vez, con base y API propias |
 | backend | `npm run lint` | ESLint |
@@ -62,6 +62,7 @@ Guía paso a paso para personas no técnicas: **[docs/GUIA-VSCODE.md](docs/GUIA-
 | backend | `node scripts/copy-database.js` | Mudar los datos a otra base vacía y comprobar la copia ([DESPLIEGUE.md](docs/DESPLIEGUE.md) §9) |
 | frontend | `npm run build` | Verifica traducciones + TypeScript + build |
 | frontend | `npm run lint` / `check:i18n` | ESLint / integridad de es-en-fr |
+| frontend | `blender -b -P scripts/blender/taza.py -- public/media/elegante/objetos` | Rehacer un objeto en 3D del estilo elegante (hay un guion por objeto; hace falta Blender 5.2) |
 
 ## Documentación
 

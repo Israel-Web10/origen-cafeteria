@@ -1,0 +1,5 @@
+/* Letra de cartel del estilo de los 80. Va aparte porque también la usa la muestra de Panel → Configuración: si el panel trajera
+   anime.css entero, al compilar quedaría en un archivo suelto que carga después de tomo.css y le ganaría. */
+@import '@fontsource/anton/latin-400.css';
+
+.font-cartel { font-family: 'Anton', Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; text-transform: uppercase; letter-spacing: 0.01em; }

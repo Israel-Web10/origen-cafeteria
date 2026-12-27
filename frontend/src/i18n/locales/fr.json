@@ -132,6 +132,7 @@
     }
   },
   "menu": {
+    "eyebrow": "La carte",
     "title": "Notre carte",
     "subtitle": "Chocolats, cafés et pâtisseries préparés à la minute.",
     "categories": "Catégories",
@@ -469,6 +470,9 @@
     "liteMode": "Mode léger (moins d'animations)"
   },
   "hours": {
+    "openUntil": "Ouvert jusqu'à {{time}}",
+    "opensOn": "Ouvre {{day}} à {{time}}",
+    "opensToday": "Ouvre aujourd'hui à {{time}}",
     "closed": "Fermé",
     "openNow": "Ouvert · ferme à {{time}}",
     "closedNow": "Fermé · ouvre {{day}} à {{time}}",
@@ -495,6 +499,7 @@
     "timezone": "Horaires dans le fuseau {{tz}}."
   },
   "promos": {
+    "eyebrow": "Offres",
     "title": "Promotions",
     "subtitle": "Remises en cours, appliquées automatiquement au paiement.",
     "emptyTitle": "Aucune promotion en cours",
@@ -513,6 +518,7 @@
     "ctaText": "Commandez en ligne et récupérez sans attendre.",
     "eyebrow": {
       "history": "Du cacao et du grain à votre tasse",
+      "facilities": "L'espace",
       "faq": "Aide"
     }
   },
@@ -652,7 +658,8 @@
       "architecture": "Architecture",
       "messages": "Messages",
       "mailbox": "Boîte à idées",
-      "taxes": "Taxes"
+      "taxes": "Taxes",
+      "styles": "Styles"
     },
     "fields": {
       "name": "Nom",
@@ -864,6 +871,8 @@
     "categories": {
       "new": "Nouvelle catégorie",
       "products": "Produits",
+      "removeImage": "Retirer la photo",
+      "imageHint": "Dans le style élégant, la catégorie montre son objet en 3D jusqu'à ce que vous ajoutiez votre propre photo. Si vous la retirez, l'objet revient.",
       "deleteTitle": "Supprimer la catégorie ?",
       "deleteText": "Possible uniquement si elle n'a pas de produits."
     },
@@ -1104,13 +1113,13 @@
       "defaultFireplace": "Coin cheminée (illustration)",
       "heroIllustrative": "Signaler que la vidéo est une illustration",
       "storyPoster": "Image de l'histoire",
-      "storyPosterHint": "Visible sur l'accueil, dans la partie sur notre histoire.",
-      "homeScene": "La façade du café sur l'accueil",
-      "homeSceneHint": "Elle apparaît presque à la fin de l'accueil, et « Entrer chez ORIGEN » mène à Notre lieu. S'il n'y a pas de tablettes de chocolat en vente, elle apparaît juste après la couverture et le bouton montre l'intérieur avec la vidéo.",
+      "storyPosterHint": "Visible sur l'accueil, dans la partie sur notre histoire. Dans le style Élégant, elle ne change que si vous choisissez une photo importée par vous.",
+      "homeScene": "La façade sur l'accueil, dans les styles Original et Anime des années 80",
+      "homeSceneHint": "Elle apparaît presque à la fin de l'accueil, et « Entrer chez ORIGEN » mène à Notre lieu. S'il n'y a pas de tablettes de chocolat en vente, elle apparaît juste après la couverture et le bouton montre l'intérieur avec la vidéo. Le style Élégant ne l'utilise pas.",
       "palette": "Palette de couleurs",
-      "paletteHint": "Elle change le panneau, Notre histoire, Nous rendre visite, le panier, le paiement, les comptes et les pages d'aide. L'accueil, la carte, les produits, les promotions et Notre lieu ont leurs propres couleurs. Les quatre palettes gardent le texte lisible.",
-      "previewHome": "L'accueil, avec ses propres couleurs.",
-      "previewPalette": "Les pages qui utilisent la palette choisie.",
+      "paletteHint": "Dans les styles Élégant et Original, elle donne la couleur de presque tout le site. Dans Anime des années 80, elle change le panier, le paiement, les comptes et l'aide ; ses pages principales ont leurs propres couleurs. Dans les trois, elle change aussi ce panneau, Notre histoire et Nous rendre visite. Les quatre gardent le texte lisible.",
+      "previewHome": "L'accueil dans le style {{name}}.",
+      "previewPalette": "Nous rendre visite, avec la palette choisie.",
       "palettes": {
         "espresso": "Espresso",
         "cacao": "Cacao",
@@ -1119,6 +1128,7 @@
       },
       "heroTitle": "Titre de couverture",
       "heroSubtitle": "Sous-titre de couverture",
+      "heroTexts": "Le titre et le sous-titre apparaissent sur la couverture d'Élégant et d'Anime des années 80. Celle d'Original porte le nom de chaque saveur.",
       "announcement": "Bandeau d'annonce",
       "minOrder": "Minimum de commande pour la livraison",
       "minOrderHint": "0 = pas de minimum.",
@@ -1146,7 +1156,7 @@
       "saved_other": "{{count}} modifications publiées.",
       "streetScene": "Afficher la façade avec les boutons d'entrée et d'adresse",
       "facade": "Vraie photo de la façade",
-      "facadeHint": "Remplace la façade dessinée de l'accueil et apparaît sur la fiche de la carte, dans Nous rendre visite. Importez-la d'abord dans Images (type « Locaux »).",
+      "facadeHint": "Elle apparaît sur la fiche de la carte, dans Nous rendre visite, et, dans les styles Original et Anime des années 80, elle remplace la façade dessinée de l'accueil. Importez-la d'abord dans Images (type « Locaux »).",
       "ordering": {
         "title": "Commandes en ligne",
         "subtitle": "Contrôlez ici quand le site accepte des commandes. La carte et les informations restent visibles.",
@@ -1170,6 +1180,12 @@
         "footer": "Texte au bas de la facture",
         "footerHint": "Par exemple, la politique de retour.",
         "advice": "Les taux sont préchargés par province ; faites-les vérifier par votre comptable avant l’ouverture. Chaque commande garde le taux appliqué : s’il change, les anciennes factures restent intactes."
+      },
+      "papers": {
+        "espresso": "papier vert bouteille",
+        "cacao": "papier bordeaux",
+        "olivo": "papier café torréfié",
+        "noche": "papier bleu pétrole"
       }
     },
     "currencies": {
@@ -1326,6 +1342,117 @@
       "below": "Avec 30 000 $ CA ou moins sur quatre trimestres consécutifs, l’inscription à la TPS/TVH est volontaire.",
       "mustRegister": "Vous dépassez 30 000 $ CA : l’inscription à la TPS/TVH est obligatoire. Parlez à votre comptable aujourd’hui.",
       "registered": "La boutique perçoit la taxe sous le numéro {{number}}."
+    },
+    "styles": {
+      "subtitle": "Choisissez l'apparence du site et préparez les dates où il change tout seul.",
+      "today": "Aujourd'hui, le site utilise le style {{name}}",
+      "byDefault": "C'est le style habituel.",
+      "byPeriod": "En raison de la période « {{name}} ».",
+      "nextPeriod": "Le {{date}}, il passe à {{name}} pour « {{period}} ».",
+      "nextBack": "Le {{date}}, il revient à {{name}}.",
+      "noNext": "Aucun changement n'est prévu.",
+      "seeSite": "Voir le site",
+      "catalog": "Catalogue",
+      "themes": {
+        "elegante": {
+          "name": "Élégant",
+          "text": "La couverture est l'emballage d'une tablette : papier de couleur, fil doré et le chocolat en 3D, qui s'ouvre au défilement. Chaque catégorie a son objet en 3D sur une table que l'on tourne à la main : la tasse, le croissant, la chocolatière… Lettres fines, beaucoup d'espace et un ours gravé en or pour la connexion.",
+          "best": "toute l'année, comme image habituelle du café."
+        },
+        "original": {
+          "name": "Original",
+          "text": "La tablette en 3D tourne sur le nom de sa saveur, puis s'ouvre et se casse au défilement. Photos et vidéos plein écran, grandes lettres et l'ourson en chocolat à la connexion.",
+          "best": "l'hiver, les nouvelles saveurs et les dates du chocolat."
+        },
+        "ochenta": {
+          "name": "Anime des années 80",
+          "text": "La ville la nuit dessinée comme un anime, des lettres d'affiche, des cases de manga et l'ourson qui se cache les yeux à la connexion. Avec toutes ses animations.",
+          "best": "les campagnes, les lancements, les promotions et les dates spéciales."
+        }
+      },
+      "shots": {
+        "inicio": "Accueil",
+        "carta": "Carte",
+        "promos": "Offres",
+        "local": "Lieu",
+        "acceso": "Connexion"
+      },
+      "best": "Idéal pour",
+      "inUse": "Utilisé aujourd'hui",
+      "always": "Style habituel",
+      "pages": "Pages de démonstration",
+      "shotPc": "{{page}} dans le style {{name}}, sur un ordinateur",
+      "shotPhone": "{{page}} dans le style {{name}}, sur un téléphone",
+      "useNow": "Utiliser maintenant",
+      "keep": "Utiliser toujours",
+      "schedule": "Prévoir des dates",
+      "preview": "Aperçu",
+      "used": "Le site utilise maintenant le style {{name}}.",
+      "kept": "{{name}} est maintenant le style habituel.",
+      "periods": "Périodes avec un autre style",
+      "periodsHint": "À ces dates, le site change tout seul, puis il revient au style habituel. Si deux périodes se chevauchent, celle qui a commencé le plus tard l'emporte.",
+      "add": "Ajouter une période",
+      "ideas": "Idées pour commencer :",
+      "idea": {
+        "monthStart": "Premiers jours du mois",
+        "monthEnd": "Fin du mois",
+        "valentine": "Saint-Valentin",
+        "canada": "Fête du Canada",
+        "chocolate": "Journée mondiale du chocolat",
+        "coffee": "Journée internationale du café",
+        "halloween": "Halloween",
+        "christmas": "Noël"
+      },
+      "when": {
+        "once": "Du {{from}} au {{to}}",
+        "onceDay": "Le {{from}}",
+        "yearly": "Chaque année, du {{from}} au {{to}}",
+        "yearlyDay": "Chaque année, le {{from}}",
+        "monthly": "Chaque mois, du {{from}} au {{to}}",
+        "monthlyDay": "Chaque mois, le {{from}}"
+      },
+      "state": {
+        "now": "Utilisé jusqu'au {{date}}",
+        "paused": "En pause en raison de « {{name}} »",
+        "soon_one": "Commence demain",
+        "soon_other": "Commence dans {{count}} jours",
+        "past": "Déjà terminée"
+      },
+      "saved": "Période enregistrée.",
+      "removed": "Période supprimée.",
+      "pause": "Pause de {{name}}",
+      "remove": {
+        "title": "Supprimer « {{name}} » ?",
+        "ok": "Supprimer",
+        "text": "Le site ne changera plus de style à ces dates. Vous pourrez la recréer à tout moment."
+      },
+      "despite": {
+        "title": "Utiliser {{name}} dès maintenant ?",
+        "ok": "Utiliser maintenant",
+        "text": "Le site a changé en raison de la période « {{period}} », qui se termine le {{date}}. Cette période reste en pause jusque-là."
+      },
+      "calendar": "Calendrier",
+      "calendarHint": "Choisissez un jour pour créer ou modifier une période.",
+      "form": {
+        "new": "Nouvelle période",
+        "edit": "Modifier la période",
+        "example": "Exemple : Saint-Valentin",
+        "style": "Style du site",
+        "repeat": "Se répète-t-elle ?",
+        "once": "Une seule fois",
+        "yearly": "Chaque année",
+        "monthly": "Chaque mois",
+        "from": "Premier jour",
+        "to": "Dernier jour",
+        "day": "Jour",
+        "month": "Mois",
+        "needName": "Donnez un nom à la période.",
+        "needDates": "Choisissez le premier et le dernier jour.",
+        "order": "Le dernier jour ne peut pas précéder le premier."
+      },
+      "previewing": "Vous voyez le style {{name}}. Les clients ne voient pas cet essai.",
+      "backToStyles": "Revenir à Styles",
+      "exit": "Quitter l'essai"
     }
   },
   "errorBoundary": {

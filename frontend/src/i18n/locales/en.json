@@ -132,6 +132,7 @@
     }
   },
   "menu": {
+    "eyebrow": "The menu",
     "title": "Our menu",
     "subtitle": "Chocolates, coffee and pastries made to order.",
     "categories": "Categories",
@@ -469,6 +470,9 @@
     "liteMode": "Lite mode (fewer animations)"
   },
   "hours": {
+    "openUntil": "Open until {{time}}",
+    "opensOn": "Opens {{day}} at {{time}}",
+    "opensToday": "Opens today at {{time}}",
     "closed": "Closed",
     "openNow": "Open now · closes at {{time}}",
     "closedNow": "Closed · opens {{day}} at {{time}}",
@@ -495,6 +499,7 @@
     "timezone": "Times shown in the {{tz}} time zone."
   },
   "promos": {
+    "eyebrow": "Offers",
     "title": "Promotions",
     "subtitle": "Current discounts, applied automatically at checkout.",
     "emptyTitle": "No current promotions",
@@ -513,6 +518,7 @@
     "ctaText": "Order online and pick up without waiting.",
     "eyebrow": {
       "history": "From cacao and bean to your cup",
+      "facilities": "The space",
       "faq": "Help"
     }
   },
@@ -652,7 +658,8 @@
       "architecture": "Architecture",
       "messages": "Messages",
       "mailbox": "Mailbox",
-      "taxes": "Taxes"
+      "taxes": "Taxes",
+      "styles": "Styles"
     },
     "fields": {
       "name": "Name",
@@ -864,6 +871,8 @@
     "categories": {
       "new": "New category",
       "products": "Products",
+      "removeImage": "Remove photo",
+      "imageHint": "In the elegant style, the category shows its 3D object until you upload a photo of your own. If you remove it, the object comes back.",
       "deleteTitle": "Delete category?",
       "deleteText": "Only possible if it has no products."
     },
@@ -1104,13 +1113,13 @@
       "defaultFireplace": "Fireplace corner (illustrative)",
       "heroIllustrative": "Say that the video is illustrative",
       "storyPoster": "Story image",
-      "storyPosterHint": "Shown on the home page, in the part about our story.",
-      "homeScene": "The café front on the home page",
-      "homeSceneHint": "It appears near the end of the home page, and “Step into ORIGEN” leads to Our place. If no chocolate bars are for sale, it appears right after the cover and the button shows the interior with the video.",
+      "storyPosterHint": "Shown on the home page, in the part about our story. In the Elegant style it only changes if you choose a photo you uploaded.",
+      "homeScene": "The café front on the home page, in the Original and 80s anime styles",
+      "homeSceneHint": "It appears near the end of the home page, and “Step into ORIGEN” leads to Our place. If no chocolate bars are for sale, it appears right after the cover and the button shows the interior with the video. The Elegant style does not use it.",
       "palette": "Colour palette",
-      "paletteHint": "It changes the panel, Our story, Visit us, the cart, the checkout, accounts and the help pages. The home page, the menu, products, promotions and Our place have their own colours. All four palettes keep the text readable.",
-      "previewHome": "The home page, with its own colours.",
-      "previewPalette": "The pages that use the chosen palette.",
+      "paletteHint": "In the Elegant and Original styles it sets the colour of almost the whole site. In 80s anime it changes the cart, the checkout, accounts and help; its main pages have their own colours. In all three it also changes this panel, Our story and Visit us. All four keep the text readable.",
+      "previewHome": "The home page in the {{name}} style.",
+      "previewPalette": "Visit us, with the chosen palette.",
       "palettes": {
         "espresso": "Espresso",
         "cacao": "Cacao",
@@ -1119,6 +1128,7 @@
       },
       "heroTitle": "Cover title",
       "heroSubtitle": "Cover subtitle",
+      "heroTexts": "The title and subtitle appear on the cover of Elegant and 80s anime. The Original cover shows the name of each flavour.",
       "announcement": "Top notice",
       "minOrder": "Minimum order for delivery",
       "minOrderHint": "0 = no minimum.",
@@ -1146,7 +1156,7 @@
       "saved_other": "{{count}} changes published.",
       "streetScene": "Show the café front with the enter and location buttons",
       "facade": "Real façade photo",
-      "facadeHint": "Replaces the drawn café front on the home page and appears on the map card in Visit us. Upload it first in Images (type “Premises”).",
+      "facadeHint": "It appears on the map card in Visit us and, in the Original and 80s anime styles, it replaces the drawn café front on the home page. Upload it first in Images (type “Premises”).",
       "ordering": {
         "title": "Online orders",
         "subtitle": "Control when the website takes orders. The menu and information stay visible.",
@@ -1170,6 +1180,12 @@
         "footer": "Invoice footer text",
         "footerHint": "For example, your returns policy.",
         "advice": "Rates are preloaded by province; have your accountant review them before opening. Each order stores the rate it was charged: if rates change, past invoices stay the same."
+      },
+      "papers": {
+        "espresso": "bottle green paper",
+        "cacao": "burgundy paper",
+        "olivo": "roasted coffee paper",
+        "noche": "petrol blue paper"
       }
     },
     "currencies": {
@@ -1326,6 +1342,117 @@
       "below": "With CA$30,000 or less over four consecutive quarters, GST/HST registration is voluntary.",
       "mustRegister": "You’re over CA$30,000: GST/HST registration is mandatory. Talk to your accountant today.",
       "registered": "The shop charges tax under number {{number}}."
+    },
+    "styles": {
+      "subtitle": "Choose the look of the site and set the dates when it changes by itself.",
+      "today": "Today the site uses the {{name}} style",
+      "byDefault": "It is the everyday style.",
+      "byPeriod": "Because of the “{{name}}” season.",
+      "nextPeriod": "On {{date}} it changes to {{name}} for “{{period}}”.",
+      "nextBack": "On {{date}} it goes back to {{name}}.",
+      "noNext": "No changes are scheduled.",
+      "seeSite": "View the site",
+      "catalog": "Catalogue",
+      "themes": {
+        "elegante": {
+          "name": "Elegant",
+          "text": "The cover is the wrapper of a chocolate bar: coloured paper, a gold thread and the chocolate in 3D, which opens as you scroll. Each category has its own 3D object on a table you turn by hand: the cup, the croissant, the chocolate jug… Fine lettering, plenty of space and a bear engraved in gold on the sign-in page.",
+          "best": "the whole year, as the everyday look of the café."
+        },
+        "original": {
+          "name": "Original",
+          "text": "The 3D chocolate bar turns over the name of its flavour, then opens and breaks as you scroll. Full-screen photos and videos, large lettering and the chocolate bear on the sign-in page.",
+          "best": "winter, new flavours and chocolate dates."
+        },
+        "ochenta": {
+          "name": "80s anime",
+          "text": "The city at night drawn like an anime, poster lettering, manga panels and the bear that covers its eyes on the sign-in page. With all its animations.",
+          "best": "campaigns, launches, promotions and special dates."
+        }
+      },
+      "shots": {
+        "inicio": "Home",
+        "carta": "Menu",
+        "promos": "Offers",
+        "local": "Place",
+        "acceso": "Sign-in"
+      },
+      "best": "Best for",
+      "inUse": "In use today",
+      "always": "Everyday style",
+      "pages": "Sample pages",
+      "shotPc": "{{page}} in the {{name}} style, on a computer",
+      "shotPhone": "{{page}} in the {{name}} style, on a phone",
+      "useNow": "Use now",
+      "keep": "Use always",
+      "schedule": "Schedule dates",
+      "preview": "Preview",
+      "used": "The site now uses the {{name}} style.",
+      "kept": "{{name}} is now the everyday style.",
+      "periods": "Seasons with another style",
+      "periodsHint": "On those dates the site changes by itself, and afterwards it goes back to the everyday style. If two seasons overlap, the one that started later wins.",
+      "add": "Add season",
+      "ideas": "Ideas to start with:",
+      "idea": {
+        "monthStart": "First days of the month",
+        "monthEnd": "End of the month",
+        "valentine": "Valentine's Day",
+        "canada": "Canada Day",
+        "chocolate": "World Chocolate Day",
+        "coffee": "International Coffee Day",
+        "halloween": "Halloween",
+        "christmas": "Christmas"
+      },
+      "when": {
+        "once": "From {{from}} to {{to}}",
+        "onceDay": "On {{from}}",
+        "yearly": "Every year, from {{from}} to {{to}}",
+        "yearlyDay": "Every year, on {{from}}",
+        "monthly": "Every month, from day {{from}} to day {{to}}",
+        "monthlyDay": "Every month, on day {{from}}"
+      },
+      "state": {
+        "now": "In use until {{date}}",
+        "paused": "Paused by “{{name}}”",
+        "soon_one": "Starts tomorrow",
+        "soon_other": "Starts in {{count}} days",
+        "past": "Already over"
+      },
+      "saved": "Season saved.",
+      "removed": "Season deleted.",
+      "pause": "Pause of {{name}}",
+      "remove": {
+        "title": "Delete “{{name}}”?",
+        "ok": "Delete",
+        "text": "The site will no longer change its style on those dates. You can create it again at any time."
+      },
+      "despite": {
+        "title": "Use {{name}} from now on?",
+        "ok": "Use now",
+        "text": "The site changed because of the “{{period}}” season, which ends on {{date}}. That season stays paused until then."
+      },
+      "calendar": "Calendar",
+      "calendarHint": "Choose a day to create or change a season.",
+      "form": {
+        "new": "New season",
+        "edit": "Change season",
+        "example": "Example: Valentine's Day",
+        "style": "Site style",
+        "repeat": "Does it repeat?",
+        "once": "Only once",
+        "yearly": "Every year",
+        "monthly": "Every month",
+        "from": "First day",
+        "to": "Last day",
+        "day": "Day",
+        "month": "Month",
+        "needName": "Give the season a name.",
+        "needDates": "Choose the first and the last day.",
+        "order": "The last day cannot be before the first."
+      },
+      "previewing": "You are viewing the {{name}} style. Customers do not see this preview.",
+      "backToStyles": "Back to Styles",
+      "exit": "Leave the preview"
     }
   },
   "errorBoundary": {

@@ -11,6 +11,7 @@ export function StaffAppRedirect() {
   const navigate = useNavigate();
   useEffect(() => {
     if (loading || !isStaff || pathname !== '/' || !isStandalone()) return;
+    if (new URLSearchParams(window.location.search).has('estilo')) return; // viene del panel a ver un estilo
     try {
       if (sessionStorage.getItem('origen_app_redirect')) return;
       sessionStorage.setItem('origen_app_redirect', '1');

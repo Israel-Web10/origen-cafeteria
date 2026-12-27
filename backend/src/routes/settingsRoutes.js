@@ -5,6 +5,7 @@ const { validate } = require('../middleware/validate');
 const { optionalAuth, requireStaff, requireAdmin, isStaff } = require('../middleware/auth');
 const s = require('../validation/schemas');
 const settingsService = require('../services/settingsService');
+const themes = require('../services/themeService');
 const currency = require('../services/currencyService');
 const audit = require('../services/auditService');
 const { query, one, withTransaction } = require('../config/db');
@@ -24,11 +25,18 @@ settings.get('/', optionalAuth, h(async (req, res) => {
     currency.currentRates(),
   ]);
   if (!staff) res.set('Cache-Control', 'public, max-age=30');
+  const visible = staff ? values : Object.fromEntries(Object.entries(values).filter(([key]) => !settingsService.STAFF_ONLY.includes(key)));
   res.json({
-    settings: values, deliveryZones: zones, currencies: curr,
+    settings: visible, deliveryZones: zones, currencies: curr,
+    theme: themes.current(values), // estilo de la web que toca hoy
     exchangeRates: values.currency_display_enabled === 'true' || staff ? rates : [],
     demo: env.DEMO_MODE, // vista previa pública: la web avisa que no se usen datos reales
   });
+}));
+
+// Estilos de la web: el de hoy, el próximo cambio y el calendario de los próximos meses
+settings.get('/theme', requireStaff, h(async (req, res) => {
+  res.json(themes.overview(await settingsService.getAll({ fresh: true })));
 }));
 
 settings.put('/', requireStaff, h(async (req, res) => {

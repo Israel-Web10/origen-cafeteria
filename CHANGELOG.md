@@ -8,6 +8,45 @@ La API pública está versionada en la URL (`/api/v1`). `/api` es un alias de la
 vigente para no romper clientes antiguos. Un cambio incompatible se publicará como `/api/v2`
 manteniendo `/api/v1` durante la transición y se anunciará aquí.
 
+## [3.0.0, actualización] — 2026-12-27
+
+El número de versión no cambia.
+
+### Añadido
+- **Estilo elegante**, que pasa a ser el de siempre. La portada es la envoltura de una tableta: papel de color, hilo dorado
+  y el chocolate en 3D, que se abre y se parte al bajar; se puede cambiar de sabor. Carta, ficha de producto, promociones,
+  *Nuestro local* e inicio de sesión tienen diseño propio, con letra fina, fotos grandes y espacio.
+- **Ocho objetos en 3D en el estilo elegante**, modelados con Blender para ORIGEN: taza, tabletas, chocolatera, vaso frío,
+  croissant, huevo, caja de bombones y mazorca de cacao. Cada categoría tiene el suyo en una mesa que gira al pasar por la
+  lista o con la mano. En *Nuestro local* la taza se llena si está abierto. Toman el color de la paleta, y una foto subida
+  por el gerente manda sobre el objeto. Los guiones que los hacen están en `frontend/scripts/blender/`.
+- *Categorías → Editar*: botón **Quitar foto**. En la API, `image_url: null` quita la foto de una categoría.
+- **Estilo original**: vuelve el primer diseño de la web, el de la tableta en 3D que se abre y se parte al bajar, para el
+  invierno, los sabores nuevos y las fechas del chocolate. Con esto son tres estilos.
+- **El osito del inicio de sesión, en los tres estilos**, con la figura de cada uno: un oso grabado en oro en el elegante, de
+  chocolate moldeado en el original y el barista en el de los 80. Hacen lo mismo: miran el correo, se tapan los ojos con la
+  contraseña, celebran al entrar y se ponen tristes si algo falla.
+- **Panel → Estilos**: catálogo con los diseños de la web, en computadora y en celular. Desde ahí el gerente pone un estilo
+  en el momento, lo prueba antes sin que lo vean los clientes o lo **programa por fechas**: una vez, cada mes o cada año.
+  Incluye ideas listas (fin de mes, San Valentín, Halloween, Navidad…) y un calendario de lo que toca cada día.
+- `GET /settings/theme` para el panel y `theme` en la configuración pública. El servidor escribe el estilo de hoy en la
+  página, así que no se ve un momento el otro diseño.
+- Diagrama de cómo se elige el estilo del día y once pruebas nuevas del servidor (87 en total).
+
+### Cambiado
+- El **anime de los 80** queda completo, como estilo para campañas y fechas especiales. No cambió nada en su diseño.
+- Cada paleta tiene su papel en el estilo elegante: verde botella, burdeos, café tostado y azul petróleo. *Configuración →
+  Identidad visual* enseña cómo queda.
+- El carrito, el pago, el seguimiento, las cuentas, la ayuda y las páginas legales toman los colores y la letra del estilo
+  en uso. *Nuestra historia* y *Visítanos* no cambian.
+- Arquitectura, Presentación, sus capturas, las cifras y los documentos, al día con los tres estilos. En las dos se pueden
+  girar los objetos en 3D.
+- Las seis páginas principales comparten sus datos y su comportamiento (`hooks/`); cada estilo vive en su carpeta
+  (`themes/`) y el navegador descarga solo el que toca.
+
+### Corregido
+- *Usuarios y roles*: los filtros se salían de la pantalla en el celular.
+
 ## [3.0.0, actualización] — 2026-12-26
 
 El número de versión no cambia.

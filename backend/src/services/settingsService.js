@@ -5,6 +5,7 @@ const { z } = require('zod');
 const { query, pool } = require('../config/db');
 const { badRequest } = require('../utils/errors');
 const { PROVINCE_CODES } = require('./taxService');
+const themes = require('./themeService');
 
 const url = z.string().trim().max(500).refine(
   (v) => v === '' || /^https:\/\/[^\s"'<>]+$/.test(v) || /^\/uploads\/public\/[\w./-]+$/.test(v) || /^\/media\/(?:[\w-]+\/)*[\w-]+\.[a-z0-9]+$/i.test(v),
@@ -42,6 +43,9 @@ const DEFINITIONS = {
   story_video_url: url,
   story_poster_url: url,
   brand_palette: z.enum(PALETTES),
+  // Estilo de la web: el de siempre y las épocas en que se usa otro (services/themeService.js)
+  site_theme: z.enum(themes.THEME_IDS),
+  site_theme_schedule: themes.scheduleText,
   address: text(255),
   city: text(80),
   latitude: z.string().trim().regex(/^-?\d{1,2}(\.\d{1,7})?$|^$/),
@@ -102,6 +106,8 @@ const DEFAULTS = {
   story_video_url: '/media/cafe-fireplace-720.mp4',
   story_poster_url: '/media/cafe-fireplace-poster.webp',
   brand_palette: 'espresso',
+  site_theme: themes.DEFAULT_THEME,
+  site_theme_schedule: '[]',
   address: '',
   city: 'Toronto, Ontario',
   latitude: '',
@@ -143,6 +149,9 @@ const DEFAULTS = {
   orders_paused_message_fr: '',
 };
 
+/** Solo las ve el personal: los clientes no tienen por qué saber qué épocas están preparadas. */
+const STAFF_ONLY = ['site_theme', 'site_theme_schedule'];
+
 let cache = null;
 let cacheAt = 0;
 const TTL_MS = 30_000;
@@ -156,6 +165,9 @@ async function getAll({ fresh = false, client = pool } = {}) {
   cacheAt = Date.now();
   return result;
 }
+
+/** Lo último que se leyó, sin preguntar a la base. null si todavía no se leyó nada. */
+const peek = () => cache;
 
 async function get(key) {
   return (await getAll())[key];
@@ -200,4 +212,4 @@ async function setMany(entries, userId, client = pool) {
   return { before, after };
 }
 
-module.exports = { getAll, get, setMany, invalidate, DEFAULTS, DEFINITIONS, PALETTES };
+module.exports = { getAll, get, peek, setMany, invalidate, DEFAULTS, DEFINITIONS, PALETTES, STAFF_ONLY };

@@ -149,7 +149,7 @@ const ADMIN = [
   ['admin-panel', '/admin'], ['admin-pedidos', '/admin/pedidos'], ['admin-mensajes', '/admin/mensajes'], ['admin-buzon', '/admin/buzon'], ['admin-impuestos', '/admin/impuestos'], ['admin-pedido', `/admin/pedidos/${prep.order?.id}`], ['admin-pagos', '/admin/pagos'],
   ['admin-productos', '/admin/productos'], ['admin-categorias', '/admin/categorias'], ['admin-promos', '/admin/promociones'], ['admin-inventario', '/admin/inventario'],
   ['admin-reportes', '/admin/reportes'], ['admin-clientes', '/admin/clientes'], ['admin-imagenes', '/admin/imagenes'], ['admin-contenido', '/admin/contenido'],
-  ['admin-monedas', '/admin/monedas'], ['admin-config', '/admin/configuracion'], ['admin-presentacion', '/admin/presentacion'], ['admin-arquitectura', '/admin/arquitectura'],
+  ['admin-monedas', '/admin/monedas'], ['admin-config', '/admin/configuracion'], ['admin-estilos', '/admin/estilos'], ['admin-presentacion', '/admin/presentacion'], ['admin-arquitectura', '/admin/arquitectura'],
 ];
 const demoLogin = `(async () => { const r = await fetch('/api/v1/auth/demo', { method: 'POST' }); const j = await r.json(); localStorage.setItem('origen_token', j.token); return r.status; })()`;
 

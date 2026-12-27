@@ -1,0 +1,13 @@
+flowchart LR
+  subgraph PANEL["Panel → Estilos"]
+    direction TB
+    P1["Estilo de siempre"]
+    P2["Épocas con otro estilo<br/>una vez, cada mes o cada año"]
+  end
+  A(["Alguien abre la web"]) --> B{"¿Hoy es día<br/>de una época?"}
+  B -->|"no"| C["Estilo<br/>de siempre"]
+  B -->|"sí"| E["Estilo de esa época<br/>(si coinciden dos, el de la<br/>que empezó más tarde)"]
+  C & E --> G["El servidor lo escribe<br/>en la página"]
+  G --> H(["El navegador descarga<br/>solo ese estilo"])
+  P1 -.-> C
+  P2 -.-> B
