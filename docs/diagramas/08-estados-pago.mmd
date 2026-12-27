@@ -1,0 +1,12 @@
+stateDiagram-v2
+  direction LR
+  [*] --> pendiente
+  pendiente --> pagado: tarjeta aprobada<br/>o cobro en el local
+  pendiente --> en_verificacion: comprobante<br/>de Interac
+  en_verificacion --> pagado: gerente verifica
+  en_verificacion --> rechazado: el dinero no llegó
+  pendiente --> rechazado: tarjeta rechazada<br/>o pedido cancelado
+  rechazado --> en_verificacion: envía otro<br/>comprobante
+  pagado --> reembolsado: reembolso registrado
+  pagado --> [*]
+  reembolsado --> [*]

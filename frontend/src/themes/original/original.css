@@ -1,0 +1,3 @@
+/* Estilo original. Lo único que cambia respecto a la primera versión: los textos suaves van un poco más oscuros, para que se
+   lean bien (contraste de 4,5 o más). */
+.original :is(.text-charcoal\/50, .text-charcoal\/60) { color: rgb(var(--c-charcoal) / 0.74); }

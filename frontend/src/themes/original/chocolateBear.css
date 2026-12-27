@@ -1,0 +1,10 @@
+/* Osito de chocolate (ChocolateBear.tsx). Las poses están en components/osito.css; aquí, lo propio de una figura con volumen:
+   al girar la cabeza, la cara se adelanta, el hocico un poco más y el brillo se queda donde está la luz. */
+.osito-choco :is(.osito-rasgos, .osito-hocico, .osito-brillo) { transition: transform 0.4s cubic-bezier(0.3, 1.2, 0.45, 1); }
+.osito-choco .osito-rasgos { transform: translate(calc(var(--mx) * 6px), calc(var(--my) * 2px)); }
+.osito-choco .osito-hocico { transform: translate(calc(var(--mx) * 5px), calc(var(--my) * 2px)); }
+.osito-choco .osito-brillo { transform: translate(calc(var(--mx) * -8px), 0); }
+.osito.osito-choco .osito-pupila { transform: translate(calc(var(--mx) * 2.5px), calc(var(--my) * 2px)); }
+.osito.osito-choco[data-estado='triste'] .osito-pupila { transform: translate(0, 2px); }
+.osito-choco .osito-mejillas { opacity: 0.22; }
+.osito.osito-choco[data-estado='celebrar'] .osito-mejillas { opacity: 0.6; }
